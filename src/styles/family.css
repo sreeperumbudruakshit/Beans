@@ -1,0 +1,55 @@
+:root { --line: color-mix(in srgb, var(--ink) 45%, var(--stage)); --w: 2px; }
+.intro { padding: clamp(28px, 7svh, 72px) var(--edge) 0; }
+.intro .lead { max-width: 44ch; }
+#tree { padding: 40px var(--edge) 84px; }
+.family + .family { margin-top: 84px; }
+
+.node { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 11px; min-height: 64px; padding: 7px 14px 7px 8px; border-radius: 18px; line-height: 1.25; text-decoration: none; background: color-mix(in srgb, var(--ink) 9%, var(--stage)); }
+.node b, .node span span { display: block; }
+.node b { font-size: 17px; font-weight: 700; }
+.node span span { font-size: 15px; }
+a.node:hover { background: color-mix(in srgb, var(--ink) 19%, var(--stage)); }
+.root { width: fit-content; max-width: 100%; padding-right: 24px; }
+.root b, .root h2 { font: 400 30px/1.1 'Bagel Fat One', sans-serif; letter-spacing: 0; }
+.root span span { font-size: 16px; margin-top: 3px; }
+.root.plain { display: block; padding: 14px 22px; }
+
+/* Each coffee hangs from a line down the left of its branch. */
+.branches h3 { font-size: 20px; }
+.branches p { font-size: 15.5px; margin-top: 2px; }
+.kids { position: relative; margin-top: 12px; display: grid; gap: 8px; }
+.kids > li { position: relative; padding-left: 24px; }
+.kids > li::before { content: ''; position: absolute; left: 6px; top: -12px; bottom: 0; border-left: var(--w) solid var(--line); }
+.kids > li:last-child::before { bottom: auto; height: 44px; border-bottom: var(--w) solid var(--line); border-bottom-left-radius: 11px; width: 18px; }
+.kids > li:not(:last-child)::after { content: ''; position: absolute; left: 6px; top: 31px; width: 18px; border-top: var(--w) solid var(--line); }
+.kids .kids { margin-top: 8px; }
+.kids .kids > li:first-child::before { top: -8px; }
+.kids .kids > li:first-child:last-child::before { height: 40px; }
+.note { margin-top: 56px; max-width: 62ch; }
+.note .link { min-height: 0; margin-left: 4px; }
+
+@media (min-width: 900px) {
+  /* The branches sit in columns under the coffee they come from. */
+  .branches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 28px; margin-top: 32px; }
+  .branches > li { position: relative; padding-top: 34px; }
+  .branches > li::before { content: ''; position: absolute; left: 6px; top: 0; right: calc(-28px - 6px); height: 26px; border: solid var(--line); border-width: var(--w) 0 0 var(--w); }
+  .branches > li:last-child::before { right: auto; width: 18px; border-width: var(--w) 0 0; }
+  .branches > li:last-child::after { content: ''; position: absolute; left: 6px; top: 0; height: 26px; border-left: var(--w) solid var(--line); }
+  .branches > li:last-child::before { width: 0; }
+  .root { position: relative; }
+  .root::after { content: ''; position: absolute; left: 28px; top: 100%; height: 32px; border-left: var(--w) solid var(--line); }
+}
+@media (min-width: 900px) and (max-width: 1180px) {
+  .branches { gap: 0 16px; }
+  .branches > li::before { right: calc(-16px - 6px); }
+  .kids > li { padding-left: 18px; }
+  .kids > li:last-child::before, .kids > li:not(:last-child)::after { width: 12px; }
+  .node { grid-template-columns: minmax(0, 1fr); padding: 10px 12px; }
+  .kids .node svg { display: none; }
+  .root { grid-template-columns: 44px minmax(0, 1fr); }
+}
+@media (max-width: 899px) {
+  .branches > li { margin-top: 34px; }
+  .family + .family { margin-top: 60px; }
+  .root b, .root h2 { font-size: 27px; }
+}

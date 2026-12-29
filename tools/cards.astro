@@ -1,0 +1,80 @@
+---
+// Makes the pictures in public/share, which chat apps show with a link. Open /make-cards/ in the dev server and wait.
+// Run it again after changing a coffee's colour, cup, name or amounts.
+import '@fontsource/bagel-fat-one/latin-400.css';
+import '@fontsource-variable/onest/wght.css';
+import Logo from '../src/components/Logo.astro';
+---
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8" /><title>Make the share pictures</title></head>
+  <body style="margin:0;background:#222;color:#fff;font:16px 'Onest Variable'">
+    <div id="stage" style="position:relative;width:1200px;height:630px;overflow:hidden"></div>
+    <p id="log">Starting…</p>
+    <div id="logo" hidden><Logo /></div>
+    <span style="font-family:'Bagel Fat One'">.</span>
+    <script>
+      import { drinks } from '../src/data/coffees/drinks';
+      import { vessels } from '../src/data/coffees/vessels';
+      import { Stage } from '../src/engine/cup/stage';
+      import { inkFor } from '../src/engine/view';
+      import type { Drink } from '../src/data/types';
+
+      const W = 1200, H = 630, host = document.querySelector<HTMLElement>('#stage')!, log = document.querySelector('#log')!;
+      const picture = document.createElement('canvas'), c = picture.getContext('2d')!;
+      picture.width = W; picture.height = H;
+      const lines = (text: string, width: number) => text.split(' ').reduce<string[]>((all, word) => {
+        const last = all.at(-1), next = last === undefined ? word : `${last} ${word}`;
+        if (last === undefined || c.measureText(next).width > width) all.push(word); else all[all.length - 1] = next;
+        return all;
+      }, []);
+      const logo = (ink: string) => { const svg = document.querySelector('#logo svg')!.cloneNode(true) as SVGElement; svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); svg.setAttribute('width', '120'); svg.setAttribute('height', '144'); svg.style.color = ink; const img = new Image(); img.src = `data:image/svg+xml,${encodeURIComponent(svg.outerHTML)}`; return img.decode().then(() => img); };
+
+      async function card(stage: Stage, drink: Drink, name: string, title: string, about: string) {
+        const ink = inkFor(drink.background), saucer = vessels[drink.vessel].saucer;
+        stage.showLabels = false;
+        stage.show(drink);
+        stage.place(885, 545, saucer ? 545 : 600, true);
+        // Plays the whole pour in one go, then takes the picture before the browser clears it.
+        const any = stage as unknown as { update(dt: number): void };
+        for (let i = 0; i < 900; i++) any.update(1 / 20);
+        c.fillStyle = drink.background; c.fillRect(0, 0, W, H);
+        const glow = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+        for (const [at, a] of [[0, 0.17], [0.2, 0.145], [0.45, 0.085], [0.7, 0.034], [0.88, 0.009], [1, 0]]) glow.addColorStop(at, `rgba(255,255,255,${a})`);
+        c.save(); c.translate(885, 330); c.scale(430, 400); c.fillStyle = glow; c.fillRect(-1, -1, 2, 2); c.restore();
+        c.drawImage(stage.canvas, 0, 0, W, H);
+        c.fillStyle = ink; c.textBaseline = 'alphabetic';
+        c.drawImage(await logo(ink), 70, 58, 40, 48);
+        c.font = "40px 'Bagel Fat One'"; c.fillText('Beans', 124, 97);
+        let size = 124, rows: string[];
+        do { size -= 4; c.font = `${size}px 'Bagel Fat One'`; rows = lines(title, 500); } while (size > 60 && (rows.length > 3 || rows.length * size > 300 || rows.some((r) => c.measureText(r).width > 500)));
+        const small = 31; c.font = `550 ${small}px 'Onest Variable'`;
+        const words = lines(about, 450), tall = rows.length * size * 0.96 + 22 + words.length * small * 1.32;
+        let y = 345 - tall / 2 + size * 0.8;
+        c.font = `${size}px 'Bagel Fat One'`;
+        for (const r of rows) { c.fillText(r, 70, y); y += size * 0.96; }
+        y += 22 - size * 0.8 + small * 0.9; c.font = `550 ${small}px 'Onest Variable'`;
+        for (const r of words) { c.fillText(r, 70, y); y += small * 1.32; }
+        const file = await new Promise<Blob>((done) => picture.toBlob((b) => done(b!), 'image/jpeg', 0.86));
+        await fetch(`/__card?name=${name}`, { method: 'POST', body: file });
+      }
+
+      await Promise.all(["40px 'Bagel Fat One'", "550 31px 'Onest Variable'"].map((f) => document.fonts.load(f)));
+      const espresso = drinks.find((d) => d.id === 'espresso')!, cappuccino = drinks.find((d) => d.id === 'cappuccino')!;
+      const only = new URLSearchParams(location.search).get('only')?.split(',');
+      const jobs: [Drink, string, string, string][] = [[{ ...cappuccino, background: espresso.background }, 'beans', 'A coffee menu you can pour', `${drinks.length} coffees, and how to make each one.`], ...drinks.map((d): [Drink, string, string, string] => [d, d.id, d.name, d.tagline])];
+      const wanted = jobs.filter((j) => !only || only.includes(j[1]));
+      for (const [i, [drink, ...rest]] of wanted.entries()) {
+        // A new stage each time, so nothing is left over from the last coffee.
+        host.replaceChildren();
+        const stage = new Stage(host);
+        stage.pause(true);
+        await card(stage, drink, ...rest);
+        (stage as unknown as { renderer: { dispose(): void; forceContextLoss(): void } }).renderer.forceContextLoss();
+        log.textContent = `${i + 1} of ${wanted.length}: ${rest[1]}`;
+        await new Promise((r) => setTimeout(r, 30));
+      }
+      log.textContent = `Done: ${wanted.length} pictures.`;
+    </script>
+  </body>
+</html>

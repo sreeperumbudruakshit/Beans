@@ -1,0 +1,16 @@
+---
+// Coffees hanging from the one above them in the family tree.
+import type { Relative } from '../data/coffees/family';
+import { menu } from '../data/coffees/menu';
+import CupIcon from './CupIcon.astro';
+interface Props { of: Relative[] }
+const find = (id: string) => menu.find((m) => m.drink.id === id)!.drink;
+---
+<ul class="kids">
+  {Astro.props.of.map(([id, how, children]) => (
+    <li>
+      <a class="node" href={`/${id}/`}><CupIcon drink={find(id)} /><span><b>{find(id).name}</b><span>{how}</span></span></a>
+      {children && <Astro.self of={children} />}
+    </li>
+  ))}
+</ul>

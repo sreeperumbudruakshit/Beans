@@ -1,0 +1,235 @@
+---
+import '@fontsource/bagel-fat-one/latin-400.css';
+import '@fontsource-variable/onest/wght.css';
+import '../styles/base.css';
+import '../styles/cup.css';
+import '../styles/home.css';
+import CupIcon from '../components/CupIcon.astro';
+import GetApp from '../components/GetApp.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import Meta from '../components/Meta.astro';
+import { findable, groups, hasMilk, menu, size } from '../data/coffees/menu';
+import { ingredients } from '../data/coffees/ingredients';
+import { cups, emptyMix, parts, suggest } from '../data/mix';
+import { facts, fixes, fixTip, machineSteps, quotes, roasts } from '../data/words';
+
+const STRENGTH = ['', 'Mild', 'Medium', 'Strong'];
+const feels = [
+  { id: 'strength', options: [['strong', 'Strong'], ['mild', 'Mild']] },
+  { id: 'heat', options: [['hot', 'Hot'], ['iced', 'Iced']] },
+  { id: 'milk', options: [['milk', 'Milk'], ['black', 'No milk']] },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <Meta title="Beans: a coffee menu you can pour" about={`${menu.length} coffees, what goes in each one, and how to make your own.`} color="#bd4d2a" />
+    <script is:inline>
+      // The opening plays once per visit (per tab). Never for people who turn off motion, or on a link to one section.
+      try {
+        const seen = sessionStorage.getItem('beans-opened');
+        sessionStorage.setItem('beans-opened', '1');
+        if (!seen && !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.documentElement.classList.add('opening');
+          window.openingGuard = setTimeout(() => document.documentElement.classList.remove('opening'), 7000);
+        }
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#menu">Skip to the menu</a>
+    <div id="stage"></div>
+
+    <Header here="home" />
+
+    <main id="top">
+      <div id="very-top"></div>
+      <section class="hero" data-scene="hero">
+        <div class="copy">
+          <h1 class="hidden">Beans, a coffee menu</h1>
+          <figure id="quote">
+            {quotes.map((q, i) => (
+              <div hidden={i > 0}>
+                <blockquote cite={q.source}>{q.text}</blockquote>
+                <figcaption>{q.by}<small>{q.where}</small></figcaption>
+              </div>
+            ))}
+          </figure>
+          <p class="actions"><a class="button" href="#menu">See the menu</a><a class="link" href="#mix">Make your own</a></p>
+          {/* Filled in by the page, because only the visitor's own clock knows what time it is. */}
+          <div id="today">
+            <button type="button" class="pill" id="make-today">Make today’s coffee</button><a class="pill" id="today-recipe" href="/espresso/" hidden>See the full recipe</a>
+            <p><b></b> <span></span></p>
+          </div>
+          <p id="care-due" hidden><a href="/care/"></a></p>
+        </div>
+        <div class="slot" data-slot="hero"></div>
+        <GetApp class="link on-hero" />
+      </section>
+
+      <section class="menu solid" id="menu" data-scene="menu" aria-labelledby="menu-title">
+        <div class="copy">
+          <h2 id="menu-title">The menu</h2>
+          <p class="lead">Tap a coffee to pour it.</p>
+          <p class="actions"><a class="link" href="/family/">See the family tree</a><a class="link" href="/compare/">Compare two</a></p>
+
+          <div class="tools">
+            <label class="search">
+              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M13.500 13.500 18 18M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+              <span class="hidden">Search the menu</span>
+              <input type="search" id="search" placeholder="Search coffees or ingredients" autocomplete="off" />
+            </label>
+            <div class="chips" role="group" aria-label="Filter">
+              {[['all', 'All'], ['hot', 'Hot'], ['iced', 'Iced'], ['milk', 'With milk'], ['black', 'No milk'], ['strong', 'Strong']].map(([id, name], i) => (
+                <button type="button" data-filter={id} aria-pressed={i === 0 ? 'true' : 'false'}>{name}</button>
+              ))}
+            </div>
+          </div>
+
+          <div id="list">
+            <p id="near" role="status" hidden></p>
+            {groups.map((g) => (
+              <div class="group" data-group={g.id}>
+                <h3>{g.name}</h3>
+                <p class="about">{g.about}</p>
+                <ul>
+                  {menu.filter((m) => m.group === g.id).map(({ drink: d, strength }) => (
+                    <li
+                      data-tags={[d.hot ? 'hot' : 'iced', hasMilk(d) ? 'milk' : 'black', strength === 3 ? 'strong' : 'mild'].join(' ')}
+                      data-find={findable(d)}
+                    >
+                      <button type="button" data-drink={d.id} aria-pressed="false">
+                        <CupIcon drink={d} />
+                        <span class="what"><b>{d.name}</b><span>{d.tagline}</span></span>
+                        <span class="much">{size(d)} ml
+                          <span class="strength" role="img" aria-label={STRENGTH[strength]}>{[1, 2, 3].map((n) => <i class={n <= strength ? 'on' : ''} />)}</span>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            <p id="none" hidden>No coffee matches that. <button type="button" class="link" id="clear">Show all coffees</button></p>
+          </div>
+          <p class="key"><span class="strength" aria-hidden="true"><i class="on" /><i class="on" /><i class="on" /></span> means strong. Amounts are typical, and every café is a little different. Every coffee has a full recipe.</p>
+
+          <form class="feel" id="feel">
+            <h3>Can’t decide?</h3>
+            <p class="about">Pick what you feel like and we’ll choose one.</p>
+            <div class="rows">
+              {feels.map((f) => (
+                <fieldset>
+                  <legend class="hidden">{f.options.map((o) => o[1]).join(' or ')}</legend>
+                  {f.options.map(([id, name], i) => <label><input type="radio" name={f.id} value={id} checked={i === 0} /><span>{name}</span></label>)}
+                </fieldset>
+              ))}
+              <button class="button" type="submit">Choose for me</button>
+            </div>
+            <p id="feel-answer" role="status"></p>
+            <p><a class="link" href="/brewmate/#suggest">Or say it in your own words</a></p>
+          </form>
+        </div>
+
+        <div class="side" id="side">
+          <div class="slot" data-slot="menu" data-x="0.42"></div>
+          <div class="caption" aria-live="polite">
+            <h3 id="drink-name">Espresso</h3>
+            <p id="drink-about"></p>
+            <p class="small row"><span id="drink-cup"></span><a class="link" id="drink-page" href="/espresso/">Full recipe</a></p>
+          </div>
+          <button type="button" id="close" aria-label="Close">
+            <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="m4 4 12 12M16 4 4 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
+          </button>
+        </div>
+      </section>
+      <div id="menu-end"></div>
+      <div id="scrim"></div>
+
+      <section class="split" id="machine" data-scene="machine" aria-labelledby="machine-title">
+        <div class="head">
+          <h2 id="machine-title">The coffee machine</h2>
+          <p class="lead">It all starts with the roast. Choose one and watch the bean.</p>
+        </div>
+        <div class="slot" data-slot="machine"></div>
+        <div class="body">
+          <fieldset class="roasts">
+            <legend class="hidden">Roast</legend>
+            {roasts.map((r) => <label><input type="radio" name="roast" value={r.id} checked={r.id === 'medium'} /><span><i style={`background:${r.color}`} />{r.name}</span></label>)}
+          </fieldset>
+          <div class="roast-about" aria-live="polite">
+            {roasts.map((r) => (
+              <div data-roast={r.id} hidden={r.id !== 'medium'}>
+                <p>{r.about}</p><p><b>Taste</b> {r.taste}</p><p><b>Good for</b> {r.use}</p>
+              </div>
+            ))}
+          </div>
+          <p class="actions"><a class="button" id="to-machine" href="/machine/">Use the machine</a><a class="link" href="/care/">Look after a real one</a></p>
+          <h3>What you’ll do there</h3>
+          <dl>{machineSteps.map((s) => <div><dt>{s.name}</dt><dd>{s.about}</dd></div>)}</dl>
+        </div>
+      </section>
+
+      <section class="split" id="mix" data-scene="mix" aria-labelledby="mix-title">
+        <div class="head">
+          <h2 id="mix-title">Make your own</h2>
+          <p class="lead">Here’s an empty cup. Add what you like.</p>
+        </div>
+        <div class="slot" data-slot="mix" data-x="0.38"></div>
+        <div class="body">
+          <fieldset class="cups">
+            <legend>Cup</legend>
+            {cups.map((c) => <label><input type="radio" name="cup" value={c.id} checked={c.id === 'cappuccino-cup'} /><span>{c.name}</span></label>)}
+          </fieldset>
+          <div class="parts" role="group" aria-label="Ingredients">
+            {parts.map((p) => <button type="button" data-part={p.id} aria-pressed="false" aria-controls="dose"><b>{p.name}</b><small><i style={`background:${ingredients[p.id]?.color ?? '#eef6f8'}`}></i><span>Try {suggest(emptyMix(p.id === 'ice' ? 'tall-glass' : undefined), p.id)!.best} {p.unit}</span></small></button>)}
+          </div>
+          <div id="dose" role="group" aria-label="Amount">
+            <p id="part-about" aria-live="polite">Tap an ingredient to pour it. Start with espresso if you’re not sure.</p>
+            <div id="dose-set" hidden>
+              <div class="dose-top"><p><b id="dose-name"></b> <output id="dose-ml" for="dose-range"></output></p><p class="usually"><span id="usual-key"><i class="swatch"></i><span id="usual-text"></span></span> <button type="button" class="link" id="use"></button></p></div>
+              <div class="dial">
+                <button type="button" id="less">−</button>
+                <div class="track" id="track"><i class="usual"></i><i class="full"></i><i class="now"></i><input type="range" id="dose-range" aria-labelledby="dose-name" aria-describedby="usual-text" /></div>
+                <button type="button" id="more">+</button>
+              </div>
+              <div class="next" id="next"><i aria-hidden="true"></i><p><b id="next-title"></b><i class="dash" id="next-line" role="img" aria-label="Shown on the cup by a dashed line"></i> <span id="next-text"></span> <button type="button" class="link" id="bigger">Move to the tall glass</button></p></div>
+              <dl class="tastes">{['strength', 'sweetness', 'creaminess'].map((t) => <div data-taste={t}><dt>{t[0].toUpperCase() + t.slice(1)} <span></span></dt><dd><i></i></dd></div>)}</dl>
+            </div>
+          </div>
+          <div class="result">
+            <p id="mix-name" role="status"></p>
+            <p class="actions"><button type="button" class="link" id="undo">Undo</button><button type="button" class="link" id="empty">Empty the cup</button></p>
+          </div>
+        </div>
+      </section>
+
+      <div class="end">
+        <section class="fix" aria-labelledby="fix-title">
+          <h2 id="fix-title">Fix my coffee</h2>
+          <p class="lead">How did it taste?</p>
+          <div class="chips" role="group" aria-label="Taste">{fixes.map((f) => <button type="button" data-fix={f.id} aria-pressed="false" aria-controls="fix-answer">{f.name}</button>)}</div>
+          <div id="fix-answer" aria-live="polite">{fixes.map((f) => <div data-answer={f.id} hidden><p class="big">{f.fix}</p><p>{f.why} {fixTip}</p></div>)}</div>
+          <p class="mate-link actions"><a class="link" id="to-mate" href="/brewmate/#espresso">Get a better answer from Brewmate</a><a class="link" href="/brewmate/#problems">Search every problem</a></p>
+        </section>
+        <section class="fact" aria-labelledby="fact-title">
+          <h2 id="fact-title">Did you know?</h2>
+          <div id="fact">{facts.map((f, i) => <div hidden={i > 0}><p class="big">{f.text}</p><p>Source: <a href={f.source.url} rel="noopener">{f.source.name}</a></p></div>)}</div>
+        </section>
+        <section class="take" aria-labelledby="take-title">
+          <img src="/icon-192.png" alt="" width="96" height="96" loading="lazy" />
+          <div>
+            <h2 id="take-title">Keep Beans on your phone</h2>
+            <p>It opens from your home screen, like any app. It’s free, there’s no store, and it works on a laptop too.</p>
+          </div>
+          <GetApp class="button" />
+        </section>
+        <Footer here="/"><button type="button" class="link" id="again">Play the opening again</button></Footer>
+      </div>
+    </main>
+    <script>import '../scripts/home';</script>
+  </body>
+</html>

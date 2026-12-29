@@ -1,0 +1,7 @@
+---
+// The button that installs Beans on a phone or computer. Hidden inside the installed app. See scripts/install.ts.
+interface Props { class?: string }
+---
+<button type="button" class:list={['get-app', Astro.props.class]} data-get-app aria-haspopup="dialog">
+  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.8 12 15.300l4.5-4.500M5 20h14" /></svg><span>Get the app</span>
+</button>

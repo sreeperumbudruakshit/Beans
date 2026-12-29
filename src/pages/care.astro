@@ -1,0 +1,74 @@
+---
+// Machine care: what to clean, how, and when it's due. Everything is kept in the visitor's own browser.
+import '@fontsource/bagel-fat-one/latin-400.css';
+import '@fontsource-variable/onest/wght.css';
+import '../styles/base.css';
+import '../styles/more.css';
+import '../styles/care.css';
+import Footer from '../components/Footer.astro';
+import GearPicture from '../components/GearPicture.astro';
+import Header from '../components/Header.astro';
+import Meta from '../components/Meta.astro';
+import { gear, sources, tasks } from '../data/care';
+---
+<!doctype html>
+<html lang="en" style="--stage:#3d5568;--ink:#fffaf2">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <Meta title="Machine care · Beans" about="How to clean an espresso machine, grinder, filter machine, French press and moka pot, how often, and a reminder when it’s due." color="#3d5568" />
+  </head>
+  <body class="solid-bar">
+    <a class="skip" href="#tasks">Skip to the cleaning steps</a>
+    <Header />
+    <main>
+      <div class="care">
+        <div class="side">
+          <h1>Machine care</h1>
+          <p class="lead">Clean coffee gear makes better coffee, and lasts longer.</p>
+          <fieldset class="own">
+            <legend>What do you have?</legend>
+            {gear.map((g) => <label><input type="checkbox" name="gear" value={g.id} checked={g.id === 'espresso' || g.id === 'grinder'} /><span>{g.name}</span></label>)}
+          </fieldset>
+          <p id="status" role="status">Tap “Done today” when you clean something, and we’ll tell you when it’s due again.</p>
+          <div class="calendar" id="calendar">
+            <button type="button" class="button" id="save">Add to my calendar</button>
+            <p>Saves a file with a repeating reminder for each job. Open it, and your calendar app adds them.</p>
+          </div>
+        </div>
+        <div id="tasks">
+          {gear.map((g) => (
+            <section data-gear={g.id} aria-labelledby={`${g.id}-title`} hidden={g.id !== 'espresso' && g.id !== 'grinder'}>
+              <h2 id={`${g.id}-title`}>{g.name}</h2>
+              <ul>
+                {tasks.filter((t) => t.gear === g.id).map((t) => (
+                  <li data-task={t.id}>
+                    <div class="row">
+                      <div><h3>{t.name}</h3><p class="when">{t.often}{t.every > 0 && <b data-when></b>}</p></div>
+                      {t.every > 0 && <button type="button" data-done={t.id} aria-label={`Done today: ${t.name}`} aria-pressed="false"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="m3.500 10.500 4.500 4.500 9-10" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" /></svg>Done today</button>}
+                    </div>
+                    <details>
+                      <summary>How to do it</summary>
+                      <div class="how">
+                        <div>
+                          <p>{t.why}</p>
+                          <ol>{t.steps.map((s) => <li>{s}</li>)}</ol>
+                          {t.careful && <p class="careful"><b>Careful.</b> {t.careful}</p>}
+                        </div>
+                        <GearPicture gear={g.id} parts={t.parts} />
+                      </div>
+                    </details>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+          <p id="nothing" hidden>Choose what you have, and its cleaning steps show up here.</p>
+          <p class="sources">Every machine is different, so your manual comes first. Based on: {sources.map((s, i) => <>{i > 0 && ', '}<a href={s.url} rel="noopener">{s.name}</a></>)}. Where they give no number, how often is our suggestion. What you tick is saved only in this browser.</p>
+        </div>
+      </div>
+      <div class="end"><Footer here="/care/" /></div>
+    </main>
+    <script>import '../scripts/care';</script>
+  </body>
+</html>

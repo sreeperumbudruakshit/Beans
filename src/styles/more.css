@@ -1,0 +1,14 @@
+/* Shared by the pages without a 3D cup: Compare, the family tree and Machine care. */
+main { padding-top: var(--bar); }
+h1 { margin: 0; font: 400 clamp(44px, 6.2vw, 92px)/0.96 'Bagel Fat One', sans-serif; letter-spacing: -0.012em; text-wrap: balance; }
+/* The bar is always solid here, because there is nothing behind it to look at. */
+.solid-bar header { background: var(--stage); transition: var(--fade); }
+.solid-bar header::before { display: none; }
+.solid-bar.ending header { --stage: var(--night); --ink: var(--cream); color: var(--ink); }
+.end { --ink: var(--cream); --stage: var(--night); color: var(--ink); background: var(--night); padding: 56px var(--edge) 28px; }
+
+/* Flat drawings of machines and pots */
+.gear { width: 100%; height: auto; }
+.gear .on { fill: var(--ink); stroke: var(--stage); }
+.gear .on ~ .plain { stroke: var(--stage); }
+.gear .on.line { fill: none; stroke: var(--ink); stroke-width: 7; }

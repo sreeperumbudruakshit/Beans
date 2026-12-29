@@ -1,0 +1,67 @@
+---
+// Brewmate: six ways to get help with coffee, on fixed rules. The script draws whichever one the address asks for.
+import '@fontsource/bagel-fat-one/latin-400.css';
+import '@fontsource-variable/onest/wght.css';
+import '../styles/base.css';
+import '../styles/more.css';
+import '../styles/brewmate.css';
+import Footer from '../components/Footer.astro';
+import GearPicture from '../components/GearPicture.astro';
+import Header from '../components/Header.astro';
+import Logo from '../components/Logo.astro';
+import Meta from '../components/Meta.astro';
+import { sources } from '../data/brewmate/espresso';
+import { gear } from '../data/care';
+import { problems } from '../data/brewmate/problems';
+import { questions } from '../data/brewmate/questions';
+import { recipes } from '../data/coffees/recipes';
+
+const modes = [
+  { id: 'espresso', name: 'Fix my espresso', line: 'Five questions, then one thing to change.', lead: 'Tell me about a shot you made, and I’ll give you one thing to change.', icon: 'M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5ZM16 10h1.500a2.500 2.500 0 0 1 0 5H16M8.500 3v2.500M12.500 3v2.500' },
+  { id: 'problems', name: 'Problems', line: `Search ${problems.length} things that go wrong.`, lead: 'Search for what’s wrong, in your own words. Spelling doesn’t matter.', icon: 'M12 4 3 20h18ZM12 10v4.500M12 17.200v.1' },
+  { id: 'questions', name: 'Questions', line: 'What is foam? How is it made? Ask me.', lead: `Short answers to ${questions.length} coffee questions. Spelling doesn’t matter.`, icon: 'M4 5h16v11h-8l-4.500 4v-4H4ZM10 9.200a2 2 0 1 1 2.600 1.900c-.4.2-.6.4-.6.9M12 13.700v.1' },
+  { id: 'suggest', name: 'Suggest a coffee', line: 'Tell me what you like, and I’ll pick one.', lead: 'Tell me what you feel like, and I’ll choose a coffee for you.', icon: 'M12 20C5 15.500 3.500 12 3.500 9A4.200 4.200 0 0 1 12 7.500 4.200 4.200 0 0 1 20.500 9c0 3-1.500 6.500-8.500 11Z' },
+  { id: 'make', name: 'What can I make?', line: 'Tick what’s in your kitchen.', lead: 'Tick what’s in your kitchen, and see every coffee you can make with it.', icon: 'M7 3.500h10v3.500H7ZM8 7c-2 1.500-2.500 3-2.500 5v7a1.500 1.500 0 0 0 1.500 1.500h10a1.500 1.500 0 0 0 1.500-1.500v-7c0-2-.5-3.500-2.500-5M5.500 13.500h13' },
+  { id: 'measure', name: 'Measure for me', line: 'Coffee and water for any number of cups.', lead: 'The right amount of coffee and water, for any number of cups.', icon: 'M5 5h14M12 5v3M4.500 20.500h15l-1.500-9a3.500 3.500 0 0 0-3.500-3.500h-5A3.500 3.500 0 0 0 6 11.500ZM12 17l2-3.500' },
+];
+---
+<!doctype html>
+<html lang="en" style="--stage:#e0ab4a;--ink:#24100a">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <Meta title="Brewmate: coffee help · Beans" about="Fix a coffee problem, get a question answered, find a coffee you’ll like, or work out how much to use. Free, fast and in plain words." color="#e0ab4a" />
+  </head>
+  <body class="solid-bar">
+    <a class="skip" href="#talk">Skip to Brewmate</a>
+    <Header here="brewmate" />
+    <main>
+      <div class="mate">
+        <div class="side">
+          <h1>Brewmate</h1>
+          <p class="lead">Help with anything about coffee. Pick one, or just type.</p>
+          <nav id="modes" aria-label="What Brewmate can do" hidden>{modes.map((m) => <a href={`#${m.id}`} data-lead={m.lead}>{m.name}</a>)}</nav>
+          <div id="picture-home"><div id="picture" aria-hidden="true"></div></div>
+        </div>
+        <div class="right">
+          <div id="talk"><noscript><p>Brewmate needs JavaScript to answer you.</p></noscript></div>
+          <div class="sources">
+            <p data-for="start">Brewmate follows fixed coffee rules. It isn’t AI, so when it doesn’t know something, it says so.</p>
+            <p data-for="espresso" hidden>Brewmate follows fixed coffee rules. It isn’t AI. Every machine and bean is a little different, so trust your taste first. Based on: {sources.map((s, i) => <>{i > 0 && ', '}<a href={s.url} rel="noopener">{s.name}</a></>)}. Your last shot is saved only in this browser.</p>
+            <p data-for="problems" hidden>Fixes are for ordinary home gear. If your machine’s own booklet says something different, follow the booklet.</p>
+            <p data-for="questions" hidden>Answers are kept short on purpose. Anything about health is general, so ask a doctor about your own.</p>
+            <p data-for="suggest" hidden>Brewmate knows coffee words, not every sentence. It compares what you say with the 46 coffees on our menu.</p>
+            <p data-for="make" hidden>Moka coffee can stand in for espresso once there’s milk, ice or water in it. It’s a little lighter, with no crema.</p>
+            <p data-for="measure" hidden>Amounts come from our own recipes. Start here, then use a little more or less until you like it.</p>
+          </div>
+        </div>
+      </div>
+      <div class="end"><Footer here="/brewmate/" /></div>
+    </main>
+    <template id="face"><span class="face" aria-hidden="true"><Logo /></span></template>
+    <template id="gear">{gear.map((g) => <GearPicture gear={g.id} parts={[]} />)}</template>
+    <template id="cards"><ul class="cards">{modes.map((m) => <li><a href={`#${m.id}`}><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={m.icon} /></svg><b>{m.name}</b><span>{m.line}</span></a></li>)}</ul></template>
+    <script type="application/json" id="tastes-of" is:inline set:html={JSON.stringify(Object.fromEntries(recipes.map((r) => [r.id, r.taste]))).replace(/</g, '\\u003c')} />
+    <script>import '../scripts/brewmate';</script>
+  </body>
+</html>

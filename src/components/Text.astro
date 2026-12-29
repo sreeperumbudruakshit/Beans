@@ -1,0 +1,6 @@
+---
+// Text with amounts in it. Some follow the number of cups or the visitor's own amounts, which drink.ts keeps up to date.
+import { pieces } from '../data/coffees/recipes';
+interface Props { text: string }
+---
+{pieces(Astro.props.text).map((p) => (p.amount ? <span data-amount={p.text} data-rule={p.rule} data-per={p.per ? '' : undefined}>{p.text}</span> : p.text))}

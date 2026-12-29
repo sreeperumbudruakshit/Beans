@@ -1,0 +1,15 @@
+---
+// A small flat drawing of the real cup, filled with the real amounts. All icons share one scale.
+import type { Drink } from '../data/types';
+import { flatCup, ICON } from '../engine/cup/flat';
+
+interface Props { drink: Drink; /** Only this many layers have been poured. */ poured?: number }
+const { drink, poured } = Astro.props, { bands, wall, handle, cubes, cube } = flatCup(drink, poured), { width, height } = ICON;
+---
+<svg class="cup" {width} {height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true" fill="none">
+  {bands.map((b) => <path d={b.d} fill={b.color} />)}
+  {/* While a drink is being made, its ice shows too. */}
+  {poured !== undefined && cubes.map((c) => <rect x={c.cx - cube / 2} y={c.cy - cube / 2} width={cube} height={cube} rx="1.2" transform={`rotate(${c.turn} ${c.cx} ${c.cy})`} fill="#ffffff70" stroke="currentColor" stroke-width="0.9" />)}
+  {handle && <path d={handle} stroke="currentColor" stroke-width="1.5" />}
+  <path d={wall} stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />
+</svg>

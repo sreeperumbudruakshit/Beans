@@ -1,0 +1,19 @@
+---
+// How to install Beans, for browsers that won't do it from a button. The steps are filled in for the visitor's browser.
+---
+<dialog id="get-app" aria-labelledby="app-title">
+  <div class="card">
+    <button type="button" class="close" data-app-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+    <h2 id="app-title" tabindex="-1" autofocus>Beans on your phone</h2>
+    <p>It opens <span id="app-how">full screen</span>, like any app. It’s free, and it needs the internet.</p>
+    <ol id="app-steps"></ol>
+    <button type="button" class="button" id="app-now" hidden>Install now</button>
+    <p id="app-note"></p>
+  </div>
+  <div hidden>
+    <svg data-icon="share" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.500M8 7l4-3.800L16 7M8.5 10.500H6V21h12V10.500h-2.5" /></svg>
+    <svg data-icon="dots" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="12" cy="5" r="2.1" /><circle cx="12" cy="12" r="2.1" /><circle cx="12" cy="19" r="2.1" /></svg>
+    <svg data-icon="plus" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5" /><path d="M12 8.300v7.400M8.3 12h7.4" /></svg>
+  </div>
+</dialog>
+<script>import '../scripts/install';</script>

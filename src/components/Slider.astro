@@ -1,0 +1,13 @@
+---
+// A slider with its value, a marked "good" zone, and a word at each end.
+interface Props { of: string; label: string; range: readonly [number, number, number]; value: number; good: [number, number]; ends: [string, string]; note?: boolean }
+const { of, label, range: [min, max, step], value, good, ends, note = true } = Astro.props;
+const at = (x: number) => ((x - min) / (max - min)) * 100;
+---
+<div class="slider">
+  <label><span>{label}</span><output data-out={of}></output>
+    <input type="range" data-set={of} {min} {max} {step} {value} style={`--from:${at(good[0])};--to:${at(good[1])}`} />
+  </label>
+  <p class="ends" aria-hidden="true"><span>{ends[0]}</span><span>{ends[1]}</span></p>
+  {note && <p class="note" data-note={of} aria-live="polite"></p>}
+</div>

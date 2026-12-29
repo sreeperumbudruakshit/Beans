@@ -1,0 +1,143 @@
+---
+// One page for every drink. The cup is kept, and refilled, when you go from one to the next.
+import '@fontsource/bagel-fat-one/latin-400.css';
+import '@fontsource-variable/onest/wght.css';
+import '../styles/base.css';
+import '../styles/cup.css';
+import '../styles/drink.css';
+import { ClientRouter } from 'astro:transitions';
+import CupIcon from '../components/CupIcon.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import Meta from '../components/Meta.astro';
+import Text from '../components/Text.astro';
+import { menu, size } from '../data/coffees/menu';
+import { contents, doses, small, tastes } from '../data/tweak';
+import { names, recipes } from '../data/coffees/recipes';
+import { shots } from '../data/coffees/shots';
+import { vessels } from '../data/coffees/vessels';
+import { roasts } from '../data/words';
+import { inkFor } from '../engine/view';
+
+const find = (id: string) => menu.find((m) => m.drink.id === id)!;
+export const getStaticPaths = () => recipes.map((recipe) => ({ params: { drink: recipe.id }, props: { recipe } }));
+const MORE = { espresso: 'More espresso drinks', milk: 'More coffees with milk', iced: 'More iced coffees', brewed: 'More brewed coffees', world: 'More from around the world' };
+const { recipe } = Astro.props, { drink, strength, group } = find(recipe.id), vessel = vessels[drink.vessel];
+const roast = roasts.find((r) => r.id === recipe.roast)!, practise = shots.some((s) => s.id === drink.id);
+const FEEL = ['', 'Mild', 'Medium', 'Strong'], first = doses(drink)[0];
+---
+<!doctype html>
+<html lang="en" transition:animate="none" style={`--stage:${drink.background};--ink:${inkFor(drink.background)}`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <Meta title={`${drink.name}: recipe, taste and history · Beans`} about={`${drink.tagline} Exact amounts, simple steps, how it tastes and where it comes from.`} color={drink.background} card={drink.id} short={drink.name} />
+    <ClientRouter />
+  </head>
+  <body>
+    <a class="skip" href="#make">Skip to the recipe</a>
+    <Header />
+
+    <main data-drink={drink.id} data-strength={strength}>
+      <div id="very-top"></div>
+      <div class="with-cup">
+      <section class="hero">
+        <div class="copy">
+          <h1 class={drink.name.length > 14 ? 'long' : ''}>{drink.name}</h1>
+          <p class="lead">{drink.tagline}</p>
+          <ul class="facts">
+            <li id="size">{size(drink)} ml</li>
+            <li>{drink.hot ? 'Hot' : 'Iced'}</li>
+            <li id="strength"><span>{FEEL[strength]}</span> <span class="strength" aria-hidden="true">{[1, 2, 3].map((n) => <i class={n <= strength ? 'on' : ''} />)}</span></li>
+          </ul>
+          <div id="tastes" role="group" aria-labelledby="tastes-title">
+            <span id="tastes-title">Make it</span>
+            <button type="button" id="default" aria-pressed="true">Default</button>
+            {tastes(drink).map((t) => <button type="button" data-taste={t.id} aria-pressed="false">{t.name}</button>)}
+          </div>
+          <p id="tip" aria-live="polite"><b>Default.</b> <span>{contents(drink)}.</span> <a hidden></a></p>
+          <div id="tune" role="group" aria-label="Change one amount">
+            <button type="button" data-by="-1" aria-label={`Less ${small(first.name)}`}>−</button>
+            <p aria-live="polite"><b>{first.start} {first.unit}</b> <span>{first.name}</span></p>
+            <button type="button" data-by="1" aria-label={`More ${small(first.name)}`}>+</button>
+          </div>
+          <p class="actions"><a class="button" href="#make">How to make it</a><button type="button" class="link" id="again">Pour it again</button><button type="button" class="link" id="share">
+            <svg viewBox="0 0 20 20" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="send" d="M10 12.500V2.500M6.200 6 10 2.300 13.800 6M6 9H4.500v8.500h11V9H14" /><path class="tick" d="m3.500 10.500 4.300 4.300L16.500 6" /></svg><span aria-live="polite">Share</span></button></p>
+        </div>
+        <div class="slot"><div id="stage" class="waiting" transition:persist="stage"></div></div>
+      </section>
+
+      <div class="page">
+        <section id="make" aria-labelledby="make-title">
+          <h2 id="make-title">What you need</h2>
+          <p class="lead">{recipe.time}.</p>
+          <fieldset class="count">
+            <legend class="hidden">How many cups</legend>
+            <label><input type="radio" name="cups" value="1" checked /><span>One cup</span></label>
+            <label><input type="radio" name="cups" value="2" /><span>Two cups</span></label>
+          </fieldset>
+          <p id="mine" hidden><b>This is your version.</b> <span></span>. <button type="button" class="link" id="back">Back to the default</button></p>
+          <ul class="needs">
+            {recipe.needs.map((n) => <li><b><Text text={n.amount} /></b><div>{n.what}{n.why && <p class="why"><Text text={n.why} /></p>}</div></li>)}
+            <li><b>{vessel.capacityMl} ml</b><div>{/tumbler/.test(vessel.id) ? 'steel or brass tumbler, with its bowl' : vessel.name.toLowerCase()}<p class="why">That’s how much it holds. We draw every cup in glass, so you can see inside.</p></div></li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="steps-title">
+          <h2 id="steps-title">Make it</h2>
+          <p class="lead hint">Tap a small cup to see that step in the big one.</p>
+          <ol class="steps">
+            {recipe.steps.map((s, i) => (
+              <li>
+                <i aria-hidden="true">{i + 1}</i>
+                <div>
+                  <p class="do"><span data-one={s.two ? '' : undefined}><Text text={s.do} /></span>{s.two && <span data-two hidden><Text text={s.two} /></span>}</p>
+                  {s.why && <p class="why"><Text text={s.why} /></p>}
+                </div>
+                {s.fill !== undefined && <button type="button" data-fill={s.fill} aria-label={`Show step ${i + 1} in the big cup`}><CupIcon drink={drink} poured={s.fill} /></button>}
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section aria-labelledby="coffee-title">
+          <h2 id="coffee-title">The coffee</h2>
+          <dl>
+            <div><dt>Roast</dt><dd><b class="bean"><i style={`background:${roast.color}`} />{roast.name}</b><p>{recipe.beans}</p></dd></div>
+            <div><dt>Grind</dt><dd><b>{recipe.grind}</b><p>{recipe.grindWhy}</p></dd></div>
+          </dl>
+          {practise && <p class="actions"><a class="link" href={`/machine/?drink=${drink.id}`}>Practise this shot on the machine</a></p>}
+        </section>
+
+        <section aria-labelledby="taste-title">
+          <h2 id="taste-title">How it tastes</h2>
+          <p class="big">{recipe.taste}</p>
+          <h3>Similar coffees</h3>
+          <ul class="near">
+            {recipe.near.map((n) => { const other = find(n.id).drink; return <li><a href={`/${n.id}/`}><CupIcon drink={other} /><span><b>{other.name}</b><span>{n.how}</span></span></a></li>; })}
+          </ul>
+          <p class="actions"><a class="link" href={`/compare/?a=${drink.id}&b=${recipe.near[0].id}`}>Compare it side by side</a><a class="link" href="/family/">See the family tree</a></p>
+        </section>
+
+        <section aria-labelledby="story-title">
+          <h2 id="story-title">Where it comes from</h2>
+          {recipe.story.map((p) => <p class="story">{p}</p>)}
+          {recipe.unsure && <p class="unsure"><b>Not certain.</b> {recipe.unsure}</p>}
+          <p class="sources">History: {recipe.storySources.map((u, i) => <>{i > 0 && ', '}<a href={u} rel="noopener">{names[u]}</a></>)}.</p>
+          <p class="sources">Amounts: {drink.sources.map((u, i) => <>{i > 0 && ', '}<a href={u} rel="noopener">{names[u]}</a></>)}. Every café is a little different, so change them to suit you.</p>
+        </section>
+      </div>
+      </div>
+
+      <div class="end">
+        <h2>{MORE[group]}</h2>
+        <ul class="more">
+          {menu.filter((m) => m.group === group && m.drink !== drink).map(({ drink: d }) => <li><a href={`/${d.id}/`}><CupIcon drink={d} /><b>{d.name}</b></a></li>)}
+        </ul>
+        <p class="actions"><a class="button" href="/#menu">See the whole menu</a></p>
+        <Footer />
+      </div>
+    </main>
+    <script>import '../scripts/drink';</script>
+  </body>
+</html>

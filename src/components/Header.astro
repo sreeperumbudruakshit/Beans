@@ -1,0 +1,20 @@
+---
+// The menu bar at the top of every page. Phones have room for three links. Make your own is a button on the
+// homepage and on every coffee there, and it's in the footer.
+import AppSteps from './AppSteps.astro';
+import GetApp from './GetApp.astro';
+import Logo from './Logo.astro';
+interface Props { here?: 'home' | 'machine' | 'brewmate' }
+const { here } = Astro.props, home = here === 'home' ? '' : '/';
+---
+<header>
+  <a class="brand" href={here === 'home' ? '#top' : '/'}><Logo /><span>Beans</span></a>
+  <nav aria-label="Main">
+    <a href={`${home}#menu`}>Menu</a>
+    <a href="/machine/" aria-current={here === 'machine' ? 'page' : undefined}>Machine</a>
+    <a href="/brewmate/" aria-current={here === 'brewmate' ? 'page' : undefined}>Brewmate</a>
+    <a class="wide" href={`${home}#mix`}>Make your own</a>
+    <GetApp class="wide" />
+  </nav>
+</header>
+<AppSteps />

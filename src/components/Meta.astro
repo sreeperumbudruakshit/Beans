@@ -1,0 +1,24 @@
+---
+// What browsers, phones and chat apps show for a page: its title, its icon, and a picture when someone shares it.
+interface Props { title: string; about: string; color: string; /** A coffee's id, for its own picture. */ card?: string; /** The title in a chat, if the page's own is too long. */ short?: string }
+const { title, about, color, card = 'beans', short = title } = Astro.props;
+// Chat apps need the whole address of a picture. It's only known once the site has one: see SITE_URL in the README.
+const whole = (path: string) => (Astro.site ? new URL(path, Astro.site).href : path);
+---
+<title>{title}</title>
+<meta name="description" content={about} />
+<meta name="theme-color" content={color} />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/icon-180.png" />
+<link rel="manifest" href="/site.webmanifest" />
+<script is:inline>/* The browser may offer to install Beans before the page's own script is ready. Keeps the offer for "Get the app". */ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.installPrompt = e; });</script>
+<meta property="og:site_name" content="Beans" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content={short} />
+<meta property="og:description" content={about} />
+<meta property="og:image" content={whole(`/share/${card}.jpg`)} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={card === 'beans' ? 'A cup of coffee, and the name Beans' : `${short}, in a glass cup`} />
+{Astro.site && <link rel="canonical" href={whole(Astro.url.pathname)} />}
+<meta name="twitter:card" content="summary_large_image" />

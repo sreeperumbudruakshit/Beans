@@ -1,0 +1,44 @@
+---
+// Flat drawings of the things you clean. The parts a task is about are filled in.
+import type { Gear } from '../data/care';
+interface Props { gear: Gear; parts: string[] }
+const { gear, parts } = Astro.props, on = (name: string) => (parts.includes(name) ? 'on' : undefined);
+---
+<svg class="gear" data-gear={gear} viewBox="0 0 200 170" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+  {gear === 'espresso' && <>
+    <path class={on('tank')} data-part="tank" d="M112 14h48a5 5 0 0 1 5 5v21h-58V19a5 5 0 0 1 5-5Z" />
+    <path class={on('body')} data-part="body" d="M40 40h132a8 8 0 0 1 8 8v30H32V48a8 8 0 0 1 8-8Z" />
+    <path class={on('body')} data-part="body" d="M118 78h62v66h-62Z" />
+    <circle cx="146" cy="59" r="9" class="plain" /><path d="m146 59 4-5" class="plain" /><circle cx="58" cy="59" r="4" class="plain" /><circle cx="74" cy="59" r="4" class="plain" />
+    <path class={on('group')} data-part="group" d="M56 78h48v10H56Z" />
+    <path class={on('basket')} data-part="basket" d="M60 88h40v5a9 9 0 0 1-9 9H69a9 9 0 0 1-9-9Z" /><path class={on('basket')} data-part="basket" d="M60 91H26a4 4 0 0 0 0 8h36" /><path d="M75 102v6m10-6v6" />
+    <path class={on('wand') && 'on line'} data-part="wand" d="M36 78v0c0 0-20 4-20 20v30" />
+    <path class={on('tray')} data-part="tray" d="M32 144h148v10a5 5 0 0 1-5 5H37a5 5 0 0 1-5-5Z" />
+  </>}
+  {gear === 'grinder' && <>
+    <path class={on('hopper')} data-part="hopper" d="M62 14h76l-14 44H76Z" />
+    <path d="M70 58h60v88H70Z" />
+    <path class={on('burrs')} data-part="burrs" d="M82 68h36v9H82Zm0 13h36v9H82Z" />
+    <path class={on('chute')} data-part="chute" d="M70 98H46v8l10 10h14Z" />
+    <path d="M36 146h36v0h70a6 6 0 0 1 6 6v7H30v-7a6 6 0 0 1 6-6Z" />
+  </>}
+  {gear === 'drip' && <>
+    <path class={on('tank')} data-part="tank" d="M122 22h40v112h-40Z" /><path d="M130 50h10m-10 18h10m-10 18h10" class="plain" />
+    <path class={on('body')} data-part="body" d="M36 22h86v22H36Z" />
+    <path class={on('basket')} data-part="basket" d="M50 44h60l-10 28H60Z" />
+    <path class={on('jug')} data-part="jug" d="M54 84h52c0 10 8 14 8 28 0 12-6 22-12 22H58c-6 0-12-10-12-22 0-14 8-18 8-28Z" /><path d="M46 98H32v24h15" />
+    <path class={on('body')} data-part="body" d="M30 134h136a4 4 0 0 1 4 4v17H26v-17a4 4 0 0 1 4-4Z" />
+  </>}
+  {gear === 'press' && <>
+    <path d="M100 12v72" /><circle cx="100" cy="11" r="6" class="plain" />
+    <path d="M62 40h76l-6-10H68Z" />
+    <path class={on('glass')} data-part="glass" d="M66 40h68v116H66Z" />
+    <path class={on('filter') && 'on over'} data-part="filter" d="M68 84h64v9H68Z" /><path d="M66 100h68" class="plain" />
+    <path d="M134 58h16a10 10 0 0 1 10 10v44a10 10 0 0 1-10 10h-16" />
+  </>}
+  {gear === 'moka' && <>
+    <path class={on('top')} data-part="top" d="M64 28h66l-10 50H76Z" /><path d="M64 28 50 38l16 6M92 28l5-10h6l5 10" /><path d="M129 34h26v40" />
+    <path class={on('funnel')} data-part="funnel" d="M78 78h42v10H78Z" />
+    <path class={on('base')} data-part="base" d="M76 88h46l12 66H64Z" /><circle cx="99" cy="112" r="4" class="plain" />
+  </>}
+</svg>

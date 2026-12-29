@@ -1,0 +1,170 @@
+/* A drink's own page. The words are on the left, and the cup stays on the right. On phones the cup sits under the name. */
+body.ending header { --stage: var(--night); --ink: var(--cream); color: var(--ink); }
+main { position: relative; }
+#very-top { position: absolute; top: 0; height: 12px; width: 1px; }
+/* The cup stays still beside the words, then leaves with them, so the dark part never cuts through it. */
+.with-cup { position: relative; }
+.slot { position: absolute; inset: 0; }
+#stage { position: sticky; top: 0; height: 100svh; }
+/* Pours and steam fade out before they reach the words at the top. */
+@media (min-width: 900px) { #stage canvas { mask-image: linear-gradient(#0000 calc(var(--bar) - 10px), #000 calc(var(--bar) + 60px)); } }
+.copy, .page > section { position: relative; z-index: 1; }
+h1 { margin: 0; font: 400 clamp(56px, 7.4vw, 116px)/0.95 'Bagel Fat One', sans-serif; letter-spacing: -0.012em; text-wrap: balance; }
+h1.long { font-size: clamp(42px, 5.4vw, 84px); }
+.why { font-size: 15px; margin-top: 3px; }
+
+.hero { min-height: 100svh; display: flex; align-items: center; padding: var(--bar) 0 24px var(--edge); }
+.hero .copy { width: calc(100% - var(--cup) - 40px); }
+.hero .lead { margin-top: 20px; font-size: clamp(19px, 1.7vw, 24px); max-width: 26ch; line-height: 1.35; }
+.facts { display: flex; flex-wrap: wrap; gap: 6px 26px; margin-top: 22px; font-weight: 700; font-size: 18px; }
+.facts .strength { margin-left: 5px; }
+.hero .actions { margin-top: 32px; }
+#share { gap: 8px; text-decoration: none; }
+#share span { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1.5px; }
+#share:not(.done) .tick, #share.done .send { display: none; }
+#share.done span { text-decoration: none; }
+
+.page { width: calc(100% - var(--cup) - 40px - var(--edge)); max-width: 680px; margin-left: var(--edge); padding-bottom: 110px; }
+.page > section { padding-top: 84px; }
+.page > section:first-child { padding-top: 40px; }
+
+.count { display: inline-flex; gap: 6px; margin-top: 20px; }
+.count span { display: grid; place-items: center; min-height: 46px; padding: 0 20px; border-radius: 99px; font-weight: 650; font-size: 16px; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 45%, transparent); }
+.count input:checked + span { box-shadow: none; }
+.needs { margin-top: 18px; }
+.needs li { display: grid; grid-template-columns: 7.6em 1fr; gap: 16px; padding: 14px 0; font-size: 18px; }
+.needs li + li, dl div + div { border-top: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); }
+.needs b { font-weight: 750; font-variant-numeric: tabular-nums; }
+
+.steps { margin: 26px 0 0; padding: 0; list-style: none; }
+.steps li { display: grid; grid-template-columns: 34px 1fr auto; gap: 18px; padding: 15px 0; }
+.steps li > i { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; font-style: normal; font-weight: 700; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 50%, transparent); }
+.do { font-size: 19px; line-height: 1.35; font-weight: 600; margin-top: 4px; }
+.steps button { align-self: start; display: grid; place-items: center; width: 68px; height: 68px; border-radius: 18px; background: color-mix(in srgb, var(--ink) 12%, transparent); transition: scale 0.15s; }
+.steps button svg { width: 58px; height: 55px; margin-bottom: 5px; }
+.steps button:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 20%, transparent); }
+.steps button:active { scale: 0.96; }
+.steps button[aria-pressed='true'] { box-shadow: 0 0 0 2.5px var(--ink); }
+.steps button:disabled { cursor: default; }
+
+dl { margin-top: 20px; }
+dl div { display: grid; grid-template-columns: 7.6em 1fr; gap: 16px; padding: 16px 0; font-size: 18px; }
+dt { font-weight: 500; }
+dd p { font-size: 16px; margin-top: 4px; }
+.bean { display: inline-flex; align-items: center; gap: 11px; }
+.bean i { width: 14px; height: 20px; border-radius: 50%; rotate: 25deg; box-shadow: 0 0 0 1.5px currentColor; }
+dl + .actions { margin-top: 6px; }
+
+.big { margin-top: 18px; font-size: clamp(25px, 2.5vw, 35px); line-height: 1.14; }
+.page h3 { margin-top: 34px; }
+.near { margin: 8px -12px 0; }
+.near a { display: grid; grid-template-columns: 48px 1fr; gap: 14px; align-items: center; min-height: 74px; padding: 10px 12px 10px 8px; border-radius: 18px; line-height: 1.3; text-decoration: none; }
+.near a:hover { background: color-mix(in srgb, var(--ink) 11%, transparent); }
+.near b, .near span span { display: block; }
+.near b { font-size: 18px; }
+
+.story { margin-top: 16px; font-size: 18px; line-height: 1.5; max-width: 60ch; }
+.unsure { margin-top: 20px; padding: 14px 18px; border-radius: 18px; background: color-mix(in srgb, var(--ink) 12%, transparent); }
+.sources { margin-top: 20px; font-size: 15px; }
+.sources + .sources { margin-top: 6px; }
+
+/* Last part: always dark, so the page has a clear end. */
+.end { --ink: var(--cream); --stage: var(--night); color: var(--ink); background: var(--night); padding: 76px var(--edge) 28px; }
+.more { margin: 26px -10px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 4px 12px; }
+.more a { display: flex; align-items: center; gap: 12px; min-height: 66px; padding: 8px 10px; border-radius: 18px; font-size: 17px; line-height: 1.2; text-decoration: none; }
+.more svg { flex: none; }
+.more a:hover { background: color-mix(in srgb, var(--ink) 13%, transparent); }
+.end .actions { margin-top: 28px; }
+footer { margin-top: 60px; }
+
+@media (max-width: 899px) {
+  .hero { display: grid; grid-template: auto minmax(0, 1fr) / 100%; align-items: start; height: 100svh; min-height: 580px; padding: calc(var(--bar) + 10px) var(--edge) 0; }
+  .hero .copy, .page { width: auto; }
+  h1 { font-size: clamp(46px, 14vw, 84px); }
+  h1.long { font-size: clamp(36px, 10.6vw, 64px); }
+  .hero .lead { margin-top: 10px; font-size: 18px; max-width: none; }
+  .facts { margin-top: 12px; font-size: 16px; gap: 4px 20px; }
+  .hero .actions { margin-top: 14px; }
+  .slot { position: relative; inset: auto; height: 100%; margin-inline: calc(-1 * var(--edge)); }
+  .slot #stage { height: auto; }
+  /* The space above the cup reaches up behind the buttons, so pours and steam fade before they get there. */
+  #stage canvas { mask-image: linear-gradient(#0000 112px, #000 170px); }
+  .page { margin: 0 var(--edge); max-width: none; padding-bottom: 72px; }
+  .page > section { padding-top: 60px; }
+  /* The big cup is out of sight here, so the small cups only show how full it should be. */
+  .hint { display: none; }
+  .steps li { grid-template-columns: 30px minmax(0, 1fr) auto; gap: 12px; }
+  .steps li > i { width: 30px; height: 30px; font-size: 15px; }
+  .do { font-size: 18px; margin-top: 2px; }
+  .steps button { width: 54px; height: 56px; background: none; pointer-events: none; }
+  .steps button[aria-pressed='true'] { box-shadow: none; }
+  .needs li, dl div { grid-template-columns: 5.8em 1fr; gap: 12px; font-size: 17px; }
+  .end { padding-top: 60px; }
+  .more { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .more a { font-size: 16px; gap: 8px; padding-inline: 6px; }
+}
+
+/* Your own amounts: a taste to tap under the name, and − and + beside the cup. */
+#tastes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 26px; }
+#tastes > span { font-weight: 700; font-size: 18px; margin-right: 6px; }
+#tastes button { min-height: 44px; padding: 0 17px; border-radius: 99px; font-weight: 650; font-size: 16px; background: color-mix(in srgb, var(--ink) 13%, transparent); transition: scale 0.15s, background-color 0.15s; }
+#tastes button:hover { background: color-mix(in srgb, var(--ink) 24%, transparent); }
+#tastes button:active { scale: 0.95; }
+#tastes button[aria-pressed='true'], #tastes button[aria-pressed='true']:hover { background: var(--ink); color: var(--stage); }
+/* Room for two lines, so nothing below moves when the words change. */
+#tip { margin-top: 14px; min-height: 2.9em; max-width: 46ch; font-size: 16px; line-height: 1.45; }
+#tip a { font-weight: 700; text-underline-offset: 4px; }
+#mine .link { display: inline; min-height: 0; padding: 0; font-size: inherit; margin-left: 4px; }
+.hero #tip + #tune + .actions { margin-top: 22px; }
+#tune { display: none; }
+#mine { margin-top: 20px; padding: 14px 18px; border-radius: 18px; background: color-mix(in srgb, var(--ink) 12%, transparent); }
+/* Amounts that aren't the recipe's own */
+.yours { padding: 0 0.28em; margin: 0 -0.12em; border-radius: 0.4em; background: color-mix(in srgb, var(--ink) 18%, transparent); }
+
+.label.tune { display: grid; grid-template-columns: 30px var(--name, auto) 30px; gap: 0 6px; align-items: center; }
+.tune button { font: inherit; }
+.tune > button:not([aria-pressed]) { position: relative; width: 30px; height: 30px; border-radius: 50%; font-size: 19px; font-weight: 650; line-height: 1; background: color-mix(in srgb, var(--ink) 14%, transparent); transition: scale 0.15s, background-color 0.15s; }
+.tune > button:not([aria-pressed])::after { content: ''; position: absolute; inset: -8px -5px; }
+.tune > button:not([aria-pressed]):hover:not([aria-disabled='true']) { background: var(--ink); color: var(--stage); }
+.tune > button:active:not([aria-disabled='true']) { scale: 0.92; }
+.tune > button[aria-disabled='true'] { background: none; opacity: 0.4; cursor: default; }
+.tune > [aria-pressed] { padding: 0; text-align: center; line-height: 1.15; }
+.tune.on > button { pointer-events: auto; }
+.tune:not(.on) { visibility: hidden; }
+@media (min-width: 900px) { .tune > [aria-pressed] { pointer-events: none !important; } }
+
+@media (max-width: 899px) {
+  /* Name, then the cup, then everything that changes it, so a thumb never covers the cup. */
+  .hero { height: auto; min-height: 100svh; grid-template: auto auto auto minmax(230px, 1fr) / 100%; padding-bottom: 18px; }
+  .hero .copy { display: contents; }
+  .copy > * { position: relative; z-index: 1; }
+  .slot { grid-row: 4; }
+  #tune { grid-row: 5; display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; margin-top: 4px; }
+  #tune button { width: 48px; height: 48px; border-radius: 50%; font-size: 26px; font-weight: 600; line-height: 1; background: var(--ink); color: var(--stage); transition: scale 0.15s; }
+  #tune button:active:not([aria-disabled='true']) { scale: 0.94; }
+  #tune button[aria-disabled='true'] { background: none; color: var(--ink); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 45%, transparent); }
+  #tune p { text-align: center; line-height: 1.2; }
+  #tune b { font-size: 21px; font-weight: 750; font-variant-numeric: tabular-nums; }
+  #tune p span { display: block; font-size: 15px; }
+  #tastes { grid-row: 6; margin-top: 14px; gap: 6px; }
+  #tastes > span { display: none; }
+  #tastes button { flex: 1 0 auto; padding: 0 9px; font-size: 15px; }
+  /* Five don't fit in one row, so there are three and then two. */
+  #tastes button:first-of-type:nth-last-of-type(5), #tastes button:first-of-type:nth-last-of-type(5) ~ button { flex-basis: 28%; }
+  #tip { grid-row: 7; margin-top: 10px; font-size: 15px; max-width: none; }
+  .hero #tip + #tune + .actions { grid-row: 8; margin-top: 12px; flex-wrap: nowrap; justify-content: space-between; gap: 8px; }
+  .hero .actions .button { padding: 0 22px; }
+  .hero .actions > * { white-space: nowrap; }
+  /* Only room for the picture. The word is still there for screen readers. */
+  #share { flex: none; justify-content: center; width: 48px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 13%, transparent); }
+  #share span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .label.tune { display: block; }
+  .tune > button:not([aria-pressed]) { display: none; }
+  .tune > [aria-pressed] { position: relative; text-align: left; }
+  .tune > [aria-pressed]::before { content: ''; position: absolute; inset: -4px -9px; border-radius: 12px; }
+  .tune > [aria-pressed='true']::before { background: color-mix(in srgb, var(--ink) 15%, transparent); }
+  .tight .tune > [aria-pressed]::before { inset: -5px -8px; }
+}
+@media (min-width: 480px) and (max-width: 899px) { #tastes button:first-of-type:nth-last-of-type(5), #tastes button:first-of-type:nth-last-of-type(5) ~ button { flex-basis: auto; } }
+@media (max-width: 345px) { #tastes button:first-of-type:nth-last-of-type(4), #tastes button:first-of-type:nth-last-of-type(4) ~ button { flex-basis: 40%; } }
+@media (max-width: 350px) { .hero .actions .button { padding: 0 13px; font-size: 15px; } .hero .actions .link { font-size: 15px; } }

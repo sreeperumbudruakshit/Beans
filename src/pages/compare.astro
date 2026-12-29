@@ -1,0 +1,95 @@
+---
+// Two coffees side by side. Each half takes the colour of its coffee, and both cups are drawn to the same scale.
+import '@fontsource/bagel-fat-one/latin-400.css';
+import '@fontsource-variable/onest/wght.css';
+import '../styles/base.css';
+import '../styles/cup.css';
+import '../styles/more.css';
+import '../styles/compare.css';
+import CupIcon from '../components/CupIcon.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import Meta from '../components/Meta.astro';
+import { differences } from '../data/compare';
+import { findable, groups, menu, size } from '../data/coffees/menu';
+import { recipes } from '../data/coffees/recipes';
+import { roasts } from '../data/words';
+import { inkFor } from '../engine/view';
+import { cupHtml, roomFor, rowsHtml, type Info } from '../scripts/halves';
+
+const info: Record<string, Info> = Object.fromEntries(recipes.map((r) => [r.id, { time: `${r.time}.`, taste: r.taste, roast: roasts.find((x) => x.id === r.roast)!.name, near: Object.fromEntries(r.near.map((n) => [n.id, n.how])) }]));
+const pair = ['flat-white', 'cappuccino'].map((id) => menu.find((m) => m.drink.id === id)!);
+const room = roomFor(pair[0].drink, pair[1].drink);
+const colours = (item: (typeof menu)[number]) => `--stage:${item.drink.background};--ink:${inkFor(item.drink.background)}`;
+---
+<!doctype html>
+<html lang="en" style="--stage:#1c0f0a;--ink:#fffaf2">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <Meta title="Compare two coffees · Beans" about="Pick any two coffees and see the real difference: size, amounts, strength and taste, side by side." color="#1c0f0a" />
+  </head>
+  <body class="solid-bar">
+    <a class="skip" href="#pick-0">Skip to the coffees</a>
+    <Header />
+    <main>
+      <h1 class="hidden">Compare two coffees</h1>
+      <div class="halves top">
+        {pair.map((item, i) => (
+          <section class="half" data-half={i} style={colours(item)} aria-label={i ? 'Second coffee' : 'First coffee'}>
+            <button type="button" class="pick" id={`pick-${i}`} data-pick={i} aria-haspopup="dialog">
+              <span class="hidden">{i ? 'Second' : 'First'} coffee: </span>
+              <span class="name"><span data-name>{item.drink.name}</span><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="m4 7 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+            </button>
+            <p class="about" data-about>{item.drink.tagline}</p>
+            <div class="picture" data-cup set:html={cupHtml(item.drink, room)} />
+          </section>
+        ))}
+      </div>
+      <section class="diff" aria-labelledby="diff-title">
+        <h2 id="diff-title">What’s the difference?</h2>
+        <ul id="diff" aria-live="polite">{differences(pair[0], pair[1]).map((d) => <li>{d}</li>)}</ul>
+        <p class="note">Both cups are drawn to the same scale. Amounts are typical, and every café is a little different.</p>
+      </section>
+      <div class="halves rows">
+        {pair.map((item, i) => (
+          <section class="half" data-half={i} style={colours(item)} aria-label={i ? 'More about the second coffee' : 'More about the first coffee'}>
+            <h3 data-name>{item.drink.name}</h3>
+            <dl data-rows set:html={rowsHtml(item, info[item.drink.id])} />
+          </section>
+        ))}
+      </div>
+      <div class="end"><Footer here="/compare/" /></div>
+    </main>
+    {/* One list for both sides. It opens under the name on wide screens, and from the bottom on phones. */}
+    <dialog id="picker" aria-labelledby="picker-title">
+      <div class="sheet">
+        <div class="head">
+          <h2 id="picker-title">Pick a coffee</h2>
+          <button type="button" id="shut" aria-label="Close"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="m4 4 12 12M16 4 4 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg></button>
+          <label class="search">
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M13.500 13.500 18 18M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+            <span class="hidden">Search the coffees</span>
+            <input type="search" id="search" placeholder="Search coffees" autocomplete="off" />
+          </label>
+        </div>
+        <div class="choices">
+          <p id="near" role="status" hidden></p>
+          {groups.map((g) => (
+            <section aria-labelledby={`in-${g.id}`}>
+              <h3 id={`in-${g.id}`}>{g.name}</h3>
+              <ul>
+                {menu.filter((m) => m.group === g.id).map(({ drink: d }) => (
+                  <li data-find={findable(d)}><button type="button" data-id={d.id}><CupIcon drink={d} /><b>{d.name}</b><span>{size(d)} ml</span></button></li>
+                ))}
+              </ul>
+            </section>
+          ))}
+          <p id="none" role="status" hidden>No coffee matches that.</p>
+        </div>
+      </div>
+    </dialog>
+    <script type="application/json" id="info" set:html={JSON.stringify(info).replace(/</g, '\\u003c')} />
+    <script>import '../scripts/compare';</script>
+  </body>
+</html>

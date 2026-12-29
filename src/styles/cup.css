@@ -1,0 +1,31 @@
+/* The cup. On wide screens it stays still while the page scrolls past it. On phones it lives inside
+   the page, so it scrolls exactly with the text. Nothing here is moved by script while scrolling. */
+#stage { position: fixed; inset: 0; z-index: 0; }
+/* A soft glow behind the cup. It has to reach nothing before every edge, and before the menu's search
+   bar and the header, or their flat colour shows up as a box. The grain hides rings in the fade. */
+#stage::before { content: ''; position: absolute; inset: 0; transition: opacity 0.6s; background: url(/grain.png) #ffffff2b; --glow: 21% 42% at var(--cup-x, 78.3%) 56%; mask-image: radial-gradient(ellipse var(--glow), #000, #000000d9 20%, #00000080 45%, #00000033 70%, #0000000d 88%, #0000 100%); }
+.opening #stage::before { opacity: 0; }
+#stage canvas, #stage svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: opacity 0.35s ease; }
+#stage canvas { touch-action: pan-y; cursor: grab; }
+#stage canvas:active { cursor: grabbing; }
+#stage svg { pointer-events: none; }
+#stage path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+#stage.waiting canvas { opacity: 0; }
+.label { position: absolute; left: 0; top: 0; opacity: 0; pointer-events: none; white-space: nowrap; line-height: 1.15; will-change: transform; }
+.label b { display: block; font-size: 20px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.label span { font-size: 14px; }
+#stage .mark { stroke-width: 2; stroke-dasharray: 7 6; stroke-linecap: butt; }
+/* Many labels: one line each */
+.tight .label b { display: inline; font-size: 15px; }
+.tight .label b::after { content: ' '; white-space: pre; }
+.tight .label span { font-size: 13px; }
+
+/* How strong, in beans */
+.strength { display: inline-flex; gap: 3px; }
+.strength i { width: 7px; height: 10px; border-radius: 50%; rotate: 22deg; box-shadow: inset 0 0 0 1.3px currentColor; opacity: 0.5; }
+.strength i.on { background: currentColor; opacity: 1; }
+
+@media (max-width: 899px) {
+  .slot #stage { position: absolute; inset: -110px 0 -24px; }
+  #stage::before { --glow: 50% 44% at 50% 56%; }
+}

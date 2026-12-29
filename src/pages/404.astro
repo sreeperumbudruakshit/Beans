@@ -1,0 +1,41 @@
+---
+// A wrong address: an empty cup, and the coffee it was probably meant to be.
+import '@fontsource/bagel-fat-one/latin-400.css';
+import '@fontsource-variable/onest/wght.css';
+import '../styles/base.css';
+import '../styles/cup.css';
+import '../styles/drink.css';
+import '../styles/lost.css';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import Meta from '../components/Meta.astro';
+import { MIX_BACKGROUND } from '../data/mix';
+import { inkFor } from '../engine/view';
+---
+<!doctype html>
+<html lang="en" style={`--stage:${MIX_BACKGROUND};--ink:${inkFor(MIX_BACKGROUND)}`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <Meta title="Nothing in this cup · Beans" about="There’s no page at this address." color={MIX_BACKGROUND} />
+    <meta name="robots" content="noindex" />
+  </head>
+  <body>
+    <Header />
+    <main class="lost">
+      <div class="with-cup">
+        <section class="hero">
+          <div class="copy">
+            <h1>Nothing in this cup</h1>
+            <p class="lead">There’s no page at this address.</p>
+            <p class="lead" id="meant" hidden>Did you mean <a href="/"></a>?</p>
+            <p class="actions"><a class="button" href="/#menu">See the menu</a><a class="link" href="/#mix">Make your own</a></p>
+          </div>
+          <div class="slot"><div id="stage" class="waiting"></div></div>
+        </section>
+      </div>
+      <div class="end"><Footer /></div>
+    </main>
+    <script>import '../scripts/lost';</script>
+  </body>
+</html>

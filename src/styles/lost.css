@@ -1,0 +1,7 @@
+/* The "not found" page */
+.lost #meant { font-weight: 700; }
+.lost #meant a { text-underline-offset: 4px; }
+@media (max-width: 899px) {
+  .lost .hero { grid-template: auto auto auto auto minmax(230px, 1fr) / 100%; }
+  .lost .slot { grid-row: 5; }
+}

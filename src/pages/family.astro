@@ -1,0 +1,55 @@
+---
+// The coffee family tree: every coffee, and the one thing that makes it different from the one above it.
+import '@fontsource/bagel-fat-one/latin-400.css';
+import '@fontsource-variable/onest/wght.css';
+import '../styles/base.css';
+import '../styles/more.css';
+import '../styles/family.css';
+import CupIcon from '../components/CupIcon.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import Meta from '../components/Meta.astro';
+import Relatives from '../components/Relatives.astro';
+import { espressoFamily, otherFamilies } from '../data/coffees/family';
+import { menu } from '../data/coffees/menu';
+
+const espresso = menu.find((m) => m.drink.id === 'espresso')!.drink;
+---
+<!doctype html>
+<html lang="en" style="--stage:#2f5247;--ink:#fffaf2">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <Meta title="The coffee family tree · Beans" about={`How ${menu.length} coffees are related. Change one thing about a coffee, and you get the next one.`} color="#2f5247" />
+  </head>
+  <body class="solid-bar">
+    <a class="skip" href="#tree">Skip to the tree</a>
+    <Header />
+    <main>
+      <div class="intro">
+        <h1>The coffee family tree</h1>
+        <p class="lead">Change one thing about a coffee, and you get another one. Tap any coffee for its recipe.</p>
+      </div>
+      <div id="tree">
+        <section class="family" aria-labelledby="with-espresso">
+          <h2 class="hidden" id="with-espresso">Made with espresso</h2>
+          <a class="node root" href="/espresso/"><CupIcon drink={espresso} /><span><b>Espresso</b><span>A small, strong shot. It’s the start of everything below.</span></span></a>
+          <ul class="branches">
+            {espressoFamily.map((b) => <li><h3>{b.name}</h3><p>{b.about}</p><Relatives of={b.coffees} /></li>)}
+          </ul>
+        </section>
+        <section class="family" aria-labelledby="without-espresso">
+          <div class="node root plain"><span><h2 id="without-espresso">Other ways to brew</h2><span>These start without an espresso machine.</span></span></div>
+          <ul class="branches">
+            {otherFamilies.map((b) => <li><h3>{b.name}</h3><p>{b.about}</p><Relatives of={b.coffees} /></li>)}
+          </ul>
+        </section>
+        <p class="note">This shows how coffees are made, not which came first. For most of them, nobody knows. <a class="link" href="/compare/">Compare any two</a></p>
+      </div>
+      <div class="end"><Footer here="/family/" /></div>
+    </main>
+    <script>
+      new IntersectionObserver(([e]) => document.body.classList.toggle('ending', e.isIntersecting), { rootMargin: '0px 0px -92% 0px' }).observe(document.querySelector('.end')!);
+    </script>
+  </body>
+</html>

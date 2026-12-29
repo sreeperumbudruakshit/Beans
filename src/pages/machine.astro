@@ -1,0 +1,148 @@
+---
+import '@fontsource/bagel-fat-one/latin-400.css';
+import '@fontsource-variable/onest/wght.css';
+import '../styles/base.css';
+import '../styles/machine.css';
+import Header from '../components/Header.astro';
+import Slider from '../components/Slider.astro';
+import Meta from '../components/Meta.astro';
+import { ages, brewSteps, roasts } from '../data/words';
+import { shots } from '../data/coffees/shots';
+import { DOSES, LIMITS, STRENGTH, TAKEN } from '../engine/machine/brew';
+import { px, py } from '../engine/machine/chart';
+
+const grind = { of: 'grind', label: 'Grind', range: LIMITS.grind, value: 6, good: [5, 7] as [number, number], ends: ['Coarse', 'Fine'] as [string, string] };
+const dose = { of: 'dose', label: 'Coffee', range: DOSES[18].range, value: 18, good: DOSES[18].good, ends: ['Less', 'More'] as [string, string] };
+const pressure = { of: 'pressure', label: 'Pressure', range: LIMITS.pressure, value: 9, good: [8, 10] as [number, number], ends: ['Gentle', 'Hard'] as [string, string] };
+const heat = { of: 'heat', label: 'Water', range: LIMITS.heat, value: 93, good: [90, 96] as [number, number], ends: ['Cooler', 'Hotter'] as [string, string] };
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <Meta title="The coffee machine · Beans" about="Pull an espresso yourself. Choose the beans, grind, press, set the pressure, and see how each choice changes the shot." color="#a9592d" />
+    <!-- Coming from a drink, the page opens at the shot, so the first step must not flash up before it. -->
+    <script is:inline>if (/[?&]drink=/.test(location.search)) document.documentElement.classList.add('opening');</script>
+  </head>
+  <body data-step="beans">
+    <a class="skip" href="#panel">Skip to the controls</a>
+    <div id="stage" class="waiting"></div>
+
+    <Header here="machine" />
+
+    <main id="panel" tabindex="-1">
+      <h1 class="hidden">The coffee machine</h1>
+      <ol class="steps">
+        {brewSteps.map((s, i) => <li><button type="button" data-go={s.id} aria-label={`Step ${i + 1}: ${s.name}`}><i>{i + 1}</i><span>{s.name}</span></button></li>)}
+      </ol>
+
+      <section data-panel="beans">
+        <h2>Choose your beans</h2>
+        <fieldset class="roasts">
+          <legend>Roast</legend>
+          {roasts.map((r) => <label><input type="radio" name="roast" value={r.id} data-set="roast" checked={r.id === 'medium'} /><span><i style={`background:${r.color}`} />{r.name}</span></label>)}
+        </fieldset>
+        <p class="note" data-note="roast" aria-live="polite"></p>
+        <fieldset class="picks">
+          <legend>Roasted</legend>
+          {ages.map((a) => <label><input type="radio" name="age" value={a.id} data-set="age" checked={a.id === 'rested'} /><span>{a.name}</span></label>)}
+        </fieldset>
+        <p class="note" data-note="age" aria-live="polite"></p>
+        <p class="actions"><button type="button" class="button" data-go="grind">Next: grind</button><button type="button" class="link" data-go="all">Show all controls</button></p>
+      </section>
+
+      <section data-panel="grind" hidden>
+        <h2>Set the grind</h2>
+        <p class="lead">This is the biggest control you have.</p>
+        <div class="look">
+          <canvas id="lens" width="264" height="264" aria-hidden="true"></canvas>
+          <Slider {...grind} />
+        </div>
+        <p class="actions"><button type="button" class="button" data-go="dose">Next: weigh</button><button type="button" class="link" data-go="beans">Back</button></p>
+      </section>
+
+      <section data-panel="dose" hidden>
+        <h2>Weigh the coffee</h2>
+        <p class="lead">Choose how much, then grind it into the basket.</p>
+        <Slider {...dose} />
+        <p class="actions"><button type="button" class="button" id="grind-now">Grind it</button><button type="button" class="link" data-go="grind">Back</button></p>
+      </section>
+
+      <section data-panel="tamp" hidden>
+        <h2 id="tamp-title">Level and press</h2>
+        <p class="lead" id="tamp-lead" aria-live="polite"></p>
+        <div class="bubble" id="bubble" aria-hidden="true"><i></i></div>
+        <p class="note">How hard you press hardly matters. Pressing flat does, because water takes the easiest way through.</p>
+        <p class="actions"><button type="button" class="button" id="tamp-now">Level it</button><button type="button" class="link" data-go="dose">Back</button></p>
+      </section>
+
+      <section data-panel="settings" hidden>
+        <h2>Set the machine</h2>
+        <p class="lead">The marked part of each line is where most espresso is made.</p>
+        <Slider {...pressure} />
+        <Slider {...heat} />
+        <p class="actions"><button type="button" class="button" data-go="pull">Next: pull the shot</button><button type="button" class="link" data-go="tamp">Back</button></p>
+      </section>
+
+      <section data-panel="pull" hidden>
+        <h2>Pull the shot</h2>
+        <p class="lead" id="saying" aria-live="polite"></p>
+        <div class="counters">
+          <p><b id="time">0.0</b><span>seconds</span></p>
+          <p><b id="grams">0.0</b><span>grams in the cup</span></p>
+        </div>
+        <div class="fill" aria-hidden="true"><i id="fill"></i><em id="goal"></em></div>
+        <p class="note" id="goal-note"></p>
+        <p class="note" id="set-now" hidden></p>
+        <p class="actions"><button type="button" class="button" id="shot">Start</button><button type="button" class="link" id="faster" aria-pressed="false" hidden>Twice as fast</button><button type="button" class="link" id="pull-back" data-go="settings">Back</button></p>
+      </section>
+
+      <section data-panel="result" hidden>
+        <h2 id="verdict" tabindex="-1"></h2>
+        <p class="lead" id="story"></p>
+        <div class="tasting">
+          <svg viewBox="0 0 220 220" role="img" aria-labelledby="chart-title">
+            <title id="chart-title">Where your shot landed, from sour to bitter and from weak to strong</title>
+            <rect class="field" x="1" y="1" width="218" height="218" rx="22" />
+            <rect class="sweet" x={px(TAKEN[0])} y={py(STRENGTH[1])} width={px(TAKEN[1]) - px(TAKEN[0])} height={py(STRENGTH[0]) - py(STRENGTH[1])} rx="14" />
+            <text x="110" y="24">Strong</text><text x="110" y="207">Weak</text>
+            <text x="14" y="115" class="start">Sour</text><text x="206" y="115" class="stop">Bitter</text>
+            <g id="dots"></g>
+          </svg>
+          <dl id="numbers"></dl>
+        </div>
+        <div class="change" id="change"><p><b id="change-say"></b><span id="change-why"></span></p><a class="link" id="to-drink" hidden></a></div>
+        <p class="actions"><button type="button" class="button" id="again">Try it</button><button type="button" class="link" data-go="all">All controls</button></p>
+        <p class="small">This is a teaching model. Real coffee varies, so always trust your taste. Made a real one? <a href="/brewmate/">Ask Brewmate</a>. <button type="button" class="again" data-go="beans">Start over</button></p>
+      </section>
+
+      <section data-panel="all" hidden>
+        <h2>All controls</h2>
+        <div class="grid">
+          <fieldset class="picks">
+            <legend>Roast</legend>
+            {roasts.map((r) => <label><input type="radio" name="roast-all" value={r.id} data-set="roast" checked={r.id === 'medium'} /><span>{r.name}</span></label>)}
+          </fieldset>
+          <fieldset class="picks">
+            <legend>Roasted</legend>
+            {ages.map((a) => <label><input type="radio" name="age-all" value={a.id} data-set="age" checked={a.id === 'rested'} /><span>{a.short}</span></label>)}
+          </fieldset>
+          <Slider {...grind} note={false} />
+          <Slider {...dose} note={false} />
+          <Slider {...pressure} note={false} />
+          <Slider {...heat} note={false} />
+          <fieldset class="picks">
+            <legend>Pressed</legend>
+            <label><input type="radio" name="tilt-all" value="0" data-set="tilt" checked /><span>Flat</span></label>
+            <label><input type="radio" name="tilt-all" value="0.7" data-set="tilt" /><span>Tilted</span></label>
+          </fieldset>
+        </div>
+        <p class="actions"><button type="button" class="button" id="pull-all">Pull a shot</button><button type="button" class="link" data-go="beans">Step by step</button></p>
+        <div id="past" hidden><h3>Your last shots</h3><ol id="shots"></ol></div>
+      </section>
+    </main>
+    <script type="application/json" id="drink-shots" set:html={JSON.stringify(shots)} />
+    <script>import '../scripts/machine';</script>
+  </body>
+</html>

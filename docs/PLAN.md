@@ -48,7 +48,7 @@ What the old site can't do, and why we start again:
 | **TypeScript** | Catches mistakes early, including in recipes |
 | **Vitest** | Tests the measurement maths |
 | **Playwright** | Takes screenshots at phone and desktop size to catch visual breakage |
-| **Cloudflare Pages** | Free hosting |
+| **Cloudflare** | Free hosting, set up in `wrangler.jsonc` |
 
 All free. Drinks, cups and ingredients are data files, so adding a drink means adding data,
 not writing code.

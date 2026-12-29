@@ -60,15 +60,16 @@ Then open <http://localhost:4321>.
 
 ## Publish it
 
-The finished site is only files, so any free host for static sites works. On Cloudflare Pages, connect this repository and
-use:
+The finished site is only files, so any free host for static sites works. This project is set up for Cloudflare, in
+`wrangler.jsonc`:
 
-| Setting | Value |
-| --- | --- |
-| Framework preset | Astro |
-| Build command | `npm run build` |
-| Build output directory | `dist` |
-| Environment variable `SITE_URL` | The site's full address, like `https://beans.example` |
+1. In Cloudflare, open **Workers & Pages**, then **Create application**, then **From Git repository**.
+2. Choose this repository. Keep the name `beans`, or change it in `wrangler.jsonc` too. They have to match.
+3. Build command: `npm run build`. Deploy command: `npx wrangler deploy`.
+4. Once it's online, add a build variable called `SITE_URL` with the site's full address, like `https://beans.example`, and
+   deploy again.
+
+After that, every push to GitHub updates the site.
 
 Without `SITE_URL`, links shared in chats and on LinkedIn have no picture.
 

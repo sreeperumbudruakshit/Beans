@@ -1,0 +1,10 @@
+// How Cloudflare serves the site: only the finished files in dist/, with no code running on a server.
+{
+  "name": "beans",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // A wrong address shows our own page, dist/404.html.
+    "not_found_handling": "404-page"
+  }
+}

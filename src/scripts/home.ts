@@ -195,11 +195,19 @@ narrow.addEventListener('change', () => { unpose(); peek(false); stage?.pause(fa
 
 const search = $<HTMLInputElement>('#search'), chips = $$('[data-filter]');
 let filter = 'all';
+/** The menu's groups, and which ones were open before a search or a filter opened them all. */
+const folds = $$<HTMLDetailsElement>('.group');
+let opened: string[] | undefined;
+const openNow = () => folds.filter((g) => g.open).map((g) => g.dataset.group!);
 const listed = $$('.group li').map((li) => ({ li, name: $('b', li).textContent!, text: li.dataset.find! }));
 function sift(follow = true) {
   const { found, close } = look(listed, search.value), fits = new Set(found.map((f) => f.li));
   let left = 0;
-  for (const group of $$('.group')) {
+  // Looking for something shows every match. Afterwards the groups go back to how they were.
+  const finding = filter !== 'all' || search.value.trim() !== '';
+  if (finding && !opened) { opened = openNow(); for (const group of folds) group.open = true; }
+  if (!finding && opened) { for (const group of folds) group.open = opened.includes(group.dataset.group!); opened = undefined; }
+  for (const group of folds) {
     let here = 0;
     for (const li of $$('li', group)) {
       const show = (filter === 'all' || li.dataset.tags!.split(' ').includes(filter)) && fits.has(li);
@@ -207,6 +215,7 @@ function sift(follow = true) {
       if (show) here++;
     }
     group.hidden = !here;
+    $('.count b', group).textContent = String(here);
     left += here;
   }
   $('#none').hidden = left > 0;
@@ -224,7 +233,7 @@ $('#clear').addEventListener('click', () => { filter = 'all'; search.value = '';
 // Going back from a coffee's page brings the menu back as it was left: the filter, the search, the coffee and the place.
 const PLACE = 'beans-place';
 addEventListener('pagehide', () => {
-  try { sessionStorage.setItem(PLACE, JSON.stringify({ filter, words: search.value, id: current.drink.id, top: scrollY, stage: root.style.getPropertyValue('--stage'), ink: root.style.getPropertyValue('--ink') })); } catch { /* private browsing */ }
+  try { sessionStorage.setItem(PLACE, JSON.stringify({ filter, open: opened ?? openNow(), words: search.value, id: current.drink.id, top: scrollY, stage: root.style.getPropertyValue('--stage'), ink: root.style.getPropertyValue('--ink') })); } catch { /* private browsing */ }
 });
 function comeBack() {
   try {
@@ -232,6 +241,7 @@ function comeBack() {
     if (visit?.type !== 'back_forward' || !left) return;
     if (chips.some((c) => c.dataset.filter === left.filter)) filter = left.filter;
     search.value = String(left.words ?? '');
+    for (const group of folds) group.open = !!left.open?.includes(group.dataset.group);
     sift(false);
     if (menu.some((m) => m.drink.id === left.id)) choose(left.id, false);
     const go = () => scrollTo({ top: left.top, behavior: 'instant' });

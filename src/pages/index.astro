@@ -14,6 +14,9 @@ import { ingredients } from '../data/coffees/ingredients';
 import { cups, emptyMix, parts, suggest } from '../data/mix';
 import { facts, fixes, fixTip, machineSteps, quotes, roasts } from '../data/words';
 
+/** What's inside a closed group. It takes one line, so only the first few names show. */
+const inGroup = (id: string) => menu.filter((m) => m.group === id).map((m) => m.drink);
+const some = (id: string) => inGroup(id).map((d) => d.name).join(', ');
 const STRENGTH = ['', 'Mild', 'Medium', 'Strong'];
 const feels = [
   { id: 'strength', options: [['strong', 'Strong'], ['mild', 'Mild']] },
@@ -82,7 +85,7 @@ const feels = [
       <section class="menu solid" id="menu" data-scene="menu" aria-labelledby="menu-title">
         <div class="copy">
           <h2 id="menu-title">The menu</h2>
-          <p class="lead">Tap a coffee to pour it.</p>
+          <p class="lead">{menu.length} coffees in {groups.length} groups. Open one, then tap a coffee to pour it.</p>
           <p class="actions"><a class="link" href="/family/">See the family tree</a><a class="link" href="/compare/">Compare two</a></p>
 
           <div class="tools">
@@ -101,9 +104,13 @@ const feels = [
           <div id="list">
             <p id="near" role="status" hidden></p>
             {groups.map((g) => (
-              <div class="group" data-group={g.id}>
-                <h3>{g.name}</h3>
-                <p class="about">{g.about}</p>
+              <details class="group" data-group={g.id}>
+                <summary>
+                  <CupIcon drink={inGroup(g.id)[0]} />
+                  <span class="what"><h3>{g.name}</h3><span class="some">{some(g.id)}</span><span class="about">{g.about}</span></span>
+                  <span class="count"><b>{inGroup(g.id).length}</b><span class="hidden"> coffees</span></span>
+                  <svg class="fold" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="m4.5 7.5 5.5 5.5 5.5-5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </summary>
                 <ul>
                   {menu.filter((m) => m.group === g.id).map(({ drink: d, strength }) => (
                     <li
@@ -120,7 +127,7 @@ const feels = [
                     </li>
                   ))}
                 </ul>
-              </div>
+              </details>
             ))}
             <p id="none" hidden>No coffee matches that. <button type="button" class="link" id="clear">Show all coffees</button></p>
           </div>

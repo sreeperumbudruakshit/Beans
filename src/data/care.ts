@@ -149,5 +149,5 @@ export function calendar(list: Task[], care: Care, today: number, page: string, 
     return ['BEGIN:VEVENT', `UID:${t.id}@beans-machine-care`, `DTSTAMP:${stamp}`, `SEQUENCE:${today}`, `DTSTART;VALUE=DATE:${date(start)}`, `DTEND;VALUE=DATE:${date(start + 1)}`, `RRULE:FREQ=DAILY;INTERVAL=${t.every}`, 'TRANSP:TRANSPARENT',
       `SUMMARY:${plain(name)}`, `DESCRIPTION:${plain([...t.steps.map((s, i) => `${i + 1}. ${s}`), ...(t.careful ? [`Careful: ${t.careful}`] : [])].join('\n'))}`, `URL:${page}`, 'END:VEVENT'];
   });
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Beans//Machine care//EN', 'CALSCALE:GREGORIAN', ...events, 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n';
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Pour Beans//Machine care//EN', 'CALSCALE:GREGORIAN', ...events, 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n';
 }

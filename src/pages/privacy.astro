@@ -13,7 +13,7 @@ import Meta from '../components/Meta.astro';
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <Meta title="Privacy · Beans" about="Beans doesn’t know who you are, and doesn’t try to find out." color="#e3b28a" />
+    <Meta title="Privacy · Pour Beans" about="Pour Beans doesn’t know who you are, and doesn’t try to find out." color="#e3b28a" />
   </head>
   <body class="solid-bar">
     <a class="skip" href="#rules">Skip to the details</a>
@@ -21,11 +21,11 @@ import Meta from '../components/Meta.astro';
     <main>
       <div class="plain">
         <h1>Your coffee is your business</h1>
-        <p class="lead">Beans doesn’t know who you are, and doesn’t try to find out. That’s why this page is so short.</p>
+        <p class="lead">Pour Beans doesn’t know who you are, and doesn’t try to find out. That’s why this page is so short.</p>
         <ul class="short"><li>No accounts</li><li>No ads</li><li>No cookies</li><li>No tracking</li></ul>
         <div class="rules" id="rules">
           <section>
-            <h2>What Beans remembers</h2>
+            <h2>What Pour Beans remembers</h2>
             <p>Just a few things to save you time: when you last cleaned your machine, your last espresso, and what’s in your kitchen.</p>
             <p>They stay on your device. I can’t see them, and you can erase them whenever you like.</p>
             <p class="actions"><button type="button" class="button" id="erase">Erase it all</button></p>
@@ -33,7 +33,7 @@ import Meta from '../components/Meta.astro';
           </section>
           <section>
             <h2>If you write to me</h2>
-            <p>I’ll have your email address and your message, like with any email. I use them to reply and to make Beans better, and that’s it.</p>
+            <p>I’ll have your email address and your message, like with any email. I use them to reply and to make Pour Beans better, and that’s it.</p>
             <p>Something you’d like to ask? <a href="/contact/?for=hello">Say hello</a>.</p>
           </section>
         </div>
@@ -48,8 +48,8 @@ import Meta from '../components/Meta.astro';
         try {
           let count = 0;
           for (const place of [localStorage, sessionStorage]) for (const key of Object.keys(place)) if (key.startsWith('beans-') && key !== 'beans-opened') { place.removeItem(key); if (place === localStorage) count++; }
-          erased.textContent = count ? 'All gone. Beans has forgotten everything.' : 'There was nothing saved here.';
-        } catch { erased.textContent = 'Your browser keeps nothing for Beans, so there’s nothing to erase.'; }
+          erased.textContent = count ? 'All gone. Pour Beans has forgotten everything.' : 'There was nothing saved here.';
+        } catch { erased.textContent = 'Your browser keeps nothing for Pour Beans, so there’s nothing to erase.'; }
       });
     </script>
   </body>

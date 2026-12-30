@@ -1,4 +1,4 @@
-// The contact page. It writes an email for the visitor's own email app. Beans has no server, so nothing is sent from here.
+// The contact page. It writes an email for the visitor's own email app. Pour Beans has no server, so nothing is sent from here.
 import { search } from '../data/search';
 
 const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
@@ -11,10 +11,10 @@ const START = said.textContent!;
 /** What the email says, and the box that can't be empty. */
 function letter() {
   switch (why()) {
-    case 'coffee': return { must: 'coffee', ask: 'Tell me what it’s called first.', subject: `Beans: please add ${text('coffee')}`, body: `Hi,\n\nPlease add this coffee: ${text('coffee')}\n${text('made') && `\n${text('made')}\n`}\n` };
-    case 'idea': return { must: 'idea', ask: 'Tell me your idea first.', subject: 'Beans: an idea', body: `Hi,\n\n${text('idea')}\n\n` };
-    case 'wrong': return { must: 'fix', ask: 'Tell me what’s wrong first.', subject: `Beans: a mistake${text('where') && ` in ${text('where')}`}`, body: `Hi,\n\n${text('where') && `Where: ${text('where')}\n\n`}${text('fix')}\n\n` };
-    default: return { must: 'message', ask: 'Write a few words first.', subject: 'Hello from Beans', body: `${text('message')}\n\n` };
+    case 'coffee': return { must: 'coffee', ask: 'Tell me what it’s called first.', subject: `Pour Beans: please add ${text('coffee')}`, body: `Hi,\n\nPlease add this coffee: ${text('coffee')}\n${text('made') && `\n${text('made')}\n`}\n` };
+    case 'idea': return { must: 'idea', ask: 'Tell me your idea first.', subject: 'Pour Beans: an idea', body: `Hi,\n\n${text('idea')}\n\n` };
+    case 'wrong': return { must: 'fix', ask: 'Tell me what’s wrong first.', subject: `Pour Beans: a mistake${text('where') && ` in ${text('where')}`}`, body: `Hi,\n\n${text('where') && `Where: ${text('where')}\n\n`}${text('fix')}\n\n` };
+    default: return { must: 'message', ask: 'Write a few words first.', subject: 'Hello from Pour Beans', body: `${text('message')}\n\n` };
   }
 }
 /** The letter, or nothing if there's a box to fill in first. */

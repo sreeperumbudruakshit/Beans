@@ -1,9 +1,9 @@
-# Beans
+# Pour Beans
 
 A free website where you understand coffee by watching it being made. Pick one of 46 coffees, and the right cup appears
 and fills with the right amounts.
 
-![The Beans homepage, with an espresso in a glass](docs/pictures/homepage.jpg)
+![The Pour Beans homepage, with an espresso in a glass](docs/pictures/homepage.jpg)
 
 ## What you can do
 
@@ -32,7 +32,7 @@ and fills with the right amounts.
 
 ### Put it on your phone
 
-Beans installs from the website, with no app store. It needs the internet to open.
+Pour Beans installs from the website, with no app store. It needs the internet to open.
 
 - **Android:** tap **Get the app**. If nothing pops up, follow the steps it shows.
 - **iPhone:** open the site in Safari, tap **Share**, then **Add to Home Screen**.

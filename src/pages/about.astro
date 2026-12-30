@@ -17,7 +17,7 @@ import { me } from '../data/me';
 import type { Drink } from '../data/types';
 import { flatCup } from '../engine/cup/flat';
 
-// Beans itself, as a coffee. Listed from the top of the cup down.
+// Pour Beans itself, as a coffee. Listed from the top of the cup down.
 const recipe = [
   { ingredient: 'milk-foam', ml: 62, name: 'A little fun on top', about: 'Coffee is meant to be nice.' },
   { ingredient: 'steamed-milk', ml: 118, name: `${menu.length} coffees`, about: 'Each one in its own cup, filled to the right line.' },
@@ -30,7 +30,7 @@ const glass = { width: 170, height: 214, scale: 16, steps: 14 };
 const pair = [['espresso-glass', 'Espresso glass'], ['latte-glass', 'Latte glass']].map(([vessel, name]) => ({ name, cup: flatCup({ vessel, layers: [{ ingredient: 'espresso', ml: 36 }] } as unknown as Drink, 1, glass) }));
 /** Counted, never typed, so they stay true when coffees are added. */
 const sources = new Set([...drinks.flatMap((d) => d.sources), ...recipes.flatMap((r) => r.storySources)]).size;
-/** What people run into, and what Beans does about it. */
+/** What people run into, and what Pour Beans does about it. */
 const same = [
   { said: 'What’s the difference, anyway?', why: 'A flat white, a latte and a cappuccino are all just coffee and milk. The menu gives you a name and a price, and that’s it.', fix: 'You watch each coffee being poured, layer by layer, in its own cup. After that, you just know.', go: 'Compare any two', href: '/compare/' },
   { said: 'I followed the recipe. It’s still sour.', why: 'You bought nice beans. You did what the packet said. It still tastes wrong, and the internet gives you ten different reasons.', fix: 'You tell Brewmate how it tastes, in your own words. It gives you one thing to change first, not ten.', go: 'Ask Brewmate', href: '/brewmate/' },
@@ -43,7 +43,7 @@ const numbers = [[menu.length, 'coffees'], [problems.length, 'coffee problems, e
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <Meta title="About · Beans" about="For everyone who’s ever stared at a coffee menu and ordered the usual. Why I made Beans, and why it’s free." color="#e3b28a" />
+    <Meta title="About · Pour Beans" about="For everyone who’s ever stared at a coffee menu and ordered the usual. Why I made Pour Beans, and why it’s free." color="#e3b28a" />
   </head>
   <body class="solid-bar">
     <a class="skip" href="#about">Skip to the story</a>
@@ -54,7 +54,7 @@ const numbers = [[menu.length, 'coffees'], [problems.length, 'coffee problems, e
           <h1>You nod, and order a latte. Again.</h1>
           <p class="lead">You’re at the counter, looking up at the board. Flat white, cortado, macchiato. There’s a queue behind you, and nobody has ever told you what the difference is.</p>
           <p class="me">Hi, I’m {me.name}.</p>
-          <p class="lead">I made Beans for that moment, and for all the ones that come after it.</p>
+          <p class="lead">I made Pour Beans for that moment, and for all the ones that come after it.</p>
           <p class="actions"><a class="button" href="/menu/">See what’s in the cup</a><a class="link" href="/contact/">Say hello</a></p>
         </div>
         <figure class="mug">
@@ -65,7 +65,7 @@ const numbers = [[menu.length, 'coffees'], [problems.length, 'coffee problems, e
             <path d={cup.wall} stroke="currentColor" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" />
           </svg>
           <figcaption>
-            <h2>What’s in Beans</h2>
+            <h2>What’s in Pour Beans</h2>
             <ul>{recipe.map((r) => <li><i style={`background:${ingredients[r.ingredient].color}`}></i><span><b>{r.name}</b>{r.about}</span></li>)}</ul>
           </figcaption>
         </figure>
@@ -78,7 +78,7 @@ const numbers = [[menu.length, 'coffees'], [problems.length, 'coffee problems, e
             <article>
               <h3>“{s.said}”</h3>
               <p>{s.why}</p>
-              <div><b>What Beans does</b><p>{s.fix}</p><a href={s.href}>{s.go}</a></div>
+              <div><b>What Pour Beans does</b><p>{s.fix}</p><a href={s.href}>{s.go}</a></div>
             </article>
           ))}
         </div>
@@ -87,7 +87,7 @@ const numbers = [[menu.length, 'coffees'], [problems.length, 'coffee problems, e
 
       <section class="welcome">
         <p class="big">So come on in.</p>
-        <p class="lead">Beans is free. There’s nothing to buy and nothing to sign up for. Look around, spill a little, take your time.</p>
+        <p class="lead">Pour Beans is free. There’s nothing to buy and nothing to sign up for. Look around, spill a little, take your time.</p>
       </section>
 
       <section class="detail" aria-labelledby="detail-title">
@@ -95,7 +95,7 @@ const numbers = [[menu.length, 'coffees'], [problems.length, 'coffee problems, e
           <h2 id="detail-title">Why the small stuff matters</h2>
           <p>Both of these glasses hold the same espresso: 36 ml. In the little one it looks like a treat. In the big one it looks like somebody forgot the rest.</p>
           <p>Coffee is like that. A few grams, a few seconds or one step on the grinder can turn a sour cup into a lovely one. You can’t learn that from a drawing that’s only roughly right.</p>
-          <p>So every cup in Beans is drawn to a real size, and every drink is filled to its real line. When you see it here, you’ll know it when you make it.</p>
+          <p>So every cup in Pour Beans is drawn to a real size, and every drink is filled to its real line. When you see it here, you’ll know it when you make it.</p>
         </div>
         <figure>
           <div class="pair">
@@ -135,7 +135,7 @@ const numbers = [[menu.length, 'coffees'], [problems.length, 'coffee problems, e
           <input type="hidden" name="for" value="coffee" />
           <label><span class="hidden">The coffee you’d like to see here</span><input type="text" name="name" required maxlength="80" autocomplete="off" placeholder="Your favourite coffee" /></label>
           <button type="submit" class="button">Suggest it</button>
-          <p>Got an idea for Beans itself? <a href="/contact/?for=idea">Share it</a>. Every one comes straight to me.</p>
+          <p>Got an idea for Pour Beans itself? <a href="/contact/?for=idea">Share it</a>. Every one comes straight to me.</p>
         </form>
       </section>
 

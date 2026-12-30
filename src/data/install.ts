@@ -1,4 +1,4 @@
-// How to put Beans on a home screen. Every browser hides this somewhere else, so the steps depend on the visitor's.
+// How to put Pour Beans on a home screen. Every browser hides this somewhere else, so the steps depend on the visitor's.
 // Checked on 30 December 2026 against:
 //   https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/ios
 //   https://support.google.com/chrome/answer/9658361
@@ -8,7 +8,7 @@
 export interface Step { text: string; icon?: 'share' | 'dots' | 'plus' }
 export interface Guide { device: 'phone' | 'tablet' | 'computer'; steps: Step[]; note?: string }
 
-const ALREADY = 'Got it already? Look for Beans with your other apps.';
+const ALREADY = 'Got it already? Look for Pour Beans with your other apps.';
 
 /** `ua` is what the browser calls itself. `touches` is how many fingers the screen can feel. */
 export function guideFor(ua: string, touches = 0): Guide {

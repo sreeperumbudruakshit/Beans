@@ -1,10 +1,11 @@
-# Beans: the plan
+# Pour Beans: the plan
 
 Status: **the homepage, the coffee machine, a page for all 46 coffees, today's coffee, Compare, the family
 tree, Machine care and Brewmate with six modes are built.** Next: Milk school. The order is under "Features".
 Everything still needs a check on a real phone.
 
-Decided by the owner: the name is **Beans**. The logo is a "B" made from two coffee beans. The
+Decided by the owner: the name is **Pour Beans** (it was "Beans" until 30 December 2026, which was too common to find). The logo is a "B" made
+from two coffee beans, with the two words stacked beside it. The project keeps the name `beans` on GitHub and Cloudflare. The
 machine is classic chrome. Each drink has its own background colour. The look is clean.
 
 ## What we're making
@@ -23,7 +24,7 @@ Everything must be free to run: no server, no accounts, no paid services.
 
 ## Built from scratch, with two things carried over
 
-Beans is a new project with its own code. An older version of the site is kept apart as a backup, and nothing here
+Pour Beans is a new project with its own code. An older version of the site is kept apart as a backup, and nothing here
 needs it. We brought over only what was already good, rewritten to fit:
 
 - the look of the glass, liquid and steam (its shaders)
@@ -31,7 +32,7 @@ needs it. We brought over only what was already good, rewritten to fit:
 
 What the old site can't do, and why we start again:
 
-| Old site | Beans |
+| Old site | Pour Beans |
 | --- | --- |
 | One cup shape for every drink | Each drink has its own cup |
 | The cup always fills to the same level | Fills to the true level for that cup's size |
@@ -198,7 +199,7 @@ the coffee machine, and:
   It also knows other names, like cafetiere for French press.
 - **Share.** The link carries the visitor's own amounts, or the tastes they picked. Each coffee has a picture for chat
   apps. The site is only files, with no server, so the picture shows the coffee's own recipe, not the changed amounts.
-- **About, Contact and Privacy**, the only links at the bottom of every page. The About starts with the reader's problem, then what Beans does about it. People can suggest a coffee or report a mistake by email.
+- **About, Contact and Privacy**, the only links at the bottom of every page. The About starts with the reader's problem, then what Pour Beans does about it. People can suggest a coffee or report a mistake by email.
 - **A page for wrong addresses**: an empty cup, a guess at the coffee that was meant, and a link to the menu.
 - **Get the app.** Installs the website on a phone or laptop, with no store and no fees. One tap in Chrome and Edge, and the
   right steps for every other browser. It needs the internet: the owner chose not to have it work offline, which also

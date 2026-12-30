@@ -168,7 +168,7 @@ function amounts(drink: Drink) {
     const link = linkFor(drink, mine, lit(), cups), url = new URL(location.pathname + link, location.origin).href;
     // Phones have a proper share sheet. On a computer, copying the link is quicker.
     if (navigator.share && matchMedia('(pointer: coarse)').matches) {
-      try { await navigator.share({ title: `${drink.name} · Beans`, text: wordsFor(drink, mine, lit()), url }); return; } catch (error) { if ((error as Error).name === 'AbortError') return; }
+      try { await navigator.share({ title: `${drink.name} · Pour Beans`, text: wordsFor(drink, mine, lit()), url }); return; } catch (error) { if ((error as Error).name === 'AbortError') return; }
     }
     try { await navigator.clipboard.writeText(url); tell('Link copied'); } catch {
       // Copying isn't allowed here, so the link goes in the address bar instead.

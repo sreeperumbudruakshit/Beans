@@ -1,7 +1,7 @@
 {
-  "name": "Beans",
-  "short_name": "Beans",
-  "description": "A coffee menu you can pour.",
+  "name": "Pour Beans",
+  "short_name": "Pour Beans",
+  "description": "See what’s in your coffee, and learn to make it.",
   "id": "/",
   "start_url": "/",
   "scope": "/",

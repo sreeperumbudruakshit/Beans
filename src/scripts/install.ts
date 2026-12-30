@@ -1,4 +1,4 @@
-// "Get the app": installs Beans if the browser can do it for us, and shows the steps if it can't.
+// "Get the app": installs Pour Beans if the browser can do it for us, and shows the steps if it can't.
 // There's no service worker on purpose. Browsers don't need one to install a site, and without one the
 // app always shows the newest version of the website.
 import { guideFor } from '../data/install';
@@ -22,7 +22,7 @@ async function ask() {
 
 function open() {
   const guide = guideFor(navigator.userAgent, navigator.maxTouchPoints);
-  part('app-title').textContent = `Beans on your ${guide.device}`;
+  part('app-title').textContent = `Pour Beans on your ${guide.device}`;
   part('app-how').textContent = guide.device === 'computer' ? 'in its own window' : 'full screen';
   part('app-steps').innerHTML = guide.steps.map((step) => `<li><span>${step.text}</span></li>`).join('');
   guide.steps.forEach((step, i) => {

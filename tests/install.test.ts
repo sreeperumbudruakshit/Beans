@@ -8,7 +8,7 @@ const MAC = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.1
 const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko)';
 const WINDOWS = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36';
 
-describe('Installing Beans', () => {
+describe('Installing Pour Beans', () => {
   it('gives each browser its own steps', () => {
     expect(words(`${IPHONE} Version/26.0 Mobile/15E148 Safari/604.1`)).toMatch(/Share.*beside the address.*Add to Home Screen/);
     expect(words(`${IPHONE} CriOS/143.0.0.0 Mobile/15E148 Safari/604.1`)).toMatch(/right of the address bar.*Add to Home Screen/);
@@ -30,7 +30,7 @@ describe('Installing Beans', () => {
   });
   it('has everything a browser needs to install it', () => {
     const app = JSON.parse(readFileSync('public/site.webmanifest', 'utf8'));
-    expect(app).toMatchObject({ name: 'Beans', start_url: '/', display: 'standalone' });
+    expect(app).toMatchObject({ name: 'Pour Beans', start_url: '/', display: 'standalone' });
     for (const size of ['192x192', '512x512']) expect(app.icons.some((i: { sizes: string }) => i.sizes === size)).toBe(true);
     for (const icon of app.icons) expect(existsSync(`public${icon.src}`)).toBe(true);
   });

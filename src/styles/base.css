@@ -24,8 +24,9 @@ header::before { transition: opacity 0.25s, var(--fade); content: ''; position: 
 body.scrolled header::before { opacity: 1; }
 /* As an app on an iPhone, the page reaches up behind the clock, which is always white. This keeps it readable. */
 header::after { content: ''; position: absolute; inset: 0 0 auto; height: calc(var(--safe) * 1.2); z-index: -1; pointer-events: none; background: linear-gradient(#00000026, #00000017 55%, #0000); }
-.brand { display: flex; align-items: center; gap: 10px; font-size: 27px; line-height: 1; text-decoration: none; }
-.brand svg { width: 26px; height: 32px; }
+.brand { display: flex; align-items: center; gap: 9px; font-size: 22px; line-height: 0.88; text-decoration: none; }
+/* The two words are together as tall as the two halves of the B. */
+.brand svg { flex: none; width: 34px; height: 41px; }
 .go-back { display: none; }
 header nav { display: flex; gap: clamp(4px, 2vw, 20px); margin-right: -10px; }
 header nav :is(a, button) { padding: 11px 10px; font-weight: 600; font-size: 16px; text-decoration: none; }
@@ -45,7 +46,7 @@ footer nav a { min-height: 48px; display: inline-flex; align-items: center; font
 footer nav a[aria-current] { text-decoration: underline; text-underline-offset: 5px; }
 footer nav a:hover { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
 
-/* Installing Beans as an app */
+/* Installing Pour Beans as an app */
 .get-app { display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
 .get-app svg { flex: none; width: 19px; height: 19px; }
 .get-app:disabled { text-decoration: none; cursor: default; }
@@ -111,8 +112,8 @@ input:checked + span { background: var(--ink); color: var(--stage); box-shadow: 
 @media (max-width: 899px) {
   :root { --bar: calc(58px + var(--safe)); }
   .wide { display: none; }
-  .brand { font-size: 24px; }
-  .brand svg { width: 23px; height: 28px; }
+  .brand { gap: 7px; font-size: 18.5px; }
+  .brand svg { width: 29px; height: 35px; }
   /* On phones the steps come up from the bottom, like a coffee does on the menu. */
   #get-app { inset: auto 0 0; width: 100%; margin: 0; max-height: calc(100dvh - 24px); border-radius: 26px 26px 0 0; }
   #get-app .card { padding: 30px var(--edge) max(26px, env(safe-area-inset-bottom)); }
@@ -125,8 +126,10 @@ input:checked + span { background: var(--ink); color: var(--stage); box-shadow: 
   .go-back:active { background: color-mix(in srgb, var(--ink) 14%, transparent); }
   .go-back + .brand { margin-right: auto; }
 }
-@media (max-width: 480px) { .go-back + .brand span { display: none; } header nav { gap: 2px; margin-right: -7px; } header nav a { padding-inline: 7px; font-size: 15px; } }
-@media (max-width: 374px) { header .brand span { display: none; } }
+@media (max-width: 480px) { header nav { gap: 2px; margin-right: -7px; } header nav a { padding-inline: 7px; font-size: 15px; } }
+/* No room for the words beside the links. The B stays. */
+@media (max-width: 374px) { .go-back + .brand span { display: none; } }
+@media (max-width: 339px) { header .brand span { display: none; } }
 @media (max-width: 350px) { input::placeholder { font-size: 15px; } .roasts label > span { gap: 7px; font-size: 15px; } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

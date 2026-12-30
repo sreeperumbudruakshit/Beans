@@ -44,13 +44,13 @@ import Logo from '../src/components/Logo.astro';
         c.save(); c.translate(885, 330); c.scale(430, 400); c.fillStyle = glow; c.fillRect(-1, -1, 2, 2); c.restore();
         c.drawImage(stage.canvas, 0, 0, W, H);
         c.fillStyle = ink; c.textBaseline = 'alphabetic';
-        c.drawImage(await logo(ink), 70, 58, 40, 48);
-        c.font = "40px 'Bagel Fat One'"; c.fillText('Beans', 124, 97);
+        c.drawImage(await logo(ink), 70, 44, 60, 72);
+        c.font = "39px 'Bagel Fat One'"; c.fillText('Pour', 146, 76); c.fillText('Beans', 146, 110);
         let size = 124, rows: string[];
         do { size -= 4; c.font = `${size}px 'Bagel Fat One'`; rows = lines(title, 500); } while (size > 60 && (rows.length > 3 || rows.length * size > 300 || rows.some((r) => c.measureText(r).width > 500)));
         const small = 31; c.font = `550 ${small}px 'Onest Variable'`;
         const words = lines(about, 450), tall = rows.length * size * 0.96 + 22 + words.length * small * 1.32;
-        let y = 345 - tall / 2 + size * 0.8;
+        let y = 356 - tall / 2 + size * 0.8;
         c.font = `${size}px 'Bagel Fat One'`;
         for (const r of rows) { c.fillText(r, 70, y); y += size * 0.96; }
         y += 22 - size * 0.8 + small * 0.9; c.font = `550 ${small}px 'Onest Variable'`;
@@ -59,10 +59,10 @@ import Logo from '../src/components/Logo.astro';
         await fetch(`/__card?name=${name}`, { method: 'POST', body: file });
       }
 
-      await Promise.all(["40px 'Bagel Fat One'", "550 31px 'Onest Variable'"].map((f) => document.fonts.load(f)));
+      await Promise.all(["39px 'Bagel Fat One'", "550 31px 'Onest Variable'"].map((f) => document.fonts.load(f)));
       const espresso = drinks.find((d) => d.id === 'espresso')!, cappuccino = drinks.find((d) => d.id === 'cappuccino')!;
       const only = new URLSearchParams(location.search).get('only')?.split(',');
-      const jobs: [Drink, string, string, string][] = [[{ ...cappuccino, background: espresso.background }, 'beans', 'A coffee menu you can pour', `${drinks.length} coffees, and how to make each one.`], ...drinks.map((d): [Drink, string, string, string] => [d, d.id, d.name, d.tagline])];
+      const jobs: [Drink, string, string, string][] = [[{ ...cappuccino, background: espresso.background }, 'beans', 'See what’s in your cup', `${drinks.length} coffees, and how to make each one.`], ...drinks.map((d): [Drink, string, string, string] => [d, d.id, d.name, d.tagline])];
       const wanted = jobs.filter((j) => !only || only.includes(j[1]));
       for (const [i, [drink, ...rest]] of wanted.entries()) {
         // A new stage each time, so nothing is left over from the last coffee.

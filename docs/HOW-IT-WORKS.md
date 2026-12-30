@@ -1,6 +1,6 @@
-# How Beans works
+# How Pour Beans works
 
-For anyone changing the code. How to use and run Beans is in the [README](../README.md), and what's planned is in
+For anyone changing the code. How to use and run Pour Beans is in the [README](../README.md), and what's planned is in
 [PLAN.md](PLAN.md).
 
 ## The folders
@@ -123,7 +123,7 @@ beans/
 
 ## Rules
 
-- If Beans starts saving something new, counting visitors or showing ads, change `src/pages/privacy.astro` in the same update.
+- If Pour Beans starts saving something new, counting visitors or showing ads, change `src/pages/privacy.astro` in the same update.
 - One 3D canvas per page. Between drink pages it stays alive, so the cup empties, changes shape and refills.
 - Amounts in a recipe's text that should follow the visitor's own amounts are written like `{165|1+2}` or `[36|e]`. The rules are at the top of `recipes.ts`, and a test fails if an amount in the cup changes nothing in the words.
 - A new coffee appears on the menu page by itself. To add a drink, put it in `drinks.ts`, `recipes/`, `menu.ts` and `family.ts`. The tests check that all four agree. Then make its link picture (see above).

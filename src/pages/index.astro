@@ -26,7 +26,7 @@ const first = ['espresso', 'cappuccino', 'latte', 'iced-latte', 'pour-over', 'so
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <Meta title="Beans: a coffee menu you can pour" about={`${menu.length} coffees, what goes in each one, and how to make your own.`} color="#bd4d2a" />
+    <Meta title="Pour Beans: see what’s in your coffee" about={`${menu.length} coffees, what goes in each one, and how to make your own.`} color="#bd4d2a" />
     <LeftOff place="beans-place" />
     <script is:inline>
       // The opening plays once per visit (per tab). Never for people who turn off motion, or on a link to one section.
@@ -50,7 +50,7 @@ const first = ['espresso', 'cappuccino', 'latte', 'iced-latte', 'pour-over', 'so
       <div id="very-top"></div>
       <section class="hero" data-scene="hero">
         <div class="copy">
-          <h1 class="hidden">Beans, a coffee menu</h1>
+          <h1 class="hidden">Pour Beans: see what’s in your coffee, and learn to make it</h1>
           <figure id="quote">
             {quotes.map((q, i) => (
               <div hidden={i > 0}>
@@ -159,7 +159,7 @@ const first = ['espresso', 'cappuccino', 'latte', 'iced-latte', 'pour-over', 'so
         <section class="take" aria-labelledby="take-title">
           <img src="/icon-192.png" alt="" width="96" height="96" loading="lazy" />
           <div>
-            <h2 id="take-title">Keep Beans on your phone</h2>
+            <h2 id="take-title">Keep Pour Beans on your phone</h2>
             <p>It opens from your home screen, like any app. It’s free, there’s no store, and it works on a laptop too.</p>
           </div>
           <GetApp class="button" />

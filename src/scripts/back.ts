@@ -1,4 +1,4 @@
-// The back button in the top bar on phones. It goes back one page, like the browser's own, but never out of Beans.
+// The back button in the top bar on phones. It goes back one page, like the browser's own, but never out of Pour Beans.
 /** Safari and Chrome can say if there's a page of ours to go back to. Not in every browser yet. */
 const canGoBack = () => {
   const known = (window as { navigation?: { canGoBack: boolean } }).navigation?.canGoBack;

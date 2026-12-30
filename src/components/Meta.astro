@@ -7,7 +7,7 @@ const { title, about, color, card = 'beans', short = title } = Astro.props;
 // Chat apps need the whole address of a picture. It's only known once the site has one: see SITE_URL in the README.
 const whole = (path: string) => (Astro.site ? new URL(path, Astro.site).href : path);
 ---
-{/* First, so an iPhone already has it when someone adds Beans to the home screen. */}
+{/* First, so an iPhone already has it when someone adds Pour Beans to the home screen. */}
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 <title>{title}</title>
 {/* Pages glide into each other (see base.css). In the page itself, because a stylesheet arrives too late to ask for it. */}
@@ -21,17 +21,17 @@ const whole = (path: string) => (Astro.site ? new URL(path, Astro.site).href : p
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="Beans" />
+<meta name="apple-mobile-web-app-title" content="Pour Beans" />
 <link rel="manifest" href="/site.webmanifest" />
-<script is:inline>/* The browser may offer to install Beans before the page's own script is ready. Keeps the offer for "Get the app". */ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.installPrompt = e; });
+<script is:inline>/* The browser may offer to install Pour Beans before the page's own script is ready. Keeps the offer for "Get the app". */ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.installPrompt = e; });
 /* Going back glides the other way. Has to be known before the page is first drawn. */ addEventListener('pagereveal', (e) => { try { const by = window.navigation?.activation, back = sessionStorage.getItem('beans-back') || (by?.navigationType === 'traverse' && by.from && by.entry.index < by.from.index); sessionStorage.removeItem('beans-back'); if (back) e.viewTransition?.types.add('back'); window.arriving = e.viewTransition?.finished.catch(() => {}); } catch {} });</script>
-<meta property="og:site_name" content="Beans" />
+<meta property="og:site_name" content="Pour Beans" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content={short} />
 <meta property="og:description" content={about} />
 <meta property="og:image" content={whole(`/share/${card}.jpg`)} />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content={card === 'beans' ? 'A cup of coffee, and the name Beans' : `${short}, in a glass cup`} />
+<meta property="og:image:alt" content={card === 'beans' ? 'A cup of coffee, and the name Pour Beans' : `${short}, in a glass cup`} />
 {Astro.site && <link rel="canonical" href={whole(Astro.url.pathname)} />}
 <meta name="twitter:card" content="summary_large_image" />

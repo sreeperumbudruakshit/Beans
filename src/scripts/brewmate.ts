@@ -56,7 +56,7 @@ function route(moved: boolean) {
   if (moved && !(same && !rest)) scrollTo({ top: 0, behavior: 'instant' });
   if (mode) mode.open(rest, same); else home();
   const heading = document.querySelector<HTMLElement>('#card');
-  document.title = mode ? `${rest && id !== 'espresso' && heading ? heading.textContent : link!.textContent} · Brewmate · Beans` : START.title;
+  document.title = mode ? `${rest && id !== 'espresso' && heading ? heading.textContent : link!.textContent} · Brewmate · Pour Beans` : START.title;
   if (link && narrow.matches) nav.scrollTo({ left: link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2, behavior: 'instant' });
   if (!moved) return;
   // On a phone the card would start halfway down the screen, under the title.

@@ -8,8 +8,8 @@ const { here } = Astro.props;
 const links = [['/about/', 'About'], ['/contact/', 'Say hello'], ['/privacy/', 'Privacy']];
 ---
 <footer>
-  <a class="brand" href={here === '/' ? '#top' : '/'}><Logo /><span>Beans</span></a>
-  <nav aria-label="About Beans">{links.map(([href, name]) => <a href={href} aria-current={href === here ? 'page' : undefined}>{name}</a>)}</nav>
+  <a class="brand" href={here === '/' ? '#top' : '/'}><Logo /><span>Pour <br />Beans</span></a>
+  <nav aria-label="About Pour Beans">{links.map(([href, name]) => <a href={href} aria-current={href === here ? 'page' : undefined}>{name}</a>)}</nav>
   {/* The homepage has a whole section for it, just above. */}
   {here !== '/' && <GetApp class="link" />}
   <slot />

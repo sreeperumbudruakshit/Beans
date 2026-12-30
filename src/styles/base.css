@@ -66,6 +66,17 @@ html:has(#get-app[open]) { overflow: hidden; }
 /* Inside the installed app there's nothing left to install. */
 @media (display-mode: standalone) { .get-app, .take { display: none !important; } }
 
+/* Going from page to page: the old page slips away and the new one glides in, from the side you're going to.
+   Browsers without this just change the page. It's switched on in Meta.astro. */
+::view-transition { background: var(--stage); }
+::view-transition-group(root) { animation-duration: 0.3s; }
+::view-transition-old(root) { animation: page-out 0.17s ease-in both; --by: -26px; }
+::view-transition-new(root) { animation: page-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both; --by: 26px; }
+:root:active-view-transition-type(back)::view-transition-old(root) { --by: 26px; }
+:root:active-view-transition-type(back)::view-transition-new(root) { --by: -26px; }
+@keyframes page-out { to { opacity: 0; transform: translateX(var(--by)); } }
+@keyframes page-in { from { opacity: 0; transform: translateX(var(--by)); } }
+
 /* Sliders */
 .slider { margin-top: 24px; min-width: 0; }
 .slider label { display: grid; grid-template-columns: 1fr auto; align-items: baseline; }

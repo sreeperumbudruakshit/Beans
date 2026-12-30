@@ -124,5 +124,6 @@ beans/
 - 1 unit is 1 cm, so 1 cubic unit is 1 ml. Never set a liquid height by hand.
 - On phones, place cups with `fitCup` in `src/engine/view.ts`. It makes a tall glass smaller instead of cutting off its rim.
 - Leave room for the clock and the home bar with `--bar`, `--safe` and `--under` from `base.css`. The installed app reaches behind both.
+- On phones, the bean and portafilter become a plain picture once they've settled (`pose` in `src/scripts/home.ts`), so scrolling can't make them shake.
 - Create nothing inside `update()`. Reuse the scratch objects.
 - In dev, `stage.jump(9)` in the console skips to a finished pour.

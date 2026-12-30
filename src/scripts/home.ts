@@ -61,15 +61,48 @@ function dock() {
   stage?.fit();
 }
 
+// Phones: once the bean and portafilter have settled, a plain picture takes the 3D canvas's place. It's part of the page,
+// like the words, so scrolling can't make it shake. It also lets the phone rest.
+let posing = 0, posed: HTMLImageElement | undefined;
+function unpose() {
+  posing++;
+  if (!posed) return;
+  posed.remove();
+  posed = undefined;
+  host.classList.remove('posed');
+  stage?.pause(false);
+  stage?.draw();
+}
+async function pose() {
+  const turn = ++posing, over = () => turn !== posing;
+  while (!stage!.roastSettled) { await new Promise(requestAnimationFrame); if (over()) return; }
+  const picture = await stage!.picture();
+  if (!picture || over()) return;
+  const img = new Image(), url = img.src = URL.createObjectURL(picture);
+  img.alt = '';
+  try { await img.decode(); } catch { return; } finally { setTimeout(() => URL.revokeObjectURL(url), 1000); } // the canvas stays if this fails
+  if (over()) return;
+  posed = img;
+  host.append(img);
+  host.classList.add('posed');
+  stage!.pause(true);
+}
+
 let onStage = '';
 function enter(name: string) {
+  unpose();
   scene = body.dataset.scene = name;
   dock();
   if (!stage) return;
   stage.showLabels = name !== 'hero';
   markNext();
   if (!narrow.matches) placeCup(false);
-  if (name === 'machine') return stage.showRoast(roast);
+  if (name === 'machine') {
+    stage.showRoast(roast);
+    // Ready before it scrolls into view, so there's nothing left to move by then.
+    if (narrow.matches) { stage.settleRoast(); stage.draw(); void pose(); }
+    return;
+  }
   const wanted = name === 'mix' ? 'mix' : current.drink.id;
   if (wanted !== onStage) { onStage = wanted; if (wanted === 'mix') stage.mix(toDrink(mix)); else stage.show(current.drink); }
   stage.showRoast();
@@ -110,6 +143,7 @@ for (const name of ['hero', 'machine', 'mix']) nearWatch.observe(slot(name));
 
 const watch = (selector: string, rootMargin: string, change: (e: IntersectionObserverEntry) => void) => new IntersectionObserver((entries) => change(entries[entries.length - 1]), { rootMargin }).observe($(selector));
 watch('#very-top', '0px', (e) => body.classList.toggle('scrolled', !e.isIntersecting));
+if (root.classList.contains('midway')) setTimeout(() => root.classList.remove('midway'), 600); // by then the line above has done it
 watch('#menu-end', '0px', (e) => body.classList.toggle('menu-ending', e.isIntersecting || e.boundingClientRect.top < 0));
 watch('.end', '0px 0px -92% 0px', (e) => { body.classList.toggle('ending', e.isIntersecting); if (!narrow.matches) stage?.pause(e.isIntersecting); });
 
@@ -154,7 +188,7 @@ function peek(on: boolean) {
 $('#close').addEventListener('click', () => peek(false));
 $('#scrim').addEventListener('click', () => peek(false));
 addEventListener('keydown', (e) => { if (e.key === 'Escape') peek(false); });
-narrow.addEventListener('change', () => { peek(false); stage?.pause(false); update(); });
+narrow.addEventListener('change', () => { unpose(); peek(false); stage?.pause(false); update(); });
 
 const search = $<HTMLInputElement>('#search'), chips = $$('[data-filter]');
 let filter = 'all';
@@ -187,7 +221,7 @@ $('#clear').addEventListener('click', () => { filter = 'all'; search.value = '';
 // Going back from a coffee's page brings the menu back as it was left: the filter, the search, the coffee and the place.
 const PLACE = 'beans-place';
 addEventListener('pagehide', () => {
-  try { sessionStorage.setItem(PLACE, JSON.stringify({ filter, words: search.value, id: current.drink.id, top: scrollY })); } catch { /* private browsing */ }
+  try { sessionStorage.setItem(PLACE, JSON.stringify({ filter, words: search.value, id: current.drink.id, top: scrollY, stage: root.style.getPropertyValue('--stage'), ink: root.style.getPropertyValue('--ink') })); } catch { /* private browsing */ }
 });
 function comeBack() {
   try {
@@ -217,7 +251,7 @@ $<HTMLFormElement>('#feel').addEventListener('submit', (e) => {
 for (const input of $$<HTMLInputElement>('[name=roast]')) input.addEventListener('change', () => {
   roast = roasts.find((r) => r.id === input.value)!;
   for (const about of $$('[data-roast]')) about.hidden = about.dataset.roast !== roast.id;
-  if (scene === 'machine') stage?.showRoast(roast);
+  if (scene === 'machine' && stage) { unpose(); stage.showRoast(roast); if (narrow.matches) void pose(); }
   $<HTMLAnchorElement>('#to-machine').href = `/machine/?roast=${roast.id}`;
 });
 
@@ -340,7 +374,7 @@ async function start(turn?: () => Promise<void>) {
   await turn?.();
   stage = turn ? await module.Stage.gently(host, turn) : new module.Stage(host);
   if (import.meta.env.DEV) Object.assign(window, { stage });
-  stage.onResize = () => { if (!opening) placeCup(true); };
+  stage.onResize = () => { if (opening) return; placeCup(true); if (posed) { unpose(); void pose(); } };
 }
 function reveal() {
   clearTimeout((window as { openingGuard?: number }).openingGuard);

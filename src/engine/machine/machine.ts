@@ -60,6 +60,11 @@ export class Machine {
     this.target.set(color); this.oilTo = oil; this.smoke = 1;
   }
 
+  /** Goes straight to the chosen roast, with no smoke. */
+  settle() { this.roast.value.copy(this.target); this.oil.value = this.oilTo; this.smoke = 0; }
+  /** The colour has arrived and the smoke is gone. */
+  get settled() { const a = this.roast.value, b = this.target; return this.smoke === 0 && Math.abs(a.r - b.r) + Math.abs(a.g - b.g) + Math.abs(a.b - b.b) < 0.004; }
+
   update(dt: number, time: number, spin: number, still: boolean) {
     const near = still ? 1 : approach(3.2, dt);
     this.roast.value.lerp(this.target, near);

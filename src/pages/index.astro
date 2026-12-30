@@ -28,6 +28,15 @@ const feels = [
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <Meta title="Beans: a coffee menu you can pour" about={`${menu.length} coffees, what goes in each one, and how to make your own.`} color="#bd4d2a" />
     <script is:inline>
+      // Coming back, the page starts in the colour it was left in, or it would flash its usual one first.
+      try {
+        const left = JSON.parse(sessionStorage.getItem('beans-place') ?? 'null');
+        if (left && performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
+          for (const name of ['stage', 'ink']) if (left[name]) document.documentElement.style.setProperty(`--${name}`, left[name]);
+          // Part way down, the top bar needs its background from the first frame too.
+          document.documentElement.classList.toggle('midway', left.top > 12);
+        }
+      } catch {}
       // The opening plays once per visit (per tab). Never for people who turn off motion, or on a link to one section.
       try {
         const seen = sessionStorage.getItem('beans-opened');

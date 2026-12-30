@@ -162,6 +162,8 @@ footer { grid-column: 1 / -1; }
 .take p { margin-top: 8px; max-width: 52ch; }
 
 /* Opening */
+/* Only while coming back to the middle of the page. */
+.midway header::before { opacity: 1; transition: none; }
 header, .hero .copy, .on-hero { transition: opacity 0.6s ease, translate 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .opening { overflow: hidden; }
 .opening header, .opening .hero .copy { opacity: 0; translate: 0 14px; }

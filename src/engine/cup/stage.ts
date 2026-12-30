@@ -214,6 +214,24 @@ export class Stage {
     if (roast) { this.machine.set(roast.color, roast.oil); this.setBackground(roast.background); }
     else if (this.now) this.setBackground((this.next ?? this.now).drink.background);
   }
+  /** Skips to the end of what `showRoast` started. */
+  settleRoast() { this.swap = this.roasting ? 1 : 0; this.machine.settle(); this.u.uBg.value.copy(this.background); }
+  /** The bean and portafilter have finished changing, so a picture of them would look the same. */
+  get roastSettled() { return this.roasting && this.swap === 1 && this.machine.settled && this.near(this.u.uBg.value, this.background); }
+  private near(a: THREE.Color, b: THREE.Color) { return Math.abs(a.r - b.r) + Math.abs(a.g - b.g) + Math.abs(a.b - b.b) < 0.004; }
+
+  /** What's on the canvas as a picture, as sharp as the screen can show. */
+  picture() {
+    this.pixelRatio = Math.min(devicePixelRatio || 1, 3);
+    this.renderer.setPixelRatio(this.pixelRatio);
+    this.renderer.setSize(this.width, this.height, false);
+    this.u.uEdge.value = this.canvas.width;
+    this.draw();
+    const made = new Promise<Blob | null>((done) => this.canvas.toBlob(done));
+    this.resize();
+    this.draw();
+    return made;
+  }
 
   /**
    * Make your own: changes what's in the cup, and pours or takes away only the difference.
@@ -388,7 +406,7 @@ export class Stage {
     this.u.uShow.value = cup;
     this.machine.group.visible = machine > 0.001;
     this.machine.group.scale.setScalar(Math.max(machine, 0.001));
-    if (this.machine.group.visible) this.machine.update(dt, this.time, this.spin, this.still.matches);
+    if (this.machine.group.visible) this.machine.update(dt, this.inPage.matches ? 0 : this.time, this.spin, this.still.matches); // no swaying on phones: it looks like shaking as the page scrolls
     this.beans.visible = this.blobs.visible = cup > 0.001 && !this.rig;
     if (this.beans.visible) this.placeBeans(this.beansAt, cup);
   }

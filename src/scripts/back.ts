@@ -12,5 +12,6 @@ document.addEventListener('click', (e) => {
   if (!(e.target as Element).closest('[data-back]') || !canGoBack()) return; // the link itself goes to the menu or home
   e.preventDefault();
   e.stopPropagation();
+  try { sessionStorage.setItem('beans-back', '1'); } catch { /* private browsing */ }
   history.back();
 }, true);

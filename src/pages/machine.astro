@@ -49,7 +49,7 @@ const heat = { of: 'heat', label: 'Water', range: LIMITS.heat, value: 93, good: 
           {ages.map((a) => <label><input type="radio" name="age" value={a.id} data-set="age" checked={a.id === 'rested'} /><span>{a.name}</span></label>)}
         </fieldset>
         <p class="note" data-note="age" aria-live="polite"></p>
-        <p class="actions"><button type="button" class="button" data-go="grind">Next: grind</button><button type="button" class="link" data-go="all">Show all controls</button></p>
+        <p class="actions"><button type="button" class="button" data-go="grind">Next: grind</button><button type="button" class="link" data-go="all">Show all controls</button><a class="link wide" href="/care/">Machine care</a></p>
       </section>
 
       <section data-panel="grind" hidden>
@@ -114,7 +114,7 @@ const heat = { of: 'heat', label: 'Water', range: LIMITS.heat, value: 93, good: 
         </div>
         <div class="change" id="change"><p><b id="change-say"></b><span id="change-why"></span></p><a class="link" id="to-drink" hidden></a></div>
         <p class="actions"><button type="button" class="button" id="again">Try it</button><button type="button" class="link" data-go="all">All controls</button></p>
-        <p class="small">This is a teaching model. Real coffee varies, so always trust your taste. Made a real one? <a href="/brewmate/">Ask Brewmate</a>. <button type="button" class="again" data-go="beans">Start over</button></p>
+        <p class="small">This is a teaching model. Real coffee varies, so always trust your taste. Made a real one? <a href="/brewmate/">Ask Brewmate</a>. Own a machine? See <a href="/care/">Machine care</a>. <button type="button" class="again" data-go="beans">Start over</button></p>
       </section>
 
       <section data-panel="all" hidden>

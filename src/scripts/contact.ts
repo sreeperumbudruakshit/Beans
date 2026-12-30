@@ -12,6 +12,7 @@ const START = said.textContent!;
 function letter() {
   switch (why()) {
     case 'coffee': return { must: 'coffee', ask: 'Tell me what it’s called first.', subject: `Beans: please add ${text('coffee')}`, body: `Hi,\n\nPlease add this coffee: ${text('coffee')}\n${text('made') && `\n${text('made')}\n`}\n` };
+    case 'idea': return { must: 'idea', ask: 'Tell me your idea first.', subject: 'Beans: an idea', body: `Hi,\n\n${text('idea')}\n\n` };
     case 'wrong': return { must: 'fix', ask: 'Tell me what’s wrong first.', subject: `Beans: a mistake${text('where') && ` in ${text('where')}`}`, body: `Hi,\n\n${text('where') && `Where: ${text('where')}\n\n`}${text('fix')}\n\n` };
     default: return { must: 'message', ask: 'Write a few words first.', subject: 'Hello from Beans', body: `${text('message')}\n\n` };
   }
@@ -54,9 +55,10 @@ field('coffee').addEventListener('input', () => {
   have.querySelector('a')!.href = `/${match.id}/`;
 });
 
-// A link can open the right part: ?for=wrong&about=Latte
+// A link can open the right part: ?for=wrong&about=Latte, or ?for=coffee&name=Marocchino from the About page
 const asked = new URLSearchParams(location.search), open = [...form.querySelectorAll<HTMLInputElement>('[name=why]')].find((i) => i.value === asked.get('for'));
 if (open) open.checked = true;
 if (asked.get('about')) field('where').value = asked.get('about')!.slice(0, 120);
+if (asked.get('name')) { field('coffee').value = asked.get('name')!.slice(0, 80); field('coffee').dispatchEvent(new Event('input')); }
 show();
 new IntersectionObserver(([e]) => document.body.classList.toggle('ending', e.isIntersecting), { rootMargin: '0px 0px -92% 0px' }).observe($('.end'));

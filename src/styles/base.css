@@ -42,9 +42,7 @@ header nav :is(a, button):hover, .link:hover { text-decoration: underline; text-
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 32px; }
 footer nav { display: flex; flex-wrap: wrap; gap: 0 26px; }
 footer nav a { min-height: 48px; display: inline-flex; align-items: center; font-weight: 600; font-size: 16px; text-decoration: none; }
-footer .about-us { flex-basis: 100%; }
-footer .about-us a { min-height: 44px; font-size: 15px; font-weight: 500; }
-footer .about-us a[aria-current] { text-decoration: underline; text-underline-offset: 5px; }
+footer nav a[aria-current] { text-decoration: underline; text-underline-offset: 5px; }
 footer nav a:hover { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
 
 /* Installing Beans as an app */

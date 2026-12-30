@@ -198,7 +198,7 @@ the coffee machine, and:
   It also knows other names, like cafetiere for French press.
 - **Share.** The link carries the visitor's own amounts, or the tastes they picked. Each coffee has a picture for chat
   apps. The site is only files, with no server, so the picture shows the coffee's own recipe, not the changed amounts.
-- **About, Contact and Privacy**, linked at the bottom of every page. People can suggest a coffee or report a mistake by email.
+- **About, Contact and Privacy**, the only links at the bottom of every page. The About starts with the reader's problem, then what Beans does about it. People can suggest a coffee or report a mistake by email.
 - **A page for wrong addresses**: an empty cup, a guess at the coffee that was meant, and a link to the menu.
 - **Get the app.** Installs the website on a phone or laptop, with no store and no fees. One tap in Chrome and Edge, and the
   right steps for every other browser. It needs the internet: the owner chose not to have it work offline, which also

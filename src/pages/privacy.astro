@@ -4,7 +4,6 @@ import '@fontsource-variable/onest/wght.css';
 import '../styles/base.css';
 import '../styles/more.css';
 import '../styles/about.css';
-import Email from '../components/Email.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import Meta from '../components/Meta.astro';
@@ -14,46 +13,31 @@ import Meta from '../components/Meta.astro';
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <Meta title="Privacy · Beans" about="Beans doesn’t know who you are, and doesn’t try to find out. In plain words." color="#e3b28a" />
+    <Meta title="Privacy · Beans" about="Beans doesn’t know who you are, and doesn’t try to find out." color="#e3b28a" />
   </head>
   <body class="solid-bar">
     <a class="skip" href="#rules">Skip to the details</a>
     <Header up="/about/" />
     <main>
       <div class="plain">
-        <h1>Privacy, in plain words</h1>
-        <p class="lead">The short version: Beans doesn’t know who you are, and doesn’t try to find out.</p>
+        <h1>Your coffee is your business</h1>
+        <p class="lead">Beans doesn’t know who you are, and doesn’t try to find out. That’s why this page is so short.</p>
         <ul class="short"><li>No accounts</li><li>No ads</li><li>No cookies</li><li>No tracking</li></ul>
         <div class="rules" id="rules">
           <section>
-            <h2>What stays on your device</h2>
-            <p>Beans keeps a few notes in your own browser, so you don’t have to start again each time:</p>
-            <ul>
-              <li>when you last cleaned your coffee machine</li>
-              <li>your last espresso, and what Brewmate said about it</li>
-              <li>what’s in your kitchen</li>
-              <li>where you were on a page, until you close it</li>
-            </ul>
-            <p>They never leave your device, and I can’t see them.</p>
+            <h2>What Beans remembers</h2>
+            <p>Just a few things to save you time: when you last cleaned your machine, your last espresso, and what’s in your kitchen.</p>
+            <p>They stay on your device. I can’t see them, and you can erase them whenever you like.</p>
             <p class="actions"><button type="button" class="button" id="erase">Erase it all</button></p>
             <p id="erased" role="status"></p>
           </section>
           <section>
-            <h2>What others can see</h2>
-            <p><b>Cloudflare</b> runs the computers that send you these pages. Like any website’s host, it sees your internet (IP) address when it does that. <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Here’s what it does with it</a>.</p>
-            <p><b>Other websites.</b> The sources under each coffee are links to other people’s sites, and those have rules of their own.</p>
-            <p><b>Me.</b> If you email me, I get your address and what you wrote. I only use them to reply and to fix things here.</p>
-          </section>
-          <section>
-            <h2>If this changes</h2>
-            <p>One day Beans might count its visitors, or earn a little money to keep going. If it does, this page will say so, in words as plain as these.</p>
-          </section>
-          <section>
-            <h2>Questions?</h2>
-            <p>Write to <Email />, or <a href="/contact/?for=hello">say hello here</a>.</p>
-            <p>Last changed on 30 December 2026.</p>
+            <h2>If you write to me</h2>
+            <p>I’ll have your email address and your message, like with any email. I use them to reply and to make Beans better, and that’s it.</p>
+            <p>Something you’d like to ask? <a href="/contact/?for=hello">Say hello</a>.</p>
           </section>
         </div>
+        <p class="fine">Hosted by <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare</a>. Updated 30 December 2026.</p>
       </div>
       <div class="end"><Footer here="/privacy/" /></div>
     </main>

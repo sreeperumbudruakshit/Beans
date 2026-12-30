@@ -10,7 +10,9 @@ import Meta from '../components/Meta.astro';
 import { problems } from '../data/brewmate/problems';
 import { questions } from '../data/brewmate/questions';
 import { ingredients } from '../data/coffees/ingredients';
+import { drinks } from '../data/coffees/drinks';
 import { menu } from '../data/coffees/menu';
+import { recipes } from '../data/coffees/recipes';
 import { me } from '../data/me';
 import type { Drink } from '../data/types';
 import { flatCup } from '../engine/cup/flat';
@@ -23,6 +25,17 @@ const recipe = [
 ];
 const drink = { vessel: 'glass-mug', layers: [...recipe].reverse().map(({ ingredient, ml }) => ({ ingredient, ml })) } as unknown as Drink;
 const size = { width: 300, height: 330, scale: 26, steps: 16 }, cup = flatCup(drink, 3, size);
+/** The same 36 ml of espresso in two glasses, drawn at the same scale. */
+const glass = { width: 170, height: 214, scale: 16, steps: 14 };
+const pair = [['espresso-glass', 'Espresso glass'], ['latte-glass', 'Latte glass']].map(([vessel, name]) => ({ name, cup: flatCup({ vessel, layers: [{ ingredient: 'espresso', ml: 36 }] } as unknown as Drink, 1, glass) }));
+/** Counted, never typed, so they stay true when coffees are added. */
+const sources = new Set([...drinks.flatMap((d) => d.sources), ...recipes.flatMap((r) => r.storySources)]).size;
+/** What people run into, and what Beans does about it. */
+const same = [
+  { said: 'What’s the difference, anyway?', why: 'A flat white, a latte and a cappuccino are all just coffee and milk. The menu gives you a name and a price, and that’s it.', fix: 'You watch each coffee being poured, layer by layer, in its own cup. After that, you just know.', go: 'Compare any two', href: '/compare/' },
+  { said: 'I followed the recipe. It’s still sour.', why: 'You bought nice beans. You did what the packet said. It still tastes wrong, and the internet gives you ten different reasons.', fix: 'You tell Brewmate how it tastes, in your own words. It gives you one thing to change first, not ten.', go: 'Ask Brewmate', href: '/brewmate/' },
+  { said: 'I don’t speak coffee.', why: 'Extraction. Channelling. Bloom. It’s hard to learn when you need a dictionary to start, and every mistake costs you good beans.', fix: 'It uses plain words, and it has a machine to practise on. Ruin as many shots as you like. They’re free.', go: 'Try the machine', href: '/machine/' },
+];
 const numbers = [[menu.length, 'coffees'], [problems.length, 'coffee problems, each with a fix'], [questions.length, 'questions answered'], [0, 'ads, accounts or fees']] as const;
 ---
 <!doctype html>
@@ -30,7 +43,7 @@ const numbers = [[menu.length, 'coffees'], [problems.length, 'coffee problems, e
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <Meta title="About · Beans" about={`Hi, I’m ${me.name}. This is why I made Beans, and why it’s free.`} color="#e3b28a" />
+    <Meta title="About · Beans" about="For everyone who’s ever stared at a coffee menu and ordered the usual. Why I made Beans, and why it’s free." color="#e3b28a" />
   </head>
   <body class="solid-bar">
     <a class="skip" href="#about">Skip to the story</a>
@@ -38,10 +51,11 @@ const numbers = [[menu.length, 'coffees'], [problems.length, 'coffee problems, e
     <main id="about">
       <section class="hello">
         <div>
-          <h1>Hi, I’m {me.name}.</h1>
-          <p class="lead">I made Beans. It’s a free place to see what’s really in your coffee, learn how to make it, and find out why it sometimes goes wrong.</p>
-          <p class="lead">Maybe you pull shots all day. Maybe you just want a nicer cup on a slow morning. Either way, you’re welcome here. Stay as long as you like.</p>
-          <p class="actions"><a class="button" href="/contact/">Say hello</a><a class="link" href="/menu/">See the menu</a></p>
+          <h1>You nod, and order a latte. Again.</h1>
+          <p class="lead">You’re at the counter, looking up at the board. Flat white, cortado, macchiato. There’s a queue behind you, and nobody has ever told you what the difference is.</p>
+          <p class="me">Hi, I’m {me.name}.</p>
+          <p class="lead">I made Beans for that moment, and for all the ones that come after it.</p>
+          <p class="actions"><a class="button" href="/menu/">See what’s in the cup</a><a class="link" href="/contact/">Say hello</a></p>
         </div>
         <figure class="mug">
           <svg viewBox={`0 0 ${size.width} ${size.height}`} aria-hidden="true" fill="none">
@@ -57,34 +71,92 @@ const numbers = [[menu.length, 'coffees'], [problems.length, 'coffee problems, e
         </figure>
       </section>
 
-      <section class="stories">
-        <div>
-          <h2>How it started</h2>
-          <p>Beans was meant to be a phone app. Then I found out that the app stores charge you just to be in them, and I wanted this to be free for everyone. So it became a website instead.</p>
-          <p>It still goes on your phone, by the way. Tap <b>Get the app</b> at the bottom of this page, and it sits there like any other app. No store, no fee.</p>
+      <section class="same" aria-labelledby="same-title">
+        <h2 id="same-title">Does this sound like you?</h2>
+        <div class="cards">
+          {same.map((s) => (
+            <article>
+              <h3>“{s.said}”</h3>
+              <p>{s.why}</p>
+              <div><b>What Beans does</b><p>{s.fix}</p><a href={s.href}>{s.go}</a></div>
+            </article>
+          ))}
         </div>
+        <p class="also">And if you make coffee for a living, the exact amounts, the ratios and the sources are all here too. You just don’t have to read them to enjoy the place.</p>
+      </section>
+
+      <section class="welcome">
+        <p class="big">So come on in.</p>
+        <p class="lead">Beans is free. There’s nothing to buy and nothing to sign up for. Look around, spill a little, take your time.</p>
+      </section>
+
+      <section class="detail" aria-labelledby="detail-title">
         <div>
-          <h2>The small stuff</h2>
-          <p>I care a lot about small details. Probably too much. An espresso comes in a little glass, a cappuccino gets its cup and saucer, and 36 ml fills the cup to where 36 ml really would.</p>
-          <p>Once, a coffee bean on the homepage shook a tiny bit when you scrolled. I couldn’t leave it alone. It took more than one try, but it sits still now.</p>
+          <h2 id="detail-title">Why the small stuff matters</h2>
+          <p>Both of these glasses hold the same espresso: 36 ml. In the little one it looks like a treat. In the big one it looks like somebody forgot the rest.</p>
+          <p>Coffee is like that. A few grams, a few seconds or one step on the grinder can turn a sour cup into a lovely one. You can’t learn that from a drawing that’s only roughly right.</p>
+          <p>So every cup in Beans is drawn to a real size, and every drink is filled to its real line. When you see it here, you’ll know it when you make it.</p>
         </div>
+        <figure>
+          <div class="pair">
+            {pair.map((p) => (
+              <div>
+                <svg viewBox={`0 0 ${glass.width} ${glass.height}`} aria-hidden="true" fill="none">
+                  {p.cup.bands.map((b) => <path d={b.d} fill={b.color} />)}
+                  <path d={p.cup.wall} stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+                </svg>
+                <span>{p.name}</span>
+              </div>
+            ))}
+          </div>
+          <figcaption>The same 36 ml, twice</figcaption>
+        </figure>
+      </section>
+
+      <section class="trust" aria-labelledby="trust-title">
+        <div class="count"><b>{sources}</b><span>sources behind the recipes and their stories, all of them linked</span></div>
         <div>
-          <h2>Can you trust it?</h2>
-          <p>Every coffee’s page links to where its amounts and its history came from, so you can check for yourself. Where nobody agrees, it says so.</p>
-          <p>But coffee people know things that websites don’t. If you make coffee for a living and something here looks wrong, <a href="/contact/?for=wrong">please tell me</a>. I want to get it right.</p>
+          <h2 id="trust-title">Can you trust it?</h2>
+          <p>Please don’t just take my word for it.</p>
+          <ul>
+            <li><b>You can check.</b> Under every recipe are links to where the amounts and the history came from.</li>
+            <li><b>You can correct me.</b> If you know better, <a href="/contact/?for=wrong">tell me</a>. That’s how it gets better for the next person.</li>
+          </ul>
         </div>
+      </section>
+
+      <section class="suggest" aria-labelledby="suggest-title">
         <div>
-          <h2>What’s next</h2>
-          <p>More coffees, and a milk school where you can practise steaming milk and pouring latte art.</p>
-          <p>If your favourite coffee isn’t here yet, <a href="/contact/?for=coffee">tell me about it</a>. That’s the best thing you could send me.</p>
+          <h2 id="suggest-title">What should I pour next?</h2>
+          <p>The best coffee on this menu might be one I haven’t heard of yet. The one your family makes. The one you still think about from a holiday.</p>
         </div>
+        {/* Goes to the contact page, which says if it's already here, and writes the message. */}
+        <form action="/contact/">
+          <input type="hidden" name="for" value="coffee" />
+          <label><span class="hidden">The coffee you’d like to see here</span><input type="text" name="name" required maxlength="80" autocomplete="off" placeholder="Your favourite coffee" /></label>
+          <button type="submit" class="button">Suggest it</button>
+          <p>Got an idea for Beans itself? <a href="/contact/?for=idea">Share it</a>. Every one comes straight to me.</p>
+        </form>
       </section>
 
       <dl class="numbers">{numbers.map(([n, what]) => <div><dt>{n}</dt><dd>{what}</dd></div>)}</dl>
 
       <section class="bye">
-        <p class="big">Thanks for stopping by. Now go and make yourself something nice.</p>
-        <p class="signed">{me.name}</p>
+        <div>
+          <p class="big">Next time you’re at that counter, I hope you order something new.</p>
+          <p class="lead">And I hope you know exactly why you’ll love it. Thanks for stopping by.</p>
+        </div>
+        {/* A name on a cup, the way a barista writes it. */}
+        <figure class="cup-to-go">
+          <svg viewBox="0 0 220 300" role="img" aria-label={`A coffee to go, with the name ${me.name} on it`} fill="none" stroke-linejoin="round" stroke-linecap="round">
+            <g class="steam" stroke="currentColor" stroke-width="5">{[84, 110, 136].map((x) => <path d={`M${x} 46c10-10-10-16 0-28`} />)}</g>
+            <path d="M38 92 56 284a8 8 0 0 0 8 7h92a8 8 0 0 0 8-7l18-192Z" fill="#fffaf2" stroke="currentColor" stroke-width="6" />
+            <path d="M44.5 150 53.5 238h113l9-88Z" fill="#bd4d2a" stroke="currentColor" stroke-width="6" />
+            <path d="M28 92V80a8 8 0 0 1 8-8h148a8 8 0 0 1 8 8v12ZM46 72l6-14a6 6 0 0 1 5.5-4h105a6 6 0 0 1 5.5 4l6 14" fill="currentColor" stroke="currentColor" stroke-width="6" />
+            <text x="110" y="204" text-anchor="middle" transform="rotate(-5 110 196)">{me.name}</text>
+          </svg>
+          <figcaption>Made with care by {me.name}</figcaption>
+        </figure>
       </section>
       <div class="end"><Footer here="/about/" /></div>
     </main>

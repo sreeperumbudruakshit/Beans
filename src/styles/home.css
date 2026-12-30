@@ -110,6 +110,8 @@ dd { font-size: 16px; }
 #fix-answer { margin-top: 26px; min-height: 120px; max-width: 44ch; }
 #fact { margin-top: 28px; max-width: 46ch; }
 footer { grid-column: 1 / -1; }
+.made { grid-column: 1 / -1; margin-top: -24px; font-size: 19px; }
+.made a { font-weight: 700; white-space: nowrap; text-underline-offset: 4px; }
 .take { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 28px; padding-block: 40px; border-block: 1.5px solid color-mix(in srgb, var(--ink) 22%, transparent); }
 .take img { border-radius: 23%; }
 .take h2 { font-size: clamp(28px, 3vw, 42px); }

@@ -14,6 +14,7 @@ import LeftOff from '../components/LeftOff.astro';
 import Meta from '../components/Meta.astro';
 import { menu } from '../data/coffees/menu';
 import { ingredients } from '../data/coffees/ingredients';
+import { me } from '../data/me';
 import { cups, emptyMix, parts, suggest } from '../data/mix';
 import { facts, fixes, fixTip, machineSteps, quotes, roasts } from '../data/words';
 
@@ -103,7 +104,7 @@ const first = ['espresso', 'cappuccino', 'latte', 'iced-latte', 'pour-over', 'so
               </div>
             ))}
           </div>
-          <p class="actions"><a class="button" id="to-machine" href="/machine/">Use the machine</a><a class="link" href="/care/">Look after a real one</a></p>
+          <p class="actions"><a class="button" id="to-machine" href="/machine/">Use the machine</a><a class="link" href="/care/">Machine care</a></p>
           <h3>What you’ll do there</h3>
           <dl>{machineSteps.map((s) => <div><dt>{s.name}</dt><dd>{s.about}</dd></div>)}</dl>
         </div>
@@ -163,6 +164,7 @@ const first = ['espresso', 'cappuccino', 'latte', 'iced-latte', 'pour-over', 'so
           </div>
           <GetApp class="button" />
         </section>
+        <p class="made">Made by {me.name}, for anyone who’s ever stared at a coffee menu and ordered the usual. <a href="/about/">Here’s why</a></p>
         <Footer here="/"><button type="button" class="link" id="again">Play the opening again</button></Footer>
       </div>
     </main>

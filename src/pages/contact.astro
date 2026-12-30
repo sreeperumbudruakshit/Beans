@@ -11,7 +11,7 @@ import Meta from '../components/Meta.astro';
 import { findable, menu } from '../data/coffees/menu';
 import { me } from '../data/me';
 
-const whys = [['coffee', 'Suggest a coffee'], ['wrong', 'Something’s wrong'], ['hello', 'Just saying hello']];
+const whys = [['coffee', 'Suggest a coffee'], ['idea', 'Share an idea'], ['wrong', 'Something’s wrong'], ['hello', 'Just saying hello']];
 /** So the page can say if a suggested coffee is already on the menu. */
 const known = menu.map(({ drink }) => ({ id: drink.id, name: drink.name, text: findable(drink) }));
 ---
@@ -39,6 +39,9 @@ const known = menu.map(({ drink }) => ({ id: drink.id, name: drink.name, text: f
               <label class="field"><b>What’s it called?</b><input type="text" name="coffee" maxlength="80" autocomplete="off" placeholder="Like marocchino, or kopi tubruk" /></label>
               <p id="have" aria-live="polite" hidden><span></span> <a href="/menu/">See it</a></p>
               <label class="field"><b>What’s in it, and where’s it from? <small>If you know</small></b><textarea name="made" maxlength="1200" placeholder="My grandmother makes it with…"></textarea></label>
+            </div>
+            <div data-for="idea" hidden>
+              <label class="field"><b>What would make Beans better?</b><textarea name="idea" maxlength="1200" placeholder="It would be nice if…"></textarea></label>
             </div>
             <div data-for="wrong" hidden>
               <label class="field"><b>Which coffee or page?</b><input type="text" name="where" maxlength="120" autocomplete="off" placeholder="Like flat white, or Brewmate" /></label>

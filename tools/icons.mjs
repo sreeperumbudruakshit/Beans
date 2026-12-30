@@ -6,7 +6,8 @@ const logo = readFileSync('public/favicon.svg', 'utf8').match(/<g[\s\S]*<\/g>/)[
 /** `corners` rounds the square. Phones that cut their own shape get a full square, or the corners would show twice. */
 const icon = (size, corners, scale = 1) => sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="${size}" height="${size}"><rect width="96" height="96" rx="${corners}" fill="${COLOR}"/><g transform="translate(48 48) scale(${scale}) translate(-48 -48)">${logo}</g></svg>`)).png({ compressionLevel: 9, palette: true, quality: 100 });
 
-await icon(180, 0, 0.94).toFile('public/icon-180.png');
+// iPhones look for these two names on their own, even if they miss the page's link. Plain full colour, to be safe.
+for (const name of ['apple-touch-icon', 'apple-touch-icon-precomposed']) await icon(180, 0, 0.94).flatten({ background: COLOR }).png({ compressionLevel: 9, palette: false }).toFile(`public/${name}.png`);
 await icon(192, 22).toFile('public/icon-192.png');
 await icon(512, 22).toFile('public/icon-512.png');
 // Android may cut this one to a circle, so the logo stays well inside.

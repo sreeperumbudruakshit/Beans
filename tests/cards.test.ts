@@ -12,7 +12,7 @@ describe('Pictures and icons for sharing', () => {
   });
   it('has every icon at the size it says', () => {
     const { icons } = JSON.parse(readFileSync('public/site.webmanifest', 'utf8')) as { icons: { src: string; sizes: string }[] };
-    for (const { src, sizes } of [...icons, { src: '/icon-180.png', sizes: '180x180' }]) {
+    for (const { src, sizes } of [...icons, { src: '/apple-touch-icon.png', sizes: '180x180' }]) {
       const png = readFileSync(`public${src}`);
       expect(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, src).toBe(sizes);
     }

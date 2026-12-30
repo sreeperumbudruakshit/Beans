@@ -28,6 +28,8 @@ interface Prepared { live?: LivePour; drink: Drink; cup: CupShape; pose: Pose; p
 /** Something built around the cup, such as the espresso machine. It takes over the camera and the pour. */
 export interface Rig {
   group: THREE.Group;
+  /** Makes its parts, one at a time. */
+  build(): Iterable<void>;
   /** What the camera looks at, how many cm wide the picture is there, and from which angle. */
   view: { x: number; y: number; z: number; span: number; pitch: number; yaw: number };
   update(dt: number, time: number, still: boolean): void;
@@ -261,12 +263,15 @@ export class Stage {
     live.drink.layers.forEach((l, i) => { const color = seen.get(l.key); if (color) this.u.uColor.value[i].copy(color); });
   }
 
-  /** Builds something around the cup. */
-  mount<T extends Rig>(build: (make: Make) => T): T {
-    const rig = build(this.make);
+  /** Builds something around the cup, in small pieces like `gently`. */
+  async mount<T extends Rig>(start: (make: Make) => T, turn: () => Promise<void>): Promise<T> {
+    const rig = start(this.make), parts: THREE.Mesh[] = [];
+    for (const _ of rig.build()) await turn();
+    rig.group.traverse((o) => { if (o instanceof THREE.Mesh) parts.push(o); });
+    for (const part of parts) { this.renderer.compile(part, this.camera, this.scene); await turn(); }
     this.rig = rig;
     this.scene.add(rig.group);
-    this.renderer.compile(this.scene, this.camera);
+    await this.renderer.compileAsync(this.scene, this.camera);
     return rig;
   }
 

@@ -2,6 +2,7 @@
 // roasts and breaks into grounds, a machine brews them, and the drawn cup turns into the 3D one.
 // It needs no 3D code, so it plays while the 3D cup is still loading.
 import type { Drink } from '../data/types';
+import { turn } from './arrive';
 import { vessels } from '../data/coffees/vessels';
 import { clamp, easeInOut, lerp, smooth } from '../engine/math';
 import type { Stage } from '../engine/cup/stage';
@@ -31,9 +32,6 @@ const mixColor = (stops: string[], x: number) => {
   const channel = (c: string, k: number) => parseInt(c.slice(1 + k * 2, 3 + k * 2), 16);
   return `rgb(${[0, 1, 2].map((k) => Math.round(lerp(channel(stops[i], k), channel(stops[i + 1], k), f))).join()})`;
 };
-
-/** Waits until a frame has just been drawn, when there's the most time before the next one is due. */
-const turn = () => new Promise<void>((done) => requestAnimationFrame(() => setTimeout(done)));
 
 export async function playOpening({ host, load, stage, drink, home }: Options) {
   const W = host.clientWidth, H = host.clientHeight;

@@ -7,6 +7,8 @@ const { title, about, color, card = 'beans', short = title } = Astro.props;
 // Chat apps need the whole address of a picture. It's only known once the site has one: see SITE_URL in the README.
 const whole = (path: string) => (Astro.site ? new URL(path, Astro.site).href : path);
 ---
+{/* First, so an iPhone already has it when someone adds Beans to the home screen. */}
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 <title>{title}</title>
 {/* Pages glide into each other (see base.css). In the page itself, because a stylesheet arrives too late to ask for it. */}
 <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
@@ -15,7 +17,6 @@ const whole = (path: string) => (Astro.site ? new URL(path, Astro.site).href : p
 {/* Fetched with the page, so words never show in another font first. */}
 {[bagel, onest].map((font) => <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />)}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-<link rel="apple-touch-icon" href="/icon-180.png" />
 {/* On an iPhone's home screen the page reaches up behind the clock, so there's never a strip in another colour. */}
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -23,7 +24,7 @@ const whole = (path: string) => (Astro.site ? new URL(path, Astro.site).href : p
 <meta name="apple-mobile-web-app-title" content="Beans" />
 <link rel="manifest" href="/site.webmanifest" />
 <script is:inline>/* The browser may offer to install Beans before the page's own script is ready. Keeps the offer for "Get the app". */ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.installPrompt = e; });
-/* Going back glides the other way. Has to be known before the page is first drawn. */ addEventListener('pagereveal', (e) => { try { const by = window.navigation?.activation, back = sessionStorage.getItem('beans-back') || (by?.navigationType === 'traverse' && by.from && by.entry.index < by.from.index); sessionStorage.removeItem('beans-back'); if (back) e.viewTransition?.types.add('back'); } catch {} });</script>
+/* Going back glides the other way. Has to be known before the page is first drawn. */ addEventListener('pagereveal', (e) => { try { const by = window.navigation?.activation, back = sessionStorage.getItem('beans-back') || (by?.navigationType === 'traverse' && by.from && by.entry.index < by.from.index); sessionStorage.removeItem('beans-back'); if (back) e.viewTransition?.types.add('back'); window.arriving = e.viewTransition?.finished.catch(() => {}); } catch {} });</script>
 <meta property="og:site_name" content="Beans" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content={short} />

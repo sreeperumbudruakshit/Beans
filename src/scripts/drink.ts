@@ -5,6 +5,7 @@ import { menu } from '../data/coffees/menu';
 import { amountIn, an, blend, change, changed, choose, differences, doses, limit, poured, said, sizeOf, small, strengthOf, tastes, tip, told, version, type Dose, type Mine, type Taste, type Tip } from '../data/tweak';
 import { fromLink, linkFor, wordsFor } from '../data/share';
 import { fitCup } from '../engine/view';
+import { arrived, paced } from './arrive';
 import type { Drink } from '../data/types';
 import type { Tuner } from '../engine/cup/labels';
 import type { Stage } from '../engine/cup/stage';
@@ -38,8 +39,9 @@ function place() {
 async function load() {
   const host = $('#stage');
   try {
+    await arrived();
     const module = await import('../engine/cup/stage');
-    stage = new module.Stage(host);
+    stage = await module.Stage.gently(host, paced());
     stage.onResize = place;
     if (import.meta.env.DEV) Object.assign(window, { stage });
   } catch (error) {

@@ -8,6 +8,8 @@ import { roasts } from '../data/words';
 import { vessels } from '../data/coffees/vessels';
 import type { Stage } from '../engine/cup/stage';
 import { fitCup, inkFor, rimAbove, type Spot } from '../engine/view';
+import { arrived, paced } from './arrive';
+import { fetchAhead } from './warm';
 import { playOpening } from './opening';
 
 const $ = <T extends HTMLElement>(selector: string, from: ParentNode = document) => from.querySelector<T>(selector)!;
@@ -164,6 +166,7 @@ function choose(id: string, open = true, sheet = open) {
   $('#make-today').hidden = id === pick.id;
   $('#today-recipe').hidden = id !== pick.id;
   if (!open) return;
+  fetchAhead(`/${id}/`);
   if (!narrow.matches) placeCup(false);
   if (narrow.matches && sheet) { if (peeking()) placeCup(false); else peek(true); }
   if (stage) { onStage = id; if (again) stage.replay(); else stage.show(drink); if (scene === 'machine') stage.showRoast(); }
@@ -368,11 +371,11 @@ const today = dayNumber(new Date());
 for (const box of ['#quote', '#fact']) { const all = [...$(box).children] as HTMLElement[]; all.forEach((el, i) => { el.hidden = i !== today % all.length; }); }
 
 // ---------- start ----------
-async function start(turn?: () => Promise<void>) {
+async function start(turn = paced()) {
   host.classList.add('waiting');
   const module = await import('../engine/cup/stage');
-  await turn?.();
-  stage = turn ? await module.Stage.gently(host, turn) : new module.Stage(host);
+  await turn();
+  stage = await module.Stage.gently(host, turn);
   if (import.meta.env.DEV) Object.assign(window, { stage });
   stage.onResize = () => { if (opening) return; placeCup(true); if (posed) { unpose(); void pose(); } };
 }
@@ -417,6 +420,7 @@ try {
     onStage = current.drink.id;
     reveal();
   } else {
+    await arrived();
     await start();
     scene = '';
     update();

@@ -87,7 +87,7 @@ export class Brewer implements Rig {
   /** Where the portafilter is before anything is moved apart, and how far it is moved now. */
   private hand = AT_GRINDER.p.clone(); private slide = 0; private slideFrom = 0; private apart = { ...TOGETHER }; private bed: THREE.Mesh; private tamper = new THREE.Group(); private dial!: THREE.Group; private arm!: THREE.Group; private light = { value: new THREE.Color('#3a0f08') };
   private crumbs!: THREE.InstancedMesh; private drops!: THREE.InstancedMesh; private dropTint = { value: this.dye.stream };
-  private needles: { pressure: THREE.Object3D; heat: THREE.Object3D; mark: THREE.Object3D };
+  private needles!: { pressure: THREE.Object3D; heat: THREE.Object3D; mark: THREE.Object3D };
   private screen!: { canvas: HTMLCanvasElement; texture: THREE.CanvasTexture; text: string };
   private o = new THREE.Object3D(); private v = new THREE.Vector3();
 
@@ -95,13 +95,18 @@ export class Brewer implements Rig {
     this.filter = portafilter(make);
     this.bed = place(this.filter, new THREE.RingGeometry(0, 1, 96, 26).rotateX(-Math.PI / 2), make(groundsFragment, this.u, { vertex: groundsVertex, side: THREE.DoubleSide }));
     this.group.add(this.filter);
-    this.buildMachine();
-    this.needles = this.buildGauges();
-    this.buildGrinder();
-    this.buildStand();
-    this.buildDrops();
     this.filter.position.copy(AT_GRINDER.p);
     this.filter.rotation.y = this.turn;
+  }
+  /** The big parts, one at a time, so the page can keep moving in between. */
+  *build() {
+    yield* this.buildMachine();
+    this.needles = this.buildGauges();
+    yield;
+    this.buildGrinder();
+    yield;
+    this.buildStand();
+    this.buildDrops();
   }
 
   // ---------- what the page can do ----------
@@ -370,7 +375,7 @@ export class Brewer implements Rig {
     return place(parent, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(([x, y, z]) => new THREE.Vector3(x, y, z)), false, 'centripetal'), 60, radius, 24), material);
   }
 
-  private buildMachine() {
+  private *buildMachine() {
     const g = this.group, chrome = this.make(metalFragment, {}, { side: THREE.DoubleSide }), steel = this.steel(), dark = this.steel(1), wood = matte(this.make, '#2a1610', 0.5);
     const lathe = (points: number[][], material: THREE.Material, soft = 0.12, parent: THREE.Object3D = g) => place(parent, new THREE.LatheGeometry(rounded(points, soft), 140), material);
 
@@ -379,6 +384,7 @@ export class Brewer implements Rig {
     for (const y of [28.9]) this.box(g, chrome, [0, y, -15], [25.6, 0.7, 17.6], 0.34);
     for (const x of [-10.5, 10.5]) for (const z of [-21, 4.5]) lathe([[0, FLOOR], [1.1, FLOOR], [1.0, FLOOR + 1.2], [0, FLOOR + 1.2]], dark).position.set(x, 0, z);
 
+    yield;
     // Drip tray: a dark well under steel bars.
     this.box(g, steel, [0, -1.85, 0.2], [25, 3.1, 15.2], 0.7);
     const well = this.box(g, matte(this.make, '#0b0706', 0.1), [0, -0.29, 0.6], [21.4, 0.06, 12.2], 0.02);
@@ -388,6 +394,7 @@ export class Brewer implements Rig {
     bars.frustumCulled = false;
     g.add(bars);
 
+    yield;
     // Group head: where the portafilter locks in.
     lathe([[0, 19.6], [1.5, 19.5], [2.5, 18.9], [2.9, 17.8], [2.9, 16.2], [3.6, 15.8], [4.0, 15.2], [4.0, 13.15], [3.55, 13.0], [3.35, 13.2], [3.35, 13.7], [0, 13.7]], chrome, 0.3);
     lathe([[0, 20.6], [0.55, 20.6], [0.7, 20.2], [0.7, 19.4], [0, 19.4]], chrome, 0.14);
@@ -403,6 +410,7 @@ export class Brewer implements Rig {
     place(this.arm, new THREE.SphereGeometry(0.72, 40, 28), wood).position.set(0.9, 0, 4.6);
     g.add(this.arm);
 
+    yield;
     // Steam and hot water: a tap above, a pipe below.
     for (const side of [-1, 1]) {
       const tap = place(g, new THREE.LatheGeometry(rounded([[0, 0], [0.7, 0], [0.7, 1.4], [1.55, 1.5], [1.7, 2.0], [1.6, 2.9], [0.7, 3.1], [0, 3.1]], 0.25), 72).rotateX(Math.PI / 2), wood);
@@ -412,6 +420,7 @@ export class Brewer implements Rig {
       place(g, new THREE.SphereGeometry(0.5, 32, 20), chrome).position.set(side * 10.7, 6.9, -1.7);
     }
 
+    yield;
     // Power light
     lathe([[0, 0], [0.55, 0], [0.55, 0.2], [0, 0.2]], chrome, 0.06).rotateX(Math.PI / 2).position.set(0, 27.1, -6.55);
     place(g, new THREE.SphereGeometry(0.34, 32, 20), this.make(matteFragment, { uTint: this.light, uGloss: { value: 0.8 } })).position.set(0, 27.1, -6.3);

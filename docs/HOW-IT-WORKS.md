@@ -41,6 +41,7 @@ beans/
 | `src/pages/brewmate.astro`, `src/scripts/brewmate.ts`, `src/styles/brewmate.css` | Brewmate: the page, and which of its six modes is open (the part of the address after `#`) |
 | `src/scripts/brewmate/` | One file for each mode. `lookup.ts` and `library.ts` are Problems and Questions |
 | `src/scripts/install.ts`, `src/components/GetApp.astro`, `src/components/AppSteps.astro` | "Get the app": installs the site on a phone or laptop. The steps for each browser are in `src/data/install.ts` |
+| `src/scripts/arrive.ts`, `src/scripts/warm.ts`, `public/_headers` | Opening pages without a pause: the page first and the 3D after it, the next pages fetched ahead, and how long files are kept |
 | `src/scripts/back.ts` | The back button in the top bar on phones |
 | `src/pages/404.astro`, `src/scripts/lost.ts`, `src/styles/lost.css` | The page for a wrong address, which guesses the coffee you meant |
 | `src/scripts/opening.ts` | The flat opening animation |

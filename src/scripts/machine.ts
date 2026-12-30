@@ -6,6 +6,7 @@ import { aim, cremaShade, DOSES, HEAT, judge, LIMITS, percent, Shot, sizeOf, sta
 import type { Brewer, Station } from '../engine/machine/brewer';
 import { px, py } from '../engine/machine/chart';
 import type { Stage } from '../engine/cup/stage';
+import { arrived, paced } from './arrive';
 import { inkFor } from '../engine/view';
 
 const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
@@ -294,9 +295,11 @@ refresh();
 go(drink || mate ? 'pull' : 'beans', false);
 root.classList.remove('opening');
 try {
+  await arrived();
   const [{ Stage }, { Brewer }] = await Promise.all([import('../engine/cup/stage'), import('../engine/machine/brewer')]);
-  stage = new Stage(host);
-  brewer = stage.mount((make) => new Brewer(make));
+  const built = await Stage.gently(host, paced());
+  brewer = await built.mount((make) => new Brewer(make), paced());
+  stage = built;
   brewer.onTick = tick;
   stage.onResize = () => frame(true);
   refresh();

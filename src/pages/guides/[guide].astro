@@ -1,0 +1,78 @@
+---
+// One guide: problems and questions from Brewmate, as a page to read and to find with a search.
+import '@fontsource/bagel-fat-one/latin-400.css';
+import '@fontsource-variable/onest/wght.css';
+import '../../styles/base.css';
+import '../../styles/more.css';
+import '../../styles/guides.css';
+import Facts from '../../components/Facts.astro';
+import Footer from '../../components/Footer.astro';
+import Header from '../../components/Header.astro';
+import Meta from '../../components/Meta.astro';
+import { problem } from '../../data/brewmate/problems';
+import { source, type Source } from '../../data/brewmate/sources';
+import { fix, follow, guides, inGuide, placeOf, spoken, type Guide } from '../../data/guides';
+import { trail } from '../../data/seo';
+
+export const getStaticPaths = () => guides.map((g) => ({ params: { guide: g.id }, props: { g } }));
+const { g } = Astro.props as { g: Guide }, { questions, problems } = inGuide(g);
+const all = [...questions.map((q) => ({ at: q.id, name: q.name, from: q.from })), ...problems.map((p) => ({ at: fix(p.id), name: spoken(p), from: p.from }))];
+const from = [...new Set<Source>(all.flatMap((x) => x.from))].map(source).filter((s, i, list) => list.findIndex((o) => o.url === s.url) === i);
+const at = guides.indexOf(g), more = [1, 2, 3].map((n) => guides[(at + n) % guides.length]);
+---
+<!doctype html>
+<html lang="en" style="--stage:#e0ab4a;--ink:#24100a">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <Meta title={`${g.title} · Pour Beans`} short={g.name} about={g.about} color="#e0ab4a" />
+    <Facts facts={[trail([['Guides', '/guides/'], [g.name, `/guides/${g.id}/`]], Astro.site)]} />
+  </head>
+  <body class="solid-bar">
+    <a class="skip" href="#read">Skip to the answers</a>
+    <Header up="/guides/" />
+    <main>
+      <div class="guide">
+        <div class="intro">
+          <p class="up"><a href="/guides/">Coffee guides</a></p>
+          <h1>{g.name}</h1>
+          <p class="lead">{g.lead}</p>
+        </div>
+        <nav class="list" aria-labelledby="list-title">
+          <h2 id="list-title">On this page</h2>
+          <ul>{all.map((x) => <li><a href={`#${x.at}`}>{x.name}</a></li>)}</ul>
+        </nav>
+        <div id="read">
+          {questions.map((q) => (
+            <section id={q.id}>
+              <h2>{q.name}</h2>
+              <p>{q.answer}</p>
+              {q.link && <p class="go"><a href={follow(q.link[1])}>{q.link[0]}</a></p>}
+            </section>
+          ))}
+          {problems.map((p) => (
+            <section id={fix(p.id)}>
+              <h2>{spoken(p)}</h2>
+              <p>{p.why}</p>
+              <div class="first"><b>Do this first</b><p>{p.first}</p></div>
+              {p.then.length > 0 && <><h3>Still happening?</h3><ul class="then">{p.then.map((t) => <li>{t}</li>)}</ul></>}
+              {p.careful && <p class="careful"><b>Careful.</b> {p.careful}</p>}
+              {p.near.length > 0 && <p class="go">See also: {p.near.map((id, i) => <>{i > 0 && ', '}<a href={placeOf('problems', id)}>{spoken(problem(id)!)}</a></>)}</p>}
+            </section>
+          ))}
+          <p class="stuck">Is yours a bit different? <a href="/brewmate/">Ask Brewmate</a> in your own words. Spelling doesn’t matter.</p>
+          {g.topics.includes('body') && <p class="careful">This is general information. If you’re worried about your health, or you’re pregnant or on medicine, ask a doctor.</p>}
+          {from.length > 0 && <p class="from">Based on: {from.map((s, i) => <>{i > 0 && ', '}<a href={s.url} rel="noopener">{s.name}</a></>)}.</p>}
+        </div>
+      </div>
+      <section class="others" aria-labelledby="others-title">
+        <h2 id="others-title">Read next</h2>
+        <ul class="cards">{more.map((m) => <li><a href={`/guides/${m.id}/`}><b>{m.name}</b><span>{m.lead}</span></a></li>)}</ul>
+      </section>
+      <div class="end"><Footer here={`/guides/${g.id}/`} /></div>
+    </main>
+    <script>
+      new IntersectionObserver(([e]) => document.body.classList.toggle('ending', e.isIntersecting), { rootMargin: '0px 0px -92% 0px' }).observe(document.querySelector('.end')!);
+    </script>
+  </body>
+</html>

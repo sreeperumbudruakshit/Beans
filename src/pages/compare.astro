@@ -13,6 +13,8 @@ import Meta from '../components/Meta.astro';
 import { differences } from '../data/compare';
 import { findable, groups, menu, size } from '../data/coffees/menu';
 import { recipes } from '../data/coffees/recipes';
+import { pairs, slug } from '../data/pairs';
+import { small } from '../data/tweak';
 import { roasts } from '../data/words';
 import { inkFor } from '../engine/view';
 import { cupHtml, roomFor, rowsHtml, type Info } from '../scripts/halves';
@@ -20,6 +22,7 @@ import { cupHtml, roomFor, rowsHtml, type Info } from '../scripts/halves';
 const info: Record<string, Info> = Object.fromEntries(recipes.map((r) => [r.id, { time: `${r.time}.`, taste: r.taste, roast: roasts.find((x) => x.id === r.roast)!.name, near: Object.fromEntries(r.near.map((n) => [n.id, n.how])) }]));
 const pair = ['flat-white', 'cappuccino'].map((id) => menu.find((m) => m.drink.id === id)!);
 const room = roomFor(pair[0].drink, pair[1].drink);
+const name = (id: string) => menu.find((m) => m.drink.id === id)!.drink.name;
 const colours = (item: (typeof menu)[number]) => `--stage:${item.drink.background};--ink:${inkFor(item.drink.background)}`;
 ---
 <!doctype html>
@@ -27,7 +30,7 @@ const colours = (item: (typeof menu)[number]) => `--stage:${item.drink.backgroun
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <Meta title="Compare two coffees · Pour Beans" about="Pick any two coffees and see the real difference: size, amounts, strength and taste, side by side." color="#1c0f0a" />
+    <Meta title="Compare coffees: latte, flat white, cappuccino and more · Pour Beans" short="Compare two coffees" about="What’s the difference between two coffees? Pick any two and see size, amounts, strength and taste side by side." color="#1c0f0a" />
   </head>
   <body class="solid-bar">
     <a class="skip" href="#pick-0">Skip to the coffees</a>
@@ -59,6 +62,10 @@ const colours = (item: (typeof menu)[number]) => `--stage:${item.drink.backgroun
           </section>
         ))}
       </div>
+      <section class="diff popular" aria-labelledby="popular-title">
+        <h2 id="popular-title">People often ask about</h2>
+        <ul>{pairs.map((p) => <li><a href={`/compare/${slug(p)}/`}>{name(p.a)} vs {small(name(p.b))}</a></li>)}</ul>
+      </section>
       <div class="end"><Footer here="/compare/" /></div>
     </main>
     {/* One list for both sides. It opens under the name on wide screens, and from the bottom on phones. */}

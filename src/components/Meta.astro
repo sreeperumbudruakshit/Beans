@@ -2,6 +2,7 @@
 // What browsers, phones and chat apps show for a page: its title, its icon, and a picture when someone shares it.
 import bagel from '@fontsource/bagel-fat-one/files/bagel-fat-one-latin-400-normal.woff2?url';
 import onest from '@fontsource-variable/onest/files/onest-latin-wght-normal.woff2?url';
+import { GOOGLE } from '../data/seo';
 interface Props { title: string; about: string; color: string; /** A coffee's id, for its own picture. */ card?: string; /** The title in a chat, if the page's own is too long. */ short?: string }
 const { title, about, color, card = 'beans', short = title } = Astro.props;
 // Chat apps need the whole address of a picture. It's only known once the site has one: see SITE_URL in the README.
@@ -33,5 +34,6 @@ const whole = (path: string) => (Astro.site ? new URL(path, Astro.site).href : p
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content={card === 'beans' ? 'A cup of coffee, and the name Pour Beans' : `${short}, in a glass cup`} />
+{GOOGLE && <meta name="google-site-verification" content={GOOGLE} />}
 {Astro.site && <link rel="canonical" href={whole(Astro.url.pathname)} />}
 <meta name="twitter:card" content="summary_large_image" />

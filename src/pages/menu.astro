@@ -27,7 +27,7 @@ const feels = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <Meta title={`The menu: ${menu.length} coffees · Pour Beans`} about="Search every coffee, see what goes in it and how strong it is, and tap one to watch it pour." color="#bd4d2a" />
+    <Meta title={`Types of coffee: ${menu.length} drinks explained · Pour Beans`} short="The coffee menu" about={`${menu.length} types of coffee, from espresso to Vietnamese iced coffee: what’s in each one, how strong it is and how to make it.`} color="#bd4d2a" />
     <LeftOff place="beans-menu" />
   </head>
   <body class="menu-page" data-scene="menu">
@@ -41,7 +41,7 @@ const feels = [
       <section class="menu solid" aria-labelledby="menu-title">
         <div class="copy">
           <h1 id="menu-title">The menu</h1>
-          <p class="lead">{menu.length} coffees in {groups.length} groups. Tap one to pour it.</p>
+          <p class="lead">{menu.length} types of coffee in {groups.length} groups. Tap one to pour it.</p>
           <p class="actions"><a class="link" href="/family/">Family tree</a><a class="link" href="/compare/">Compare two</a></p>
 
           <div class="tools">

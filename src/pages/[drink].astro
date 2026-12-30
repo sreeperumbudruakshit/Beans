@@ -7,15 +7,19 @@ import '../styles/cup.css';
 import '../styles/drink.css';
 import { ClientRouter } from 'astro:transitions';
 import CupIcon from '../components/CupIcon.astro';
+import Facts from '../components/Facts.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import Meta from '../components/Meta.astro';
 import Text from '../components/Text.astro';
-import { menu, size } from '../data/coffees/menu';
+import { called } from '../data/brewmate/questions';
+import { groups, menu, size } from '../data/coffees/menu';
 import { contents, doses, small, tastes } from '../data/tweak';
 import { names, recipes } from '../data/coffees/recipes';
 import { shots } from '../data/coffees/shots';
 import { vessels } from '../data/coffees/vessels';
+import { pairs, slug } from '../data/pairs';
+import { recipeFacts, trail } from '../data/seo';
 import { roasts } from '../data/words';
 import { inkFor } from '../engine/view';
 
@@ -24,6 +28,9 @@ export const getStaticPaths = () => recipes.map((recipe) => ({ params: { drink: 
 const MORE = { espresso: 'More espresso drinks', milk: 'More coffees with milk', iced: 'More iced coffees', brewed: 'More brewed coffees', world: 'More from around the world' };
 const { recipe } = Astro.props, { drink, strength, group } = find(recipe.id), vessel = vessels[drink.vessel];
 const roast = roasts.find((r) => r.id === recipe.roast)!, practise = shots.some((s) => s.id === drink.id);
+const name = called(find(drink.id)), groupName = groups.find((g) => g.id === group)!.name.toLowerCase();
+/** The comparisons written for this coffee. */
+const versus = pairs.filter((p) => p.a === drink.id || p.b === drink.id).slice(0, 3);
 const FEEL = ['', 'Mild', 'Medium', 'Strong'], first = doses(drink)[0];
 ---
 <!doctype html>
@@ -31,7 +38,8 @@ const FEEL = ['', 'Mild', 'Medium', 'Strong'], first = doses(drink)[0];
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <Meta title={`${drink.name}: recipe, taste and history · Pour Beans`} about={`${drink.tagline} Exact amounts, simple steps, how it tastes and where it comes from.`} color={drink.background} card={drink.id} short={drink.name} />
+    <Facts facts={[recipeFacts(drink, recipe, name, groupName, Astro.site), trail([['Menu', '/menu/'], [drink.name, `/${drink.id}/`]], Astro.site)]} />
+    <Meta title={`How to make ${name}: recipe and amounts · Pour Beans`} about={`${drink.tagline} What’s in it, how to make it step by step, how it tastes and where it comes from.`} color={drink.background} card={drink.id} short={drink.name} />
     <ClientRouter />
   </head>
   <body>
@@ -116,7 +124,7 @@ const FEEL = ['', 'Mild', 'Medium', 'Strong'], first = doses(drink)[0];
           <ul class="near">
             {recipe.near.map((n) => { const other = find(n.id).drink; return <li><a href={`/${n.id}/`}><CupIcon drink={other} /><span><b>{other.name}</b><span>{n.how}</span></span></a></li>; })}
           </ul>
-          <p class="actions"><a class="link" href={`/compare/?a=${drink.id}&b=${recipe.near[0].id}`}>Compare it side by side</a><a class="link" href="/family/">See the family tree</a></p>
+          <p class="actions">{versus.length ? versus.map((p) => <a class="link" href={`/compare/${slug(p)}/`}>{find(p.a).drink.name} vs {small(find(p.b).drink.name)}</a>) : <a class="link" href={`/compare/?a=${drink.id}&b=${recipe.near[0].id}`}>Compare it side by side</a>}<a class="link" href="/family/">See the family tree</a></p>
         </section>
 
         <section aria-labelledby="story-title">

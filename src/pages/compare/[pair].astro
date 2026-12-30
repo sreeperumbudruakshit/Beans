@@ -1,0 +1,83 @@
+---
+// Two coffees people often mix up. The same look as Compare, with an answer written for these two.
+import '@fontsource/bagel-fat-one/latin-400.css';
+import '@fontsource-variable/onest/wght.css';
+import '../../styles/base.css';
+import '../../styles/cup.css';
+import '../../styles/more.css';
+import '../../styles/compare.css';
+import Facts from '../../components/Facts.astro';
+import Footer from '../../components/Footer.astro';
+import Header from '../../components/Header.astro';
+import Meta from '../../components/Meta.astro';
+import { called } from '../../data/brewmate/questions';
+import { differences } from '../../data/compare';
+import { menu, size } from '../../data/coffees/menu';
+import { recipes } from '../../data/coffees/recipes';
+import { pairs, slug, type Pair } from '../../data/pairs';
+import { trail } from '../../data/seo';
+import { small } from '../../data/tweak';
+import { roasts } from '../../data/words';
+import { inkFor } from '../../engine/view';
+import { cupHtml, roomFor, rowsHtml } from '../../scripts/halves';
+
+export const getStaticPaths = () => pairs.map((p) => ({ params: { pair: slug(p) }, props: { p } }));
+const { p } = Astro.props as { p: Pair }, two = [p.a, p.b].map((id) => menu.find((m) => m.drink.id === id)!), [A, B] = two.map((m) => m.drink);
+const room = roomFor(A, B), title = `${A.name} vs ${small(B.name)}`, colours = (item: (typeof menu)[number]) => `--stage:${item.drink.background};--ink:${inkFor(item.drink.background)}`;
+const info = (id: string) => { const r = recipes.find((x) => x.id === id)!; return { time: `${r.time}.`, taste: r.taste, roast: roasts.find((x) => x.id === r.roast)!.name, near: {} }; };
+/** Others with one of these two in them first. */
+const more = pairs.filter((o) => o !== p).sort((x, y) => +[y.a, y.b].some((i) => i === p.a || i === p.b) - +[x.a, x.b].some((i) => i === p.a || i === p.b)).slice(0, 6);
+const name = (id: string) => menu.find((m) => m.drink.id === id)!.drink.name;
+---
+<!doctype html>
+<html lang="en" style="--stage:#1c0f0a;--ink:#fffaf2">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <Meta title={`${title}: what’s the difference? · Pour Beans`} short={title} about={p.short} card={A.id} color="#1c0f0a" />
+    <Facts facts={[trail([['Compare', '/compare/'], [title, `/compare/${slug(p)}/`]], Astro.site)]} />
+  </head>
+  <body class="solid-bar versus">
+    <a class="skip" href="#answer">Skip to the answer</a>
+    <Header up="/compare/" />
+    <main>
+      <h1>{title}</h1>
+      <div class="halves top">
+        {two.map((item, i) => (
+          <section class="half" style={colours(item)} aria-label={item.drink.name}>
+            <h2 class="name">{item.drink.name}</h2>
+            <p class="about">{item.drink.tagline}</p>
+            <div class="picture" set:html={cupHtml(item.drink, room)} />
+          </section>
+        ))}
+      </div>
+      <section class="diff" id="answer" aria-labelledby="diff-title">
+        <h2 id="diff-title">What’s the difference?</h2>
+        <p class="short">{p.short}</p>
+        <ul>{differences(two[0], two[1]).map((d) => <li>{d}</li>)}</ul>
+        <div class="choose">
+          <p><b>Choose {called(two[0])} if</b> {p.ifA}</p>
+          <p><b>Choose {called(two[1])} if</b> {p.ifB}</p>
+        </div>
+        <p class="note">Both cups are drawn to the same scale. Amounts are typical, and every café is a little different.</p>
+      </section>
+      <div class="halves rows">
+        {two.map((item) => (
+          <section class="half" style={colours(item)} aria-label={`More about ${called(item)}`}>
+            <h3>{item.drink.name}</h3>
+            <dl set:html={rowsHtml(item, info(item.drink.id))} />
+          </section>
+        ))}
+      </div>
+      <section class="diff popular" aria-labelledby="more-title">
+        <h2 id="more-title">People also compare</h2>
+        <ul>{more.map((o) => <li><a href={`/compare/${slug(o)}/`}>{name(o.a)} vs {small(name(o.b))}</a></li>)}</ul>
+        <p class="note"><a href={`/compare/?a=${p.a}&b=${p.b}`}>Compare any two coffees</a></p>
+      </section>
+      <div class="end"><Footer here={`/compare/${slug(p)}/`} /></div>
+    </main>
+    <script>
+      new IntersectionObserver(([e]) => document.body.classList.toggle('ending', e.isIntersecting), { rootMargin: '0px 0px -92% 0px' }).observe(document.querySelector('.end')!);
+    </script>
+  </body>
+</html>

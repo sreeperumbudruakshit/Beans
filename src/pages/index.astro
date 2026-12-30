@@ -8,6 +8,7 @@ import '../styles/home.css';
 import CoffeeRow from '../components/CoffeeRow.astro';
 import CoffeeSheet from '../components/CoffeeSheet.astro';
 import GetApp from '../components/GetApp.astro';
+import Facts from '../components/Facts.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import LeftOff from '../components/LeftOff.astro';
@@ -15,6 +16,7 @@ import Meta from '../components/Meta.astro';
 import { menu } from '../data/coffees/menu';
 import { ingredients } from '../data/coffees/ingredients';
 import { me } from '../data/me';
+import { siteFacts } from '../data/seo';
 import { cups, emptyMix, parts, suggest } from '../data/mix';
 import { facts, fixes, fixTip, machineSteps, quotes, roasts } from '../data/words';
 
@@ -26,7 +28,8 @@ const first = ['espresso', 'cappuccino', 'latte', 'iced-latte', 'pour-over', 'so
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <Meta title="Pour Beans: see what’s in your coffee" about={`${menu.length} coffees, what goes in each one, and how to make your own.`} color="#bd4d2a" />
+    <Meta title="Pour Beans: coffee recipes you can watch being poured" short="Pour Beans: see what’s in your coffee" about={`See what’s in ${menu.length} coffees and how to make them, fix sour or bitter coffee, and practise espresso on a 3D machine. Free, no sign-up.`} color="#bd4d2a" />
+    <Facts facts={[siteFacts(Astro.site)]} />
     <LeftOff place="beans-place" />
     <script is:inline>
       // The opening plays once per visit (per tab). Never for people who turn off motion, or on a link to one section.
@@ -150,7 +153,7 @@ const first = ['espresso', 'cappuccino', 'latte', 'iced-latte', 'pour-over', 'so
           <p class="lead">How did it taste?</p>
           <div class="chips" role="group" aria-label="Taste">{fixes.map((f) => <button type="button" data-fix={f.id} aria-pressed="false" aria-controls="fix-answer">{f.name}</button>)}</div>
           <div id="fix-answer" aria-live="polite">{fixes.map((f) => <div data-answer={f.id} hidden><p class="big">{f.fix}</p><p>{f.why} {fixTip}</p></div>)}</div>
-          <p class="mate-link actions"><a class="link" id="to-mate" href="/brewmate/#espresso">Get a better answer from Brewmate</a><a class="link" href="/brewmate/#problems">Search every problem</a></p>
+          <p class="mate-link actions"><a class="link" id="to-mate" href="/brewmate/#espresso">Get a better answer from Brewmate</a><a class="link" href="/guides/">Read the guides</a></p>
         </section>
         <section class="fact" aria-labelledby="fact-title">
           <h2 id="fact-title">Did you know?</h2>

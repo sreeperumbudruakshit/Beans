@@ -12,6 +12,7 @@ and fills with the right amounts.
 - **Use the coffee machine.** Grind, press, set the pressure and pull a shot. See why it turned out sour or bitter.
 - **Ask Brewmate.** 98 coffee problems, 170 questions, and a search that forgives spelling. No AI, so it's fast.
 - **Make your own** from an empty cup, and find out what you made.
+- **Read the guides**: why coffee tastes sour, how to foam milk, which grind to use, and more.
 - **Compare** two coffees, or see the **family tree** of all of them.
 - **Look after your machine**, with simple cleaning steps and reminders.
 
@@ -71,7 +72,7 @@ The finished site is only files, so any free host for static sites works. This p
 
 After that, every push to GitHub updates the site.
 
-Without `SITE_URL`, links shared in chats and on LinkedIn have no picture.
+Without `SITE_URL`, links shared in chats and on LinkedIn have no picture, and search engines get an empty list of pages.
 
 ## Built with
 

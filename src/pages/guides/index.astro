@@ -1,0 +1,37 @@
+---
+import '@fontsource/bagel-fat-one/latin-400.css';
+import '@fontsource-variable/onest/wght.css';
+import '../../styles/base.css';
+import '../../styles/more.css';
+import '../../styles/guides.css';
+import Facts from '../../components/Facts.astro';
+import Footer from '../../components/Footer.astro';
+import Header from '../../components/Header.astro';
+import Meta from '../../components/Meta.astro';
+import { guides } from '../../data/guides';
+import { trail } from '../../data/seo';
+---
+<!doctype html>
+<html lang="en" style="--stage:#e0ab4a;--ink:#24100a">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <Meta title="Coffee guides: fix it, brew it, understand it · Pour Beans" short="Coffee guides" about="Short, plain guides to better coffee: fix sour espresso, foam milk, choose a grind, store beans and much more." color="#e0ab4a" />
+    <Facts facts={[trail([['Guides', '/guides/']], Astro.site)]} />
+  </head>
+  <body class="solid-bar">
+    <a class="skip" href="#guides">Skip to the guides</a>
+    <Header up="/brewmate/" />
+    <main>
+      <div class="intro top">
+        <h1>Coffee guides</h1>
+        <p class="lead">Everything Brewmate knows, in {guides.length} short reads. Pick what’s bothering you, or what you’ve always wondered.</p>
+      </div>
+      <ul class="cards all" id="guides">{guides.map((g) => <li><a href={`/guides/${g.id}/`}><b>{g.name}</b><span>{g.lead}</span></a></li>)}</ul>
+      <div class="end"><Footer here="/guides/" /></div>
+    </main>
+    <script>
+      new IntersectionObserver(([e]) => document.body.classList.toggle('ending', e.isIntersecting), { rootMargin: '0px 0px -92% 0px' }).observe(document.querySelector('.end')!);
+    </script>
+  </body>
+</html>

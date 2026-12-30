@@ -52,6 +52,21 @@ html:has(#picker[open]) { overflow: hidden; }
 .diff li + li { margin-top: 5px; }
 .diff .note { margin-top: 22px; font-size: 15px; }
 
+/* A page for two coffees people often mix up */
+.versus h1 { padding: 26px var(--edge) 24px; font-size: clamp(34px, 5vw, 72px); text-align: center; }
+.versus .top { min-height: min(calc(100svh - var(--bar) - 210px), 620px); }
+.diff .short { max-width: 40ch; margin: 18px auto 0; font-size: clamp(21px, 2.1vw, 28px); line-height: 1.35; font-weight: 650; text-wrap: balance; }
+.choose { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 860px; margin: 30px auto 0; text-align: left; }
+.choose p { padding: 20px 24px 22px; border-radius: 20px; font-size: 18.5px; line-height: 1.45; background: color-mix(in srgb, var(--cream) 10%, transparent); }
+.choose b { display: block; }
+.popular { padding-top: 60px; }
+.diff.popular ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 900px; margin: 24px auto 0; font-size: 17px; }
+.diff.popular li + li { margin: 0; }
+.popular li a { display: grid; place-items: center; min-height: 48px; padding: 0 20px; border-radius: 99px; font-weight: 650; text-decoration: none; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 45%, transparent); }
+.popular li a:hover { background: color-mix(in srgb, var(--cream) 14%, transparent); }
+.popular .note a { font-size: 17px; font-weight: 650; text-underline-offset: 5px; }
+@media (max-width: 899px) { .choose { grid-template-columns: 100%; } .versus .top { min-height: 0; } }
+
 /* The same row lines up on both sides. */
 .rows { grid-template-rows: repeat(9, auto); }
 .rows .half { grid-row: span 9; display: grid; grid-template-rows: subgrid; padding-block: 52px 46px; }

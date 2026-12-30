@@ -38,6 +38,9 @@ beans/
 | `src/pages/machine.astro`, `src/scripts/machine.ts`, `src/styles/machine.css` | The coffee machine page |
 | `src/pages/[drink].astro`, `src/scripts/drink.ts`, `src/styles/drink.css` | A drink's own page |
 | `src/pages/compare.astro`, `src/scripts/compare.ts`, `src/scripts/halves.ts`, `src/styles/compare.css` | Compare two coffees |
+| `src/pages/compare/[pair].astro`, `src/data/pairs.ts` | Pages for the comparisons people search for most. **Add one** in `pairs.ts` |
+| `src/pages/guides/`, `src/data/guides.ts`, `src/styles/guides.css` | The guides. They show the same problems and questions as Brewmate, so a new one there appears here too |
+| `src/data/seo.ts`, `src/components/Facts.astro`, `src/pages/sitemap.xml.ts`, `src/pages/robots.txt.ts` | What search engines are told: recipes, where a page sits, and the list of pages. Google's own code for proving the site is yours goes in `seo.ts` |
 | `src/pages/family.astro`, `src/styles/family.css` | The coffee family tree |
 | `src/pages/care.astro`, `src/scripts/care.ts`, `src/styles/care.css` | Machine care |
 | `src/pages/brewmate.astro`, `src/scripts/brewmate.ts`, `src/styles/brewmate.css` | Brewmate: the page, and which of its six modes is open (the part of the address after `#`) |

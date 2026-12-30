@@ -32,6 +32,8 @@ beans/
 | File | Job |
 | --- | --- |
 | `src/pages/index.astro`, `src/styles/home.css` | The homepage |
+| `src/pages/menu.astro`, `src/scripts/menu.ts`, `src/styles/menu.css` | The menu page: every coffee, with search, filters and groups that open. The homepage shows six of them, chosen in `index.astro` |
+| `src/scripts/sheet.ts`, `src/components/CoffeeSheet.astro`, `src/components/CoffeeRow.astro` | The coffee that was tapped, and one row of a list. Shared by the homepage and the menu |
 | `src/scripts/home.ts` | How the homepage behaves |
 | `src/pages/machine.astro`, `src/scripts/machine.ts`, `src/styles/machine.css` | The coffee machine page |
 | `src/pages/[drink].astro`, `src/scripts/drink.ts`, `src/styles/drink.css` | A drink's own page |
@@ -121,7 +123,7 @@ beans/
 
 - One 3D canvas per page. Between drink pages it stays alive, so the cup empties, changes shape and refills.
 - Amounts in a recipe's text that should follow the visitor's own amounts are written like `{165|1+2}` or `[36|e]`. The rules are at the top of `recipes.ts`, and a test fails if an amount in the cup changes nothing in the words.
-- To add a drink, put it in `drinks.ts`, `recipes/`, `menu.ts` and `family.ts`. The tests check that all four agree. Then make its link picture (see above).
+- A new coffee appears on the menu page by itself. To add a drink, put it in `drinks.ts`, `recipes/`, `menu.ts` and `family.ts`. The tests check that all four agree. Then make its link picture (see above).
 - 1 unit is 1 cm, so 1 cubic unit is 1 ml. Never set a liquid height by hand.
 - On phones, place cups with `fitCup` in `src/engine/view.ts`. It makes a tall glass smaller instead of cutting off its rim.
 - Leave room for the clock and the home bar with `--bar`, `--safe` and `--under` from `base.css`. The installed app reaches behind both.

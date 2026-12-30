@@ -36,7 +36,7 @@ const FEEL = ['', 'Mild', 'Medium', 'Strong'], first = doses(drink)[0];
   </head>
   <body>
     <a class="skip" href="#make">Skip to the recipe</a>
-    <Header up="/#menu" />
+    <Header up="/menu/" />
 
     <main data-drink={drink.id} data-strength={strength}>
       <div id="very-top"></div>
@@ -134,7 +134,7 @@ const FEEL = ['', 'Mild', 'Medium', 'Strong'], first = doses(drink)[0];
         <ul class="more">
           {menu.filter((m) => m.group === group && m.drink !== drink).map(({ drink: d }) => <li><a href={`/${d.id}/`}><CupIcon drink={d} /><b>{d.name}</b></a></li>)}
         </ul>
-        <p class="actions"><a class="button" href="/#menu">See the whole menu</a></p>
+        <p class="actions"><a class="button" href="/menu/">See the whole menu</a></p>
         <Footer />
       </div>
     </main>

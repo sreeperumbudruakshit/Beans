@@ -1,0 +1,17 @@
+---
+// One coffee in a list. Tapping it pours it: see choose() in the homepage's and the menu's scripts.
+import CupIcon from './CupIcon.astro';
+import { findable, hasMilk, size, type Item } from '../data/coffees/menu';
+interface Props { item: Item }
+const { drink, strength } = Astro.props.item;
+const STRENGTH = ['', 'Mild', 'Medium', 'Strong'];
+---
+<li data-tags={[drink.hot ? 'hot' : 'iced', hasMilk(drink) ? 'milk' : 'black', strength === 3 ? 'strong' : 'mild'].join(' ')} data-find={findable(drink)}>
+  <button type="button" data-drink={drink.id} aria-pressed="false">
+    <CupIcon drink={drink} />
+    <span class="what"><b>{drink.name}</b><span>{drink.tagline}</span></span>
+    <span class="much">{size(drink)} ml
+      <span class="strength" role="img" aria-label={STRENGTH[strength]}>{[1, 2, 3].map((n) => <i class={n <= strength ? 'on' : ''} />)}</span>
+    </span>
+  </button>
+</li>

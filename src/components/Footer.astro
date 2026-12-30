@@ -4,7 +4,7 @@ import GetApp from './GetApp.astro';
 import Logo from './Logo.astro';
 interface Props { here?: string }
 const { here } = Astro.props;
-const links = [['/#menu', 'Menu'], ['/family/', 'Family tree'], ['/compare/', 'Compare two'], ['/#mix', 'Make your own'], ['/machine/', 'Machine'], ['/brewmate/', 'Brewmate'], ['/care/', 'Machine care']].filter(([href]) => href !== here);
+const links = [['/menu/', 'Menu'], ['/family/', 'Family tree'], ['/compare/', 'Compare two'], ['/#mix', 'Make your own'], ['/machine/', 'Machine'], ['/brewmate/', 'Brewmate'], ['/care/', 'Machine care']].filter(([href]) => href !== here);
 ---
 <footer>
   <a class="brand" href={here === '/' ? '#top' : '/'}><Logo /><span>Beans</span></a>

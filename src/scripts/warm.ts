@@ -20,6 +20,6 @@ export function fetchAhead(...pages: string[]) {
     for (const page of pages) if (page !== location.pathname) await fetchAll(page);
   })().catch(() => { /* offline, or the page was left. A tap still works as usual. */ });
 }
-const warm = () => fetchAhead('/brewmate/', '/machine/', '/');
+const warm = () => fetchAhead('/menu/', '/brewmate/', '/machine/', '/');
 // Well after the cup has been built and poured.
 if (document.readyState === 'complete') setTimeout(warm, 3000); else addEventListener('load', () => setTimeout(warm, 3000), { once: true });

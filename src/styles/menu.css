@@ -1,0 +1,111 @@
+/* A list of coffees with the cup beside it: the menu's own page, and the few on the homepage. */
+body.ending header { --stage: var(--night); --ink: var(--cream); color: var(--ink); }
+main { position: relative; z-index: 1; pointer-events: none; }
+.copy, .head, .body, .side button, .side a, .on-hero, .end { pointer-events: auto; }
+.slot { pointer-events: none; }
+.slot { display: none; }
+.hero, .menu, .split { display: grid; column-gap: 40px; grid-template-columns: minmax(0, 1fr) var(--cup); padding-left: var(--edge); }
+
+/* Menu */
+.copy > .lead + .actions { margin-top: 6px; }
+.menu { padding-top: 72px; padding-bottom: 110px; }
+#very-top { position: absolute; top: 0; height: 12px; width: 1px; }
+.side { position: sticky; top: calc(100svh - 172px); align-self: start; height: 172px; padding-right: var(--edge); transition: opacity 0.25s; }
+body.menu-ending .side, body[data-scene='hero'] .side { opacity: 0; }
+#drink-name { font-size: clamp(30px, 3.2vw, 46px); line-height: 1; margin-bottom: 8px; }
+.small { font-size: 15px; margin-top: 4px; }
+#close { display: none; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 22px; min-height: 48px; margin-top: 0; }
+.row .link { font-size: 17px; }
+
+.tools { position: sticky; top: var(--bar); z-index: 2; margin: 22px -18px 0; padding: 10px 18px 12px; background-color: var(--stage); transition: var(--fade); }
+.tools::after { content: ''; position: absolute; inset: calc(100% - 2px) 0 auto; height: 16px; pointer-events: none; background-color: var(--stage); transition: var(--fade); mask-image: linear-gradient(#000 2px, #0000); }
+.chips { display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; scrollbar-width: none; padding: 3px; margin-inline: -3px; }
+.chips button, .cups span, .feel fieldset span { flex: none; display: grid; place-items: center; min-height: 44px; padding: 0 18px; border-radius: 99px; font-weight: 600; font-size: 16px; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 45%, transparent); }
+.chips button[aria-pressed='true'], input:checked + span { background: var(--ink); color: var(--stage); box-shadow: none; }
+
+.chips button:active, .parts button:active { scale: 0.97; }
+
+/* The menu's own page. Closed, all its groups fit on one screen. A group opens to show its coffees. */
+#list { margin-top: 18px; }
+.group { border-top: 1.5px solid color-mix(in srgb, var(--ink) 24%, transparent); }
+.group:last-of-type { border-bottom: 1.5px solid color-mix(in srgb, var(--ink) 24%, transparent); }
+.group summary { grid-template-columns: 44px minmax(0, 1fr) auto 20px; }
+.feel summary { grid-template-columns: minmax(0, 1fr) 20px; }
+.group summary, .feel summary { display: grid; align-items: center; gap: 12px; min-height: 74px; margin-inline: -12px; padding: 10px 14px 10px 8px; border-radius: 18px; line-height: 1.3; cursor: pointer; list-style: none; }
+:is(.group, .feel) summary::-webkit-details-marker { display: none; }
+:is(.group, .feel) summary:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.group .count { font-weight: 700; font-variant-numeric: tabular-nums; }
+.fold { transition: rotate 0.25s; }
+[open] > summary .fold { rotate: 180deg; }
+.group[open] .some, .group:not([open]) .about { display: none; }
+:is(.group, .feel) h3 { font: 400 24px/1.1 'Bagel Fat One', sans-serif; }
+.group .some { margin-top: 3px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.group .what .about { margin-top: 3px; }
+.group[open] .coffees { animation: unfold 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes unfold { from { opacity: 0; transform: translateY(-10px); } }
+.about { margin-top: 5px; max-width: 58ch; }
+.coffees { margin: 0 -12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 12px; }
+.coffees button { width: 100%; height: 100%; min-height: 74px; padding: 10px 14px 10px 8px; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px; text-align: left; border-radius: 18px; line-height: 1.3; }
+.coffees button:hover { background: color-mix(in srgb, var(--ink) 11%, transparent); }
+.coffees button[aria-pressed='true'] { background: var(--ink); color: var(--stage); }
+.what b { display: block; font-size: 18px; font-weight: 700; }
+.what > span { display: block; font-size: 15px; }
+.much { text-align: right; font-size: 14.5px; font-weight: 600; white-space: nowrap; }
+
+.much .strength { display: flex; justify-content: flex-end; margin-top: 6px; }
+
+.key { margin-top: 28px; font-size: 15px; }
+#none, #near { margin-top: 34px; font-size: 18px; }
+
+.feel { margin-top: 22px; }
+.feel summary { padding-left: 12px; background: color-mix(in srgb, var(--ink) 11%, transparent); }
+.feel form { padding-top: 4px; }
+.rows { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; margin-top: 16px; }
+.feel fieldset, .cups { display: flex; gap: 6px; }
+#feel-answer { margin-top: 18px; font-size: 19px; min-height: 28px; }
+.group .coffees { padding-bottom: 18px; }
+.copy > .coffees { margin-top: 18px; }
+#menu .actions { margin-top: 22px; }
+.poured { margin-top: 20px; font-size: 18px; }
+.poured a { margin-left: 8px; font-weight: 700; text-underline-offset: 4px; }
+/* The homepage's list is short, so on wide screens the line under it says what's in the cup instead. */
+@media (min-width: 900px) { #menu .side { visibility: hidden; } #menu { min-height: 100svh; align-content: center; padding-block: calc(var(--bar) + 10px) 40px; } }
+
+/* Only while coming back to the middle of the page. */
+.midway header::before { opacity: 1; transition: none; }
+
+/* The page itself */
+.menu-page .menu { min-height: 100svh; align-content: start; padding-top: calc(var(--bar) + 40px); }
+.menu-page h1 { margin: 0; font: 400 clamp(38px, 5vw, 68px)/1 'Bagel Fat One', sans-serif; letter-spacing: -0.01em; }
+.menu-page .end { --ink: var(--cream); --stage: var(--night); color: var(--ink); background: var(--night); padding: 56px var(--edge) calc(28px + var(--under)); }
+
+@media (max-width: 1180px) and (min-width: 900px) { .coffees { grid-template-columns: 1fr; } }
+
+@media (max-width: 899px) {
+  .solid { pointer-events: auto; }
+  .hero, .menu, .split { padding-inline: var(--edge); }
+  .copy, .head, .body { position: relative; z-index: 1; }
+  /* Lets the header sit between the list and a coffee's sheet, so the list never shows through it. */
+  main { z-index: auto; }
+  .slot { display: block; position: relative; margin-inline: calc(-1 * var(--edge)); }
+  .menu { display: block; padding: 48px var(--edge) 64px; }
+  .coffees { grid-template-columns: 1fr; }
+  .chips { margin-inline: calc(-1 * var(--edge)); padding-inline: var(--edge); }
+  .tools { margin-inline: calc(-1 * var(--edge)); padding-inline: var(--edge); }
+  .rows { gap: 10px 18px; }
+
+  /* Tapping a coffee brings the cup up from the bottom. */
+  .side { position: fixed; z-index: 21; inset: auto 0 0; height: max(62svh, min(430px, 84svh)); padding: 0 var(--edge); display: flex; flex-direction: column; overflow: hidden; border-radius: 26px 26px 0 0; background-color: var(--stage); translate: 0 102%; visibility: hidden; transition: translate 0.42s cubic-bezier(0.2, 0.9, 0.25, 1), visibility 0s 0.42s, var(--fade); }
+  body .side { opacity: 1; }
+  .side .slot { flex: 1; min-height: 0; }
+  .side .slot #stage { inset: 0; }
+  .caption { position: relative; z-index: 1; padding-bottom: max(22px, env(safe-area-inset-bottom)); }
+  #close { display: grid; place-items: center; z-index: 2; position: absolute; right: 12px; top: 12px; width: 48px; height: 48px; border-radius: 50%; }
+  #scrim { position: fixed; inset: 0; z-index: 19; background: #0000008c; opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0s 0.3s; }
+  .peek #scrim { opacity: 1; visibility: visible; transition: opacity 0.3s; pointer-events: auto; }
+  .peek .side { translate: 0 0; visibility: visible; transition: translate 0.42s cubic-bezier(0.2, 0.9, 0.25, 1), var(--fade); }
+  .peek { overflow: hidden; }
+  .menu-page .menu { min-height: 0; padding-top: calc(var(--bar) + 16px); }
+}
+@media (max-width: 389px) { .menu .copy > .actions { gap: 0 16px; } .menu .copy > .actions .link { font-size: 15px; } }

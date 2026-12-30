@@ -159,9 +159,9 @@ so it scrolls together with the text.
    It needs no 3D code, so it also covers the loading. It plays once per visit, when the
    homepage first opens in a tab. A tap skips it, and it never plays for people who turn off motion. The footer can replay it.
 2. **A coffee quote** beside a cup that is already pouring. Every quote is checked at its source.
-3. **The menu**, like a real café menu, with search and filters. It's folded into its groups, so all of it fits on about one
-   screen, and a search or filter opens whatever matches. It has to stay easy with 100
-   coffees, so there is one 3D cup beside it that becomes whichever coffee you choose.
+3. **A few coffees** to tap and pour, and a button to **the menu**, which has a page of its own (`/menu/`) so it can keep
+   growing. There, all coffees are folded into groups, with search and filters, and one 3D cup beside them becomes
+   whichever coffee you choose.
 4. **The coffee machine**, starting with light, medium or dark roast, each explained in a line.
 5. **Make your own**, an empty cup and a set of ingredients. Each one has a slider with the usual amount
    marked for that cup. Beside it, a line says what a little more would do, and a dashed ring on the cup

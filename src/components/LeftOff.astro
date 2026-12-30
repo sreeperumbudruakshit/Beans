@@ -1,0 +1,15 @@
+---
+// Coming back to a page, it starts in the colour it was left in, or it would flash its usual one first. In the head.
+interface Props { place: string }
+const { place } = Astro.props;
+---
+<script is:inline define:vars={{ place }}>
+  try {
+    const left = JSON.parse(sessionStorage.getItem(place) ?? 'null');
+    if (left && performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
+      for (const name of ['stage', 'ink']) if (left[name]) document.documentElement.style.setProperty(`--${name}`, left[name]);
+      // Part way down, the top bar needs its background from the first frame too.
+      document.documentElement.classList.toggle('midway', left.top > 12);
+    }
+  } catch {}
+</script>

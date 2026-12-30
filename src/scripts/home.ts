@@ -1,16 +1,16 @@
-// The homepage: one cup that moves between sections, the menu, the roast choice and Make your own.
-import { hasMilk, menu } from '../data/coffees/menu';
-import { search as look } from '../data/search';
+// The homepage: one cup that moves between sections, a few coffees, the roast choice and Make your own.
+import { menu } from '../data/coffees/menu';
 import { amount, amountOf, emptyMix, forecast, isEmpty, limit, moveTo, nameOf, partOf, setAmount, suggest, taste, toDrink, usable, verdict, warning, type Mix, type Taste } from '../data/mix';
 import { due, KEY, read } from '../data/care';
 import { coffeeFor, dayNumber } from '../data/coffees/today';
 import { roasts } from '../data/words';
 import { vessels } from '../data/coffees/vessels';
 import type { Stage } from '../engine/cup/stage';
-import { fitCup, inkFor, rimAbove, type Spot } from '../engine/view';
+import { fitCup, inkFor, type Spot } from '../engine/view';
 import { arrived, paced } from './arrive';
 import { fetchAhead } from './warm';
 import { playOpening } from './opening';
+import { backToPlace, besideWords, describe, inSheet, makeSheet, rememberPlace, rimOf, widest } from './sheet';
 
 const $ = <T extends HTMLElement>(selector: string, from: ParentNode = document) => from.querySelector<T>(selector)!;
 const $$ = <T extends HTMLElement>(selector: string, from: ParentNode = document) => [...from.querySelectorAll<T>(selector)];
@@ -33,26 +33,21 @@ function placeCup(snap: boolean) {
   // Amounts stay under the header, or under the top of the cup's own space on phones.
   stage.labelTop = narrow.matches ? Math.max(24, (host.parentElement === body ? 64 : host.parentElement!.getBoundingClientRect().top - box.top) + 40) : 96;
   if (!narrow.matches) {
-    // In a short window the cup sits lower where nothing is written under it, and it's never taller than the space below the header.
-    const low = Math.max(246, box.height * 0.3), y = box.height - (box.height < 620 && scene !== 'menu' ? Math.max(70, box.height * 0.2) : low);
-    const rim = scene === 'machine' ? 0.62 : rimAbove(vessels[scene === 'mix' ? mix.vessel : current.drink.vessel]);
-    return stage.place(box.width * 0.775, y, Math.min(box.width * 0.41, (box.height - 64) * 0.88, 760, (y - 78) / rim), snap);
+    const { x, y, size } = besideWords(box, scene === 'machine' ? 0.62 : rimOf(scene === 'mix' ? mix.vessel : current.drink.vessel), scene !== 'menu');
+    return stage.place(x, y, size, snap);
   }
   const { x, y, size } = phoneSpot(peeking() ? 'menu' : scene);
   stage.place(x - box.left, y - box.top, size, snap);
 }
 function phoneSpot(name: string): Spot {
-  const at = slot(name === 'menu' && !peeking() ? 'hero' : name), r = at.getBoundingClientRect();
-  // In the menu's sheet a saucer needs more room, or its beans fall off the edge of the screen.
-  // The same goes for Make your own, where the amounts need room beside it too.
-  const cup = vessels[name === 'mix' ? mix.vessel : current.drink.vessel], sheet = name === 'menu' && peeking();
-  const wide = Math.min(r.width * 1.05, r.height * 1.2, 560) * (cup.saucer && name !== 'machine' ? 0.8 : 1), x = r.left + r.width * (cup.saucer && (sheet || name === 'mix') ? (sheet ? 0.45 : 0.42) : +(at.dataset.x ?? 0.5));
-  if (name === 'machine') return { x, y: r.bottom - wide * 0.2, size: wide };
+  if (name === 'menu' && peeking()) return inSheet(slot('menu'), current.drink);
+  const at = slot(name === 'menu' ? 'hero' : name), r = at.getBoundingClientRect(), middle = r.left + r.width * +(at.dataset.x ?? 0.5);
+  if (name === 'machine') { const size = Math.min(r.width * 1.05, r.height * 1.2, 560); return { x: middle, y: r.bottom - size * 0.2, size }; }
   // The top fades out, so pours don't reach the words above. The rim stays below that.
-  if (name !== 'hero') return { x, ...fitCup(cup, r.top + (sheet ? 26 : 22), r.bottom, wide) };
+  if (name === 'mix') { const cup = vessels[mix.vessel]; return { x: cup.saucer ? r.left + r.width * 0.42 : middle, ...fitCup(cup, r.top + 22, r.bottom, widest(r, cup)) }; }
   // "Get the app" sits under the cup. A saucer reaches further down than a glass.
-  const link = $('.on-hero').getBoundingClientRect(), below = link.height ? Math.max(0, r.bottom - link.top - 8) : 0;
-  return { x, ...fitCup(cup, r.top + 24, r.bottom, wide, 0.2, below + (cup.saucer ? wide * 0.13 : 0)) };
+  const cup = vessels[current.drink.vessel], wide = widest(r, cup), link = $('.on-hero').getBoundingClientRect(), below = link.height ? Math.max(0, r.bottom - link.top - 8) : 0;
+  return { x: middle, ...fitCup(cup, r.top + 24, r.bottom, wide, 0.2, below + (cup.saucer ? wide * 0.13 : 0)) };
 }
 
 /** Puts the canvas where it belongs: behind the page on wide screens, inside a section on phones. */
@@ -145,120 +140,36 @@ for (const name of ['hero', 'machine', 'mix']) nearWatch.observe(slot(name));
 
 const watch = (selector: string, rootMargin: string, change: (e: IntersectionObserverEntry) => void) => new IntersectionObserver((entries) => change(entries[entries.length - 1]), { rootMargin }).observe($(selector));
 watch('#very-top', '0px', (e) => body.classList.toggle('scrolled', !e.isIntersecting));
-if (root.classList.contains('midway')) setTimeout(() => root.classList.remove('midway'), 600); // by then the line above has done it
-watch('#menu-end', '0px', (e) => body.classList.toggle('menu-ending', e.isIntersecting || e.boundingClientRect.top < 0));
+// The coffee's name beside the menu stops there and would slide over the cup, so it goes as soon as it stops.
+watch('#menu-end', '0px 0px 110px 0px', (e) => body.classList.toggle('menu-ending', e.isIntersecting || e.boundingClientRect.top < 0));
 watch('.end', '0px 0px -92% 0px', (e) => { body.classList.toggle('ending', e.isIntersecting); if (!narrow.matches) stage?.pause(e.isIntersecting); });
 
-// ---------- menu ----------
+// ---------- the few coffees on the homepage. All of them are in scripts/menu.ts ----------
 const rows = $$<HTMLButtonElement>('[data-drink]');
-/** `open` pours it, and `sheet` also slides up its details on phones. */
-function choose(id: string, open = true, sheet = open) {
+/** `open` pours it, and `slides` also brings up its sheet on phones. */
+function choose(id: string, open = true, slides = open) {
   const again = id === current.drink.id && onStage === id;
   current = menu.find((m) => m.drink.id === id)!;
-  const { drink } = current, cup = vessels[drink.vessel], page = $<HTMLAnchorElement>('#drink-page');
-  page.href = `/${id}/`;
-  page.setAttribute('aria-label', `Full recipe: ${drink.name}`);
+  const { drink } = current;
+  describe(drink);
+  $('.poured b').textContent = drink.name;
+  $<HTMLAnchorElement>('.poured a').href = `/${id}/`;
   for (const row of rows) row.setAttribute('aria-pressed', String(row.dataset.drink === id));
-  $('#drink-name').textContent = drink.name;
-  $('#drink-about').textContent = drink.tagline;
-  $('#drink-cup').textContent = `${cup.name}, holds ${cup.capacityMl} ml`;
   // The button makes today's coffee. Once it's in the cup, its place is taken by the recipe.
   $('#make-today').hidden = id === pick.id;
   $('#today-recipe').hidden = id !== pick.id;
   if (!open) return;
   fetchAhead(`/${id}/`);
   if (!narrow.matches) placeCup(false);
-  if (narrow.matches && sheet) { if (peeking()) placeCup(false); else peek(true); }
+  if (narrow.matches && slides) { if (sheet.open) placeCup(false); else sheet.set(true); }
   if (stage) { onStage = id; if (again) stage.replay(); else stage.show(drink); if (scene === 'machine') stage.showRoast(); }
   else { root.style.setProperty('--stage', drink.background); root.style.setProperty('--ink', inkFor(drink.background)); }
 }
 for (const row of rows) row.addEventListener('click', () => choose(row.dataset.drink!));
 
-let before: HTMLElement | null = null;
-// Android's own back button closes the sheet instead of leaving the page. Other browsers don't have this yet.
-const Watcher = (window as { CloseWatcher?: new () => { onclose: (() => void) | null; destroy(): void } }).CloseWatcher;
-let watcher: InstanceType<NonNullable<typeof Watcher>> | undefined;
-function peek(on: boolean) {
-  if (on === root.classList.contains('peek')) return;
-  if (on) before = document.activeElement as HTMLElement;
-  root.classList.toggle('peek', on);
-  watcher?.destroy();
-  watcher = on && Watcher ? new Watcher() : undefined;
-  if (watcher) watcher.onclose = () => peek(false);
-  if (on) $('#close').focus({ preventScroll: true }); else before?.focus({ preventScroll: true });
-  if (on) { enter('menu'); placeCup(true); } else setTimeout(update, 430); // once the sheet has slid away
-}
-$('#close').addEventListener('click', () => peek(false));
-$('#scrim').addEventListener('click', () => peek(false));
-addEventListener('keydown', (e) => { if (e.key === 'Escape') peek(false); });
-narrow.addEventListener('change', () => { unpose(); peek(false); stage?.pause(false); update(); });
-
-const search = $<HTMLInputElement>('#search'), chips = $$('[data-filter]');
-let filter = 'all';
-/** The menu's groups, and which ones were open before a search or a filter opened them all. */
-const folds = $$<HTMLDetailsElement>('.group');
-let opened: string[] | undefined;
-const openNow = () => folds.filter((g) => g.open).map((g) => g.dataset.group!);
-const listed = $$('.group li').map((li) => ({ li, name: $('b', li).textContent!, text: li.dataset.find! }));
-function sift(follow = true) {
-  const { found, close } = look(listed, search.value), fits = new Set(found.map((f) => f.li));
-  let left = 0;
-  // Looking for something shows every match. Afterwards the groups go back to how they were.
-  const finding = filter !== 'all' || search.value.trim() !== '';
-  if (finding && !opened) { opened = openNow(); for (const group of folds) group.open = true; }
-  if (!finding && opened) { for (const group of folds) group.open = opened.includes(group.dataset.group!); opened = undefined; }
-  for (const group of folds) {
-    let here = 0;
-    for (const li of $$('li', group)) {
-      const show = (filter === 'all' || li.dataset.tags!.split(' ').includes(filter)) && fits.has(li);
-      li.hidden = !show;
-      if (show) here++;
-    }
-    group.hidden = !here;
-    $('.count b', group).textContent = String(here);
-    left += here;
-  }
-  $('#none').hidden = left > 0;
-  $('#near').hidden = !close || !left;
-  if (close) $('#near').textContent = `Nothing is called “${search.value.trim()}”, so here’s the closest.`;
-  for (const chip of chips) chip.setAttribute('aria-pressed', String(chip.dataset.filter === filter));
-  // Keep the start of the list in view when it gets shorter.
-  const list = $('#list'), tools = $('.tools').getBoundingClientRect();
-  if (follow && list.getBoundingClientRect().top < tools.bottom - 60) scrollTo({ top: scrollY + list.getBoundingClientRect().top - tools.height - 58, behavior: 'instant' });
-}
-search.addEventListener('input', () => sift());
-for (const chip of chips) chip.addEventListener('click', () => { filter = chip.dataset.filter!; sift(); });
-$('#clear').addEventListener('click', () => { filter = 'all'; search.value = ''; sift(); search.focus(); });
-
-// Going back from a coffee's page brings the menu back as it was left: the filter, the search, the coffee and the place.
-const PLACE = 'beans-place';
-addEventListener('pagehide', () => {
-  try { sessionStorage.setItem(PLACE, JSON.stringify({ filter, open: opened ?? openNow(), words: search.value, id: current.drink.id, top: scrollY, stage: root.style.getPropertyValue('--stage'), ink: root.style.getPropertyValue('--ink') })); } catch { /* private browsing */ }
-});
-function comeBack() {
-  try {
-    const [visit] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[], left = JSON.parse(sessionStorage.getItem(PLACE) ?? 'null');
-    if (visit?.type !== 'back_forward' || !left) return;
-    if (chips.some((c) => c.dataset.filter === left.filter)) filter = left.filter;
-    search.value = String(left.words ?? '');
-    for (const group of folds) group.open = !!left.open?.includes(group.dataset.group);
-    sift(false);
-    if (menu.some((m) => m.drink.id === left.id)) choose(left.id, false);
-    const go = () => scrollTo({ top: left.top, behavior: 'instant' });
-    go();
-    // The browser puts the page back too, but where it was before the list got shorter.
-    if (document.readyState !== 'complete') addEventListener('load', () => requestAnimationFrame(go), { once: true });
-  } catch { /* private browsing */ }
-}
-
-$<HTMLFormElement>('#feel').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const want = new FormData(e.target as HTMLFormElement), strong = want.get('strength') === 'strong';
-  const fits = menu.filter((m) => (m.strength === 3) === strong && m.drink.hot === (want.get('heat') === 'hot') && hasMilk(m.drink) === (want.get('milk') === 'milk'));
-  const fresh = fits.filter((m) => m !== current), from = fresh.length ? fresh : fits, picked = from[Math.floor(Math.random() * from.length)];
-  $('#feel-answer').textContent = `Try this: ${picked.drink.name}. ${picked.drink.tagline}`;
-  choose(picked.drink.id);
-});
+// On phones, the sheet with the tapped coffee. When it closes, the cup goes back once it has slid away.
+const sheet = makeSheet((open) => { if (open) { enter('menu'); placeCup(true); } else setTimeout(update, 430); });
+narrow.addEventListener('change', () => { unpose(); sheet.set(false); stage?.pause(false); update(); });
 
 // ---------- roast ----------
 for (const input of $$<HTMLInputElement>('[name=roast]')) input.addEventListener('change', () => {
@@ -401,7 +312,8 @@ function reveal() {
 opening = root.classList.contains('opening');
 // The cup always starts as an espresso, with or without the opening. Today's coffee waits for its button.
 choose('espresso', false);
-if (!opening) comeBack();
+rememberPlace('beans-place', () => ({ id: current.drink.id }));
+if (!opening) backToPlace('beans-place', (left) => { if (menu.some((m) => m.drink.id === left.id)) choose(String(left.id), false); });
 if (!opening) { root.style.setProperty('--stage', current.drink.background); root.style.setProperty('--ink', inkFor(current.drink.background)); }
 const todays = menu.find((m) => m.drink.id === pick.id)!.drink;
 $('#today b').textContent = `${todays.name}.`;

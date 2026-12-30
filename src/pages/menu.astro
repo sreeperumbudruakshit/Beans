@@ -1,0 +1,105 @@
+---
+import '@fontsource/bagel-fat-one/latin-400.css';
+import '@fontsource-variable/onest/wght.css';
+import '../styles/base.css';
+import '../styles/cup.css';
+import '../styles/menu.css';
+import CoffeeRow from '../components/CoffeeRow.astro';
+import CoffeeSheet from '../components/CoffeeSheet.astro';
+import CupIcon from '../components/CupIcon.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import LeftOff from '../components/LeftOff.astro';
+import Meta from '../components/Meta.astro';
+import { groups, menu } from '../data/coffees/menu';
+
+const inGroup = (id: string) => menu.filter((m) => m.group === id);
+/** What's inside a closed group. It takes one line, so only the first few names show. */
+const some = (id: string) => inGroup(id).map((m) => m.drink.name).join(', ');
+const feels = [
+  { id: 'strength', options: [['strong', 'Strong'], ['mild', 'Mild']] },
+  { id: 'heat', options: [['hot', 'Hot'], ['iced', 'Iced']] },
+  { id: 'milk', options: [['milk', 'Milk'], ['black', 'No milk']] },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <Meta title={`The menu: ${menu.length} coffees · Beans`} about="Search every coffee, see what goes in it and how strong it is, and tap one to watch it pour." color="#bd4d2a" />
+    <LeftOff place="beans-menu" />
+  </head>
+  <body class="menu-page" data-scene="menu">
+    <a class="skip" href="#list">Skip to the coffees</a>
+    <div id="stage"></div>
+
+    <Header here="menu" />
+
+    <main id="top">
+      <div id="very-top"></div>
+      <section class="menu solid" aria-labelledby="menu-title">
+        <div class="copy">
+          <h1 id="menu-title">The menu</h1>
+          <p class="lead">{menu.length} coffees in {groups.length} groups. Tap one to pour it.</p>
+          <p class="actions"><a class="link" href="/family/">Family tree</a><a class="link" href="/compare/">Compare two</a></p>
+
+          <div class="tools">
+            <label class="search">
+              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M13.500 13.500 18 18M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+              <span class="hidden">Search the menu</span>
+              <input type="search" id="search" placeholder="Search coffees or ingredients" autocomplete="off" />
+            </label>
+            <div class="chips" role="group" aria-label="Filter">
+              {[['all', 'All'], ['hot', 'Hot'], ['iced', 'Iced'], ['milk', 'With milk'], ['black', 'No milk'], ['strong', 'Strong']].map(([id, name], i) => (
+                <button type="button" data-filter={id} aria-pressed={i === 0 ? 'true' : 'false'}>{name}</button>
+              ))}
+            </div>
+          </div>
+
+          <div id="list">
+            <p id="near" role="status" hidden></p>
+            {groups.map((g, i) => (
+              <details class="group" data-group={g.id} open={i === 0}>
+                <summary>
+                  <CupIcon drink={inGroup(g.id)[0].drink} />
+                  <span class="what"><h3>{g.name}</h3><span class="some">{some(g.id)}</span><span class="about">{g.about}</span></span>
+                  <span class="count"><b>{inGroup(g.id).length}</b><span class="hidden"> coffees</span></span>
+                  <svg class="fold" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="m4.5 7.5 5.5 5.5 5.5-5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </summary>
+                <ul class="coffees">
+                  {inGroup(g.id).map((item) => <CoffeeRow item={item} />)}
+                </ul>
+              </details>
+            ))}
+            <p id="none" hidden>No coffee matches that. <button type="button" class="link" id="clear">Show all coffees</button></p>
+          </div>
+          <p class="key"><span class="strength" aria-hidden="true"><i class="on" /><i class="on" /><i class="on" /></span> means strong. Amounts are typical, and every café is a little different. Every coffee has a full recipe.</p>
+
+          <details class="feel">
+            <summary><span class="what"><h3>Can’t decide?</h3><span>Tell us what you feel like</span></span><svg class="fold" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="m4.5 7.5 5.5 5.5 5.5-5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg></summary>
+            <form id="feel">
+            <div class="rows">
+              {feels.map((f) => (
+                <fieldset>
+                  <legend class="hidden">{f.options.map((o) => o[1]).join(' or ')}</legend>
+                  {f.options.map(([id, name], i) => <label><input type="radio" name={f.id} value={id} checked={i === 0} /><span>{name}</span></label>)}
+                </fieldset>
+              ))}
+              <button class="button" type="submit">Choose for me</button>
+            </div>
+            <p id="feel-answer" role="status"></p>
+            <p><a class="link" href="/brewmate/#suggest">Or say it in your own words</a></p>
+            </form>
+          </details>
+        </div>
+
+        <CoffeeSheet />
+      </section>
+      <div id="menu-end"></div>
+      <div id="scrim"></div>
+      <div class="end"><Footer here="/menu/" /></div>
+    </main>
+    <script>import '../scripts/menu';</script>
+  </body>
+</html>

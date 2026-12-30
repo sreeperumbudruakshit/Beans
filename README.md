@@ -23,7 +23,7 @@ and fills with the right amounts.
 
 ## How to use it
 
-1. **Choose a coffee.** Tap **See the menu**, then any coffee. You can search, and spelling doesn't matter.
+1. **Choose a coffee.** Open the **Menu**, then a group, then any coffee. You can search, and spelling doesn't matter.
 2. **Open its page** for the steps, the taste and the history.
 3. **Change it.** Tap **Stronger**, **Milkier** and so on. **Default** goes back to the usual recipe. **Share** sends your
    version to a friend.

@@ -4,10 +4,11 @@
 import AppSteps from './AppSteps.astro';
 import GetApp from './GetApp.astro';
 import Logo from './Logo.astro';
-interface Props { here?: 'home' | 'machine' | 'brewmate' }
-const { here } = Astro.props, home = here === 'home' ? '' : '/';
+interface Props { here?: 'home' | 'machine' | 'brewmate'; /** Where Back goes if the visit started on this page. */ up?: string }
+const { here, up = '/' } = Astro.props, home = here === 'home' ? '' : '/';
 ---
 <header>
+  {here !== 'home' && <a class="go-back" href={up} data-back aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7" /></svg></a>}
   <a class="brand" href={here === 'home' ? '#top' : '/'}><Logo /><span>Beans</span></a>
   <nav aria-label="Main">
     <a href={`${home}#menu`}>Menu</a>
@@ -18,3 +19,4 @@ const { here } = Astro.props, home = here === 'home' ? '' : '/';
   </nav>
 </header>
 <AppSteps />
+<script>import '../scripts/back';</script>

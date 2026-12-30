@@ -4,6 +4,7 @@ import { vessels } from '../data/coffees/vessels';
 import { menu } from '../data/coffees/menu';
 import { amountIn, an, blend, change, changed, choose, differences, doses, limit, poured, said, sizeOf, small, strengthOf, tastes, tip, told, version, type Dose, type Mine, type Taste, type Tip } from '../data/tweak';
 import { fromLink, linkFor, wordsFor } from '../data/share';
+import { fitCup } from '../engine/view';
 import type { Drink } from '../data/types';
 import type { Tuner } from '../engine/cup/labels';
 import type { Stage } from '../engine/cup/stage';
@@ -30,8 +31,8 @@ function place() {
   if (stage) stage.labelTop = 134;
   const slot = $('.slot'), r = slot.getBoundingClientRect(), drink = here(), saucer = !!drink && vessels[drink.vessel].saucer;
   // A saucer needs more room, or its beans fall off the edge of the screen.
-  const size = Math.min(r.width * 0.97, r.height * 1.1, 520) * (saucer ? 0.87 : 1);
-  stage?.place(r.left + r.width * (saucer ? 0.45 : 0.42) - box.left, r.bottom - Math.max(size * 0.2, r.height * 0.24) - box.top, size, true);
+  const wide = Math.min(r.width * 0.97, r.height * 1.1, 520) * (saucer ? 0.87 : 1), { y, size } = fitCup(vessels[drink?.vessel ?? 'mug'], r.top + 26, r.bottom, wide, 0.2, r.height * 0.2);
+  stage?.place(r.left + r.width * (saucer ? 0.45 : 0.42) - box.left, y - box.top, size, true);
 }
 
 async function load() {

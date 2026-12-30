@@ -17,6 +17,20 @@ export function project(spot: Spot, span: number, x: number, y: number, z = 0) {
   return { x: spot.x + x * scale, y: spot.y - (y * Math.cos(PITCH) - z * Math.sin(PITCH)) * scale, scale };
 }
 
+/** How far a saucer lifts the cup off the table, in cm. */
+export const SAUCER_LIFT = 0.4;
+interface Shape { height: number; base: number; wall: number; saucer: number; span: number; profile: number[][] }
+/** How far the back of the rim is above the table line, as a share of the cup's size on screen. */
+export const rimAbove = (v: Shape) => -project({ x: 0, y: 0, size: 1 }, v.span, 0, v.base + v.height + SAUCER_LIFT * v.saucer, -(v.profile[v.profile.length - 1][1] + v.wall)).y;
+/**
+ * Where a cup goes on a phone, so all of it fits between `top` and `bottom`. `size` is the most it may take up. A tall
+ * glass gets smaller instead of losing its rim. `foot` is the space below the table line: a share of the size, and at least `least` px.
+ */
+export function fitCup(v: Shape, top: number, bottom: number, size: number, foot = 0.2, least = 0) {
+  const rim = rimAbove(v), room = bottom - top, fits = Math.max(40, Math.min(size, room / (rim + foot), (room - least) / rim));
+  return { size: fits, y: bottom - Math.max(fits * foot, least) };
+}
+
 /** Text colour that stays readable on a background. */
 export function inkFor(color: string) {
   const n = parseInt(color.slice(1), 16);

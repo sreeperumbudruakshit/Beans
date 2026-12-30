@@ -10,6 +10,11 @@ const whole = (path: string) => (Astro.site ? new URL(path, Astro.site).href : p
 <meta name="theme-color" content={color} />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/icon-180.png" />
+{/* On an iPhone's home screen the page reaches up behind the clock, so there's never a strip in another colour. */}
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Beans" />
 <link rel="manifest" href="/site.webmanifest" />
 <script is:inline>/* The browser may offer to install Beans before the page's own script is ready. Keeps the offer for "Get the app". */ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.installPrompt = e; });</script>
 <meta property="og:site_name" content="Beans" />

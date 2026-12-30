@@ -66,6 +66,9 @@ export class Stage {
   private rig?: Rig; private make!: Make; private machine!: Machine; private roasting = false; private swap = 0;
   /** Called after the canvas changes size, to say where the cup goes now. */
   onResize?: () => void;
+  /** Phones and small tablets, where the picture is part of the page. */
+  private inPage = matchMedia('(max-width: 899px)');
+  private scrolled = -1000;
   /** Amounts beside the cup. */
   showLabels = true;
   /** Lets the amounts beside the cup be changed. */
@@ -311,9 +314,19 @@ export class Stage {
   private tick = (ms: number) => {
     const raw = ms - this.last;
     this.last = ms;
+    // On phones the picture scrolls with the page. If nothing is happening in it, it holds still until the scrolling
+    // stops, so the phone only has to move it, and a finger on its way past can't make it shake.
+    if (this.inPage.matches && ms - this.scrolled < 160 && this.idle) { this.awakeFor = 0; return; }
     if (raw > 0 && raw < 400) { this.frameMs += (raw - this.frameMs) * 0.05; this.adapt(raw / 1000); }
     if (this.now && this.width) this.update(Math.min(raw / 1000, 0.05));
   };
+
+  /** Nothing is being poured, turned or changed. Only steam and slow swaying are left. */
+  private get idle() {
+    const s = this.spot, to = this.spotTo;
+    return (this.roasting || (!this.busy && !this.next)) && !this.dragging && this.swap === (this.roasting ? 1 : 0) && Math.abs(this.spinSpeed) < 0.02
+      && Math.abs(s.x - to.x) + Math.abs(s.y - to.y) + Math.abs(s.size - to.size) < 0.5;
+  }
 
   /** Lowers the drawing resolution if frames stay slow, and tries raising it again up to twice. */
   private adapt(dt: number) {
@@ -765,15 +778,19 @@ export class Stage {
     document.addEventListener('visibilitychange', run);
     this.run = run;
 
-    let x = 0, at = 0;
-    this.canvas.addEventListener('pointerdown', (e) => { this.dragging = true; x = e.clientX; at = e.timeStamp; this.spinSpeed = 0; this.canvas.setPointerCapture(e.pointerId); });
+    addEventListener('scroll', () => { this.scrolled = performance.now(); }, { passive: true });
+
+    let x = 0, y = 0, at = 0, held = false;
+    this.canvas.addEventListener('pointerdown', (e) => { held = true; this.dragging = e.pointerType === 'mouse'; x = e.clientX; y = e.clientY; at = e.timeStamp; if (this.dragging) this.spinSpeed = 0; this.canvas.setPointerCapture(e.pointerId); });
     this.canvas.addEventListener('pointermove', (e) => {
+      // A finger may only be scrolling past. It has to move sideways before anything turns.
+      if (held && !this.dragging && Math.abs(e.clientX - x) > 8 && Math.abs(e.clientX - x) > Math.abs(e.clientY - y) * 1.3) { this.dragging = true; this.spinSpeed = 0; x = e.clientX; at = e.timeStamp; return; }
       if (!this.dragging) return;
       const turn = (e.clientX - x) * 0.011, seconds = Math.max(0.004, (e.timeStamp - at) / 1000);
       this.spin += turn;
       this.spinSpeed = lerp(this.spinSpeed, clamp(turn / seconds, -14, 14), 0.4);
       x = e.clientX; at = e.timeStamp;
     });
-    for (const type of ['pointerup', 'pointercancel']) this.canvas.addEventListener(type, () => { this.dragging = false; });
+    for (const type of ['pointerup', 'pointercancel']) this.canvas.addEventListener(type, () => { this.dragging = held = false; });
   }
 }

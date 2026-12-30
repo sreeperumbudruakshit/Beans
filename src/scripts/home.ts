@@ -7,7 +7,7 @@ import { coffeeFor, dayNumber } from '../data/coffees/today';
 import { roasts } from '../data/words';
 import { vessels } from '../data/coffees/vessels';
 import type { Stage } from '../engine/cup/stage';
-import { inkFor, type Spot } from '../engine/view';
+import { fitCup, inkFor, rimAbove, type Spot } from '../engine/view';
 import { playOpening } from './opening';
 
 const $ = <T extends HTMLElement>(selector: string, from: ParentNode = document) => from.querySelector<T>(selector)!;
@@ -31,8 +31,10 @@ function placeCup(snap: boolean) {
   // Amounts stay under the header, or under the top of the cup's own space on phones.
   stage.labelTop = narrow.matches ? Math.max(24, (host.parentElement === body ? 64 : host.parentElement!.getBoundingClientRect().top - box.top) + 40) : 96;
   if (!narrow.matches) {
-    const size = Math.min(box.width * 0.41, (box.height - 64) * 0.88, 760);
-    return stage.place(box.width * 0.775, box.height - Math.max(246, box.height * 0.3), size, snap);
+    // In a short window the cup sits lower where nothing is written under it, and it's never taller than the space below the header.
+    const low = Math.max(246, box.height * 0.3), y = box.height - (box.height < 620 && scene !== 'menu' ? Math.max(70, box.height * 0.2) : low);
+    const rim = scene === 'machine' ? 0.62 : rimAbove(vessels[scene === 'mix' ? mix.vessel : current.drink.vessel]);
+    return stage.place(box.width * 0.775, y, Math.min(box.width * 0.41, (box.height - 64) * 0.88, 760, (y - 78) / rim), snap);
   }
   const { x, y, size } = phoneSpot(peeking() ? 'menu' : scene);
   stage.place(x - box.left, y - box.top, size, snap);
@@ -41,9 +43,14 @@ function phoneSpot(name: string): Spot {
   const at = slot(name === 'menu' && !peeking() ? 'hero' : name), r = at.getBoundingClientRect();
   // In the menu's sheet a saucer needs more room, or its beans fall off the edge of the screen.
   // The same goes for Make your own, where the amounts need room beside it too.
-  const saucer = name === 'menu' && peeking() && vessels[current.drink.vessel].saucer, tight = name === 'hero' && vessels[current.drink.vessel].saucer || name === 'mix' && vessels[mix.vessel].saucer;
-  const size = Math.min(r.width * 1.05, r.height * 1.2, 560) * (saucer || tight ? 0.8 : 1);
-  return { x: r.left + r.width * (saucer ? 0.45 : +(at.dataset.x ?? 0.5)), y: r.bottom - size * 0.2, size };
+  const cup = vessels[name === 'mix' ? mix.vessel : current.drink.vessel], sheet = name === 'menu' && peeking();
+  const wide = Math.min(r.width * 1.05, r.height * 1.2, 560) * (cup.saucer && name !== 'machine' ? 0.8 : 1), x = r.left + r.width * (cup.saucer && (sheet || name === 'mix') ? (sheet ? 0.45 : 0.42) : +(at.dataset.x ?? 0.5));
+  if (name === 'machine') return { x, y: r.bottom - wide * 0.2, size: wide };
+  // The top fades out, so pours don't reach the words above. The rim stays below that.
+  if (name !== 'hero') return { x, ...fitCup(cup, r.top + (sheet ? 26 : 22), r.bottom, wide) };
+  // "Get the app" sits under the cup. A saucer reaches further down than a glass.
+  const link = $('.on-hero').getBoundingClientRect(), below = link.height ? Math.max(0, r.bottom - link.top - 8) : 0;
+  return { x, ...fitCup(cup, r.top + 24, r.bottom, wide, 0.2, below + (cup.saucer ? wide * 0.13 : 0)) };
 }
 
 /** Puts the canvas where it belongs: behind the page on wide screens, inside a section on phones. */
@@ -61,6 +68,7 @@ function enter(name: string) {
   if (!stage) return;
   stage.showLabels = name !== 'hero';
   markNext();
+  if (!narrow.matches) placeCup(false);
   if (name === 'machine') return stage.showRoast(roast);
   const wanted = name === 'mix' ? 'mix' : current.drink.id;
   if (wanted !== onStage) { onStage = wanted; if (wanted === 'mix') stage.mix(toDrink(mix)); else stage.show(current.drink); }
@@ -122,17 +130,24 @@ function choose(id: string, open = true, sheet = open) {
   $('#make-today').hidden = id === pick.id;
   $('#today-recipe').hidden = id !== pick.id;
   if (!open) return;
-  if (narrow.matches && sheet) peek(true);
+  if (!narrow.matches) placeCup(false);
+  if (narrow.matches && sheet) { if (peeking()) placeCup(false); else peek(true); }
   if (stage) { onStage = id; if (again) stage.replay(); else stage.show(drink); if (scene === 'machine') stage.showRoast(); }
   else { root.style.setProperty('--stage', drink.background); root.style.setProperty('--ink', inkFor(drink.background)); }
 }
 for (const row of rows) row.addEventListener('click', () => choose(row.dataset.drink!));
 
 let before: HTMLElement | null = null;
+// Android's own back button closes the sheet instead of leaving the page. Other browsers don't have this yet.
+const Watcher = (window as { CloseWatcher?: new () => { onclose: (() => void) | null; destroy(): void } }).CloseWatcher;
+let watcher: InstanceType<NonNullable<typeof Watcher>> | undefined;
 function peek(on: boolean) {
   if (on === root.classList.contains('peek')) return;
   if (on) before = document.activeElement as HTMLElement;
   root.classList.toggle('peek', on);
+  watcher?.destroy();
+  watcher = on && Watcher ? new Watcher() : undefined;
+  if (watcher) watcher.onclose = () => peek(false);
   if (on) $('#close').focus({ preventScroll: true }); else before?.focus({ preventScroll: true });
   if (on) { enter('menu'); placeCup(true); } else setTimeout(update, 430); // once the sheet has slid away
 }
@@ -234,7 +249,7 @@ function setMix(next: Mix, say?: string) {
   $<HTMLButtonElement>('#undo').hidden = !history.length;
   $<HTMLButtonElement>('#empty').hidden = isEmpty(mix);
   showDose(say);
-  if (scene === 'mix' && stage) { onStage = 'mix'; stage.mix(toDrink(mix)); if (narrow.matches) placeCup(false); }
+  if (scene === 'mix' && stage) { onStage = 'mix'; stage.mix(toDrink(mix)); placeCup(false); }
   markNext();
 }
 const change = (next: Mix, say?: string) => { history.push(mix); setMix(next, say); };

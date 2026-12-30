@@ -112,7 +112,7 @@ export function saucerGeometry() {
   const curve = new THREE.CatmullRomCurve3(outline.map(([x, y]) => new THREE.Vector3(x, y, 0)), false, 'centripetal');
   return new THREE.LatheGeometry(curve.getPoints(90).map((p) => new THREE.Vector2(Math.max(0, p.x), p.y)), 96);
 }
-export const SAUCER_LIFT = 0.4;
+export { SAUCER_LIFT } from '../view';
 
 /** A cube with rounded corners, 1 across. */
 export function iceGeometry() {

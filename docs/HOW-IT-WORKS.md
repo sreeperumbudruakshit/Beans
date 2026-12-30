@@ -41,6 +41,7 @@ beans/
 | `src/pages/brewmate.astro`, `src/scripts/brewmate.ts`, `src/styles/brewmate.css` | Brewmate: the page, and which of its six modes is open (the part of the address after `#`) |
 | `src/scripts/brewmate/` | One file for each mode. `lookup.ts` and `library.ts` are Problems and Questions |
 | `src/scripts/install.ts`, `src/components/GetApp.astro`, `src/components/AppSteps.astro` | "Get the app": installs the site on a phone or laptop. The steps for each browser are in `src/data/install.ts` |
+| `src/scripts/back.ts` | The back button in the top bar on phones |
 | `src/pages/404.astro`, `src/scripts/lost.ts`, `src/styles/lost.css` | The page for a wrong address, which guesses the coffee you meant |
 | `src/scripts/opening.ts` | The flat opening animation |
 
@@ -121,5 +122,7 @@ beans/
 - Amounts in a recipe's text that should follow the visitor's own amounts are written like `{165|1+2}` or `[36|e]`. The rules are at the top of `recipes.ts`, and a test fails if an amount in the cup changes nothing in the words.
 - To add a drink, put it in `drinks.ts`, `recipes/`, `menu.ts` and `family.ts`. The tests check that all four agree. Then make its link picture (see above).
 - 1 unit is 1 cm, so 1 cubic unit is 1 ml. Never set a liquid height by hand.
+- On phones, place cups with `fitCup` in `src/engine/view.ts`. It makes a tall glass smaller instead of cutting off its rim.
+- Leave room for the clock and the home bar with `--bar`, `--safe` and `--under` from `base.css`. The installed app reaches behind both.
 - Create nothing inside `update()`. Reuse the scratch objects.
 - In dev, `stage.jump(9)` in the console skips to a finished pour.

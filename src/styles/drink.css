@@ -69,7 +69,7 @@ dl + .actions { margin-top: 6px; }
 .sources + .sources { margin-top: 6px; }
 
 /* Last part: always dark, so the page has a clear end. */
-.end { --ink: var(--cream); --stage: var(--night); color: var(--ink); background: var(--night); padding: 76px var(--edge) 28px; }
+.end { --ink: var(--cream); --stage: var(--night); color: var(--ink); background: var(--night); padding: 76px var(--edge) calc(28px + var(--under)); }
 .more { margin: 26px -10px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 4px 12px; }
 .more a { display: flex; align-items: center; gap: 12px; min-height: 66px; padding: 8px 10px; border-radius: 18px; font-size: 17px; line-height: 1.2; text-decoration: none; }
 .more svg { flex: none; }
@@ -88,7 +88,7 @@ footer { margin-top: 60px; }
   .slot { position: relative; inset: auto; height: 100%; margin-inline: calc(-1 * var(--edge)); }
   .slot #stage { height: auto; }
   /* The space above the cup reaches up behind the buttons, so pours and steam fade before they get there. */
-  #stage canvas { mask-image: linear-gradient(#0000 112px, #000 170px); }
+  #stage canvas { mask-image: linear-gradient(#0000 98px, #000 134px); }
   .page { margin: 0 var(--edge); max-width: none; padding-bottom: 72px; }
   .page > section { padding-top: 60px; }
   /* The big cup is out of sight here, so the small cups only show how full it should be. */

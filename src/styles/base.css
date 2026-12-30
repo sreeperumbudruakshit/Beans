@@ -1,5 +1,5 @@
 /* One colour at a time: the page takes the colour of the coffee in the cup. */
-:root { --stage: #bd4d2a; --ink: #fffaf2; --night: #1c0f0a; --cream: #fffaf2; --edge: max(20px, 4.5vw); --bar: 64px; --cup: 42vw; --fade: background-color 0.55s ease; }
+:root { --stage: #bd4d2a; --ink: #fffaf2; --night: #1c0f0a; --cream: #fffaf2; --safe: env(safe-area-inset-top, 0px); --under: env(safe-area-inset-bottom, 0px); --edge: max(20px, 4.5vw, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); --bar: calc(64px + var(--safe)); --cup: 42vw; --fade: background-color 0.55s ease; }
 * { box-sizing: border-box; }
 html { background-color: var(--stage); transition: var(--fade); scrollbar-gutter: stable; scrollbar-color: color-mix(in srgb, var(--ink) 55%, transparent) transparent; scroll-behavior: smooth; scroll-padding-top: var(--bar); -webkit-text-size-adjust: 100%; }
 body { margin: 0; color: var(--ink); font: 450 17px/1.45 'Onest Variable', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -19,11 +19,14 @@ a { color: inherit; }
 .skip { position: fixed; z-index: 40; left: 12px; top: -80px; padding: 12px 18px; border-radius: 12px; background: var(--ink); color: var(--stage); }
 .skip:focus { top: 12px; }
 
-header { position: fixed; z-index: 10; inset: 0 0 auto; height: var(--bar); padding: 0 var(--edge); display: flex; align-items: center; justify-content: space-between; }
+header { position: fixed; z-index: 10; inset: 0 0 auto; height: var(--bar); padding: var(--safe) var(--edge) 0; display: flex; align-items: center; justify-content: space-between; }
 header::before { transition: opacity 0.25s, var(--fade); content: ''; position: absolute; inset: 0 0 -14px; z-index: -1; pointer-events: none; background: var(--stage); mask-image: linear-gradient(#000 calc(100% - 16px), #0000); opacity: 0; }
 body.scrolled header::before { opacity: 1; }
+/* As an app on an iPhone, the page reaches up behind the clock, which is always white. This keeps it readable. */
+header::after { content: ''; position: absolute; inset: 0 0 auto; height: calc(var(--safe) * 1.2); z-index: -1; pointer-events: none; background: linear-gradient(#00000026, #00000017 55%, #0000); }
 .brand { display: flex; align-items: center; gap: 10px; font-size: 27px; line-height: 1; text-decoration: none; }
 .brand svg { width: 26px; height: 32px; }
+.go-back { display: none; }
 header nav { display: flex; gap: clamp(4px, 2vw, 20px); margin-right: -10px; }
 header nav :is(a, button) { padding: 11px 10px; font-weight: 600; font-size: 16px; text-decoration: none; }
 header nav a[aria-current] { text-decoration: underline; text-underline-offset: 7px; text-decoration-thickness: 2.5px; }
@@ -93,7 +96,7 @@ input:checked + span { background: var(--ink); color: var(--stage); box-shadow: 
 .roasts i { width: 15px; height: 21px; border-radius: 50%; rotate: 25deg; box-shadow: 0 0 0 1.5px currentColor; }
 
 @media (max-width: 899px) {
-  :root { --bar: 58px; }
+  :root { --bar: calc(58px + var(--safe)); }
   .wide { display: none; }
   .brand { font-size: 24px; }
   .brand svg { width: 23px; height: 28px; }
@@ -102,8 +105,16 @@ input:checked + span { background: var(--ink); color: var(--stage); box-shadow: 
   #get-app .card { padding: 30px var(--edge) max(26px, env(safe-area-inset-bottom)); }
   #get-app h2 { font-size: 31px; }
 }
-@media (max-width: 480px) { header nav { gap: 2px; margin-right: -7px; } header nav a { padding-inline: 7px; font-size: 15px; } }
+/* An installed app has no back button of its own. Every page but the first has one there, and on phones. */
+@media (max-width: 899px), (display-mode: standalone) {
+  .go-back { display: grid; place-items: center; width: 44px; height: 44px; margin: 0 2px 0 -14px; border-radius: 50%; }
+  .go-back svg { width: 24px; height: 24px; }
+  .go-back:active { background: color-mix(in srgb, var(--ink) 14%, transparent); }
+  .go-back + .brand { margin-right: auto; }
+}
+@media (max-width: 480px) { .go-back + .brand span { display: none; } header nav { gap: 2px; margin-right: -7px; } header nav a { padding-inline: 7px; font-size: 15px; } }
 @media (max-width: 374px) { header .brand span { display: none; } }
+@media (max-width: 350px) { input::placeholder { font-size: 15px; } .roasts label > span { gap: 7px; font-size: 15px; } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }

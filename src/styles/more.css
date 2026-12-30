@@ -5,7 +5,7 @@ h1 { margin: 0; font: 400 clamp(44px, 6.2vw, 92px)/0.96 'Bagel Fat One', sans-se
 .solid-bar header { background: var(--stage); transition: var(--fade); }
 .solid-bar header::before { display: none; }
 .solid-bar.ending header { --stage: var(--night); --ink: var(--cream); color: var(--ink); }
-.end { --ink: var(--cream); --stage: var(--night); color: var(--ink); background: var(--night); padding: 56px var(--edge) 28px; }
+.end { --ink: var(--cream); --stage: var(--night); color: var(--ink); background: var(--night); padding: 56px var(--edge) calc(28px + var(--under)); }
 
 /* Flat drawings of machines and pots */
 .gear { width: 100%; height: auto; }

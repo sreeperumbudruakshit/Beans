@@ -1,0 +1,9 @@
+---
+// The email address, put together in the browser, so programs that collect addresses don't find it.
+import { me } from '../data/me';
+const [name, host] = me.email;
+---
+<a class="email" data-name={name} data-host={host}>{name} at {host}</a>
+<script>
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('.email')) { const at = `${a.dataset.name}@${a.dataset.host}`; a.href = `mailto:${at}`; a.textContent = at; }
+</script>

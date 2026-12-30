@@ -1,0 +1,67 @@
+---
+import '@fontsource/bagel-fat-one/latin-400.css';
+import '@fontsource-variable/onest/wght.css';
+import '../styles/base.css';
+import '../styles/more.css';
+import '../styles/about.css';
+import Email from '../components/Email.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import Meta from '../components/Meta.astro';
+import { findable, menu } from '../data/coffees/menu';
+import { me } from '../data/me';
+
+const whys = [['coffee', 'Suggest a coffee'], ['wrong', 'Something’s wrong'], ['hello', 'Just saying hello']];
+/** So the page can say if a suggested coffee is already on the menu. */
+const known = menu.map(({ drink }) => ({ id: drink.id, name: drink.name, text: findable(drink) }));
+---
+<!doctype html>
+<html lang="en" style="--stage:#e3b28a;--ink:#24100a">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <Meta title="Say hello · Beans" about="Suggest a coffee, tell me about a mistake, or just say hello." color="#e3b28a" />
+  </head>
+  <body class="solid-bar">
+    <a class="skip" href="#write">Skip to the message</a>
+    <Header up="/about/" />
+    <main>
+      <div class="plain">
+        <h1>Say hello</h1>
+        <p class="lead">Is your favourite coffee missing? Did I get something wrong? Or did your morning cup just turn out really well? I’d like to hear about it. Messages come straight to me.</p>
+        <div class="talk">
+          <form id="write">
+            <fieldset>
+              <legend class="hidden">What’s it about?</legend>
+              <div class="why">{whys.map(([id, name], i) => <label><input type="radio" name="why" value={id} checked={i === 0} /><span>{name}</span></label>)}</div>
+            </fieldset>
+            <div data-for="coffee">
+              <label class="field"><b>What’s it called?</b><input type="text" name="coffee" maxlength="80" autocomplete="off" placeholder="Like marocchino, or kopi tubruk" /></label>
+              <p id="have" aria-live="polite" hidden><span></span> <a href="/menu/">See it</a></p>
+              <label class="field"><b>What’s in it, and where’s it from? <small>If you know</small></b><textarea name="made" maxlength="1200" placeholder="My grandmother makes it with…"></textarea></label>
+            </div>
+            <div data-for="wrong" hidden>
+              <label class="field"><b>Which coffee or page?</b><input type="text" name="where" maxlength="120" autocomplete="off" placeholder="Like flat white, or Brewmate" /></label>
+              <label class="field"><b>What’s wrong, and what should it say?</b><textarea name="fix" maxlength="1200" placeholder="The milk should be…"></textarea></label>
+            </div>
+            <div data-for="hello" hidden>
+              <label class="field"><b>Your message</b><textarea name="message" maxlength="1200" placeholder="Hi! I just made…"></textarea></label>
+            </div>
+            <p class="actions"><button type="submit" class="button">Open in my email</button><button type="button" class="link" id="copy">Copy the message</button></p>
+            <p id="said" role="status">This writes the email for you, in your own email app. Nothing is sent until you send it there.</p>
+          </form>
+          <div class="direct">
+            <h2>Or go direct</h2>
+            <p>Email<br /><Email /></p>
+            {me.phone && <p>Phone<br /><a href={`tel:${me.phone.replace(/[^+\d]/g, '')}`}>{me.phone}</a></p>}
+            {me.linkedin && <p><a href={me.linkedin} rel="noopener me">Find me on LinkedIn</a></p>}
+            {me.github && <p><a href={me.github} rel="noopener me">See my code on GitHub</a></p>}
+          </div>
+        </div>
+      </div>
+      <div class="end"><Footer here="/contact/" /></div>
+    </main>
+    <script type="application/json" id="known" is:inline set:html={JSON.stringify(known).replace(/</g, '\\u003c')} />
+    <script>import '../scripts/contact';</script>
+  </body>
+</html>

@@ -1,0 +1,95 @@
+---
+import '@fontsource/bagel-fat-one/latin-400.css';
+import '@fontsource-variable/onest/wght.css';
+import '../styles/base.css';
+import '../styles/more.css';
+import '../styles/about.css';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import Meta from '../components/Meta.astro';
+import { problems } from '../data/brewmate/problems';
+import { questions } from '../data/brewmate/questions';
+import { ingredients } from '../data/coffees/ingredients';
+import { menu } from '../data/coffees/menu';
+import { me } from '../data/me';
+import type { Drink } from '../data/types';
+import { flatCup } from '../engine/cup/flat';
+
+// Beans itself, as a coffee. Listed from the top of the cup down.
+const recipe = [
+  { ingredient: 'milk-foam', ml: 62, name: 'A little fun on top', about: 'Coffee is meant to be nice.' },
+  { ingredient: 'steamed-milk', ml: 118, name: `${menu.length} coffees`, about: 'Each one in its own cup, filled to the right line.' },
+  { ingredient: 'espresso', ml: 74, name: 'A strong shot of detail', about: 'The part I can’t leave alone.' },
+];
+const drink = { vessel: 'glass-mug', layers: [...recipe].reverse().map(({ ingredient, ml }) => ({ ingredient, ml })) } as unknown as Drink;
+const size = { width: 300, height: 330, scale: 26, steps: 16 }, cup = flatCup(drink, 3, size);
+const numbers = [[menu.length, 'coffees'], [problems.length, 'coffee problems, each with a fix'], [questions.length, 'questions answered'], [0, 'ads, accounts or fees']] as const;
+---
+<!doctype html>
+<html lang="en" style="--stage:#e3b28a;--ink:#24100a">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <Meta title="About · Beans" about={`Hi, I’m ${me.name}. This is why I made Beans, and why it’s free.`} color="#e3b28a" />
+  </head>
+  <body class="solid-bar">
+    <a class="skip" href="#about">Skip to the story</a>
+    <Header />
+    <main id="about">
+      <section class="hello">
+        <div>
+          <h1>Hi, I’m {me.name}.</h1>
+          <p class="lead">I made Beans. It’s a free place to see what’s really in your coffee, learn how to make it, and find out why it sometimes goes wrong.</p>
+          <p class="lead">Maybe you pull shots all day. Maybe you just want a nicer cup on a slow morning. Either way, you’re welcome here. Stay as long as you like.</p>
+          <p class="actions"><a class="button" href="/contact/">Say hello</a><a class="link" href="/menu/">See the menu</a></p>
+        </div>
+        <figure class="mug">
+          <svg viewBox={`0 0 ${size.width} ${size.height}`} aria-hidden="true" fill="none">
+            <g class="steam" stroke="currentColor" stroke-width="5" stroke-linecap="round">{[118, 150, 182].map((x) => <path d={`M${x} 34c10-10-10-16 0-28`} />)}</g>
+            {cup.bands.map((b, i) => <path class="band" style={`--i:${i}`} d={b.d} fill={b.color} />)}
+            {cup.handle && <path d={cup.handle} stroke="currentColor" stroke-width="6" />}
+            <path d={cup.wall} stroke="currentColor" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" />
+          </svg>
+          <figcaption>
+            <h2>What’s in Beans</h2>
+            <ul>{recipe.map((r) => <li><i style={`background:${ingredients[r.ingredient].color}`}></i><span><b>{r.name}</b>{r.about}</span></li>)}</ul>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="stories">
+        <div>
+          <h2>How it started</h2>
+          <p>Beans was meant to be a phone app. Then I found out that the app stores charge you just to be in them, and I wanted this to be free for everyone. So it became a website instead.</p>
+          <p>It still goes on your phone, by the way. Tap <b>Get the app</b> at the bottom of this page, and it sits there like any other app. No store, no fee.</p>
+        </div>
+        <div>
+          <h2>The small stuff</h2>
+          <p>I care a lot about small details. Probably too much. An espresso comes in a little glass, a cappuccino gets its cup and saucer, and 36 ml fills the cup to where 36 ml really would.</p>
+          <p>Once, a coffee bean on the homepage shook a tiny bit when you scrolled. I couldn’t leave it alone. It took more than one try, but it sits still now.</p>
+        </div>
+        <div>
+          <h2>Can you trust it?</h2>
+          <p>Every coffee’s page links to where its amounts and its history came from, so you can check for yourself. Where nobody agrees, it says so.</p>
+          <p>But coffee people know things that websites don’t. If you make coffee for a living and something here looks wrong, <a href="/contact/?for=wrong">please tell me</a>. I want to get it right.</p>
+        </div>
+        <div>
+          <h2>What’s next</h2>
+          <p>More coffees, and a milk school where you can practise steaming milk and pouring latte art.</p>
+          <p>If your favourite coffee isn’t here yet, <a href="/contact/?for=coffee">tell me about it</a>. That’s the best thing you could send me.</p>
+        </div>
+      </section>
+
+      <dl class="numbers">{numbers.map(([n, what]) => <div><dt>{n}</dt><dd>{what}</dd></div>)}</dl>
+
+      <section class="bye">
+        <p class="big">Thanks for stopping by. Now go and make yourself something nice.</p>
+        <p class="signed">{me.name}</p>
+      </section>
+      <div class="end"><Footer here="/about/" /></div>
+    </main>
+    <script>
+      new IntersectionObserver(([e]) => document.body.classList.toggle('ending', e.isIntersecting), { rootMargin: '0px 0px -92% 0px' }).observe(document.querySelector('.end')!);
+    </script>
+  </body>
+</html>

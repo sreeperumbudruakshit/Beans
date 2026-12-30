@@ -125,6 +125,7 @@ const FEEL = ['', 'Mild', 'Medium', 'Strong'], first = doses(drink)[0];
           {recipe.unsure && <p class="unsure"><b>Not certain.</b> {recipe.unsure}</p>}
           <p class="sources">History: {recipe.storySources.map((u, i) => <>{i > 0 && ', '}<a href={u} rel="noopener">{names[u]}</a></>)}.</p>
           <p class="sources">Amounts: {drink.sources.map((u, i) => <>{i > 0 && ', '}<a href={u} rel="noopener">{names[u]}</a></>)}. Every café is a little different, so change them to suit you.</p>
+          <p class="sources"><a href={`/contact/?for=wrong&about=${encodeURIComponent(drink.name)}`}>Something wrong with this recipe? Tell me</a></p>
         </section>
       </div>
       </div>

@@ -1,0 +1,85 @@
+/* About, Contact and Privacy: warm, calm pages of words. */
+.big { font: 400 clamp(30px, 4vw, 54px)/1.08 'Bagel Fat One', sans-serif; text-wrap: balance; }
+.hello, .stories, .numbers, .bye, .plain { padding-inline: var(--edge); }
+
+:is(.hello, .plain) h1 + .lead { margin-top: 20px; }
+
+/* About */
+.hello { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: center; gap: 40px 72px; min-height: min(calc(100svh - var(--bar)), 780px); padding-block: 40px; }
+.hello .lead { max-width: 40ch; font-size: 21px; }
+.hello .lead + .lead { margin-top: 14px; }
+.hello .actions { margin-top: 28px; }
+.mug { display: grid; grid-template-columns: minmax(150px, 280px) minmax(0, 1fr); align-items: end; gap: 28px; }
+.mug svg { width: 100%; height: auto; }
+.mug h2 { font-size: 28px; }
+.mug ul { margin-top: 16px; display: grid; gap: 14px; }
+.mug li { display: grid; grid-template-columns: 18px 1fr; gap: 12px; line-height: 1.35; }
+.mug i { width: 18px; height: 18px; margin-top: 3px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--ink); }
+.mug b { display: block; font-size: 18px; }
+/* The cup fills when the page opens, one layer after another. */
+.band { animation: fill 0.7s calc(0.25s + var(--i) * 0.55s) cubic-bezier(0.4, 0, 0.3, 1) backwards; }
+@keyframes fill { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+.steam path { opacity: 0; animation: steam 4s calc(2.1s + var(--late, 0s)) ease-in-out infinite; }
+.steam path:nth-child(2) { --late: 0.5s; }
+.steam path:nth-child(3) { --late: 1s; }
+@keyframes steam { 0%, 100% { opacity: 0; transform: translateY(8px); } 45% { opacity: 0.4; } 90% { opacity: 0; transform: translateY(-6px); } }
+
+.stories { display: grid; grid-template-columns: 1fr 1fr; gap: 56px 72px; padding-block: 56px 72px; }
+.stories h2 { font-size: clamp(28px, 3vw, 40px); }
+.stories p { margin-top: 14px; max-width: 54ch; font-size: 18.5px; line-height: 1.55; }
+.stories a, .plain p a, .plain li a { font-weight: 650; text-underline-offset: 4px; }
+.numbers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px 32px; padding-block: 40px; border-block: 1.5px solid color-mix(in srgb, var(--ink) 24%, transparent); margin-inline: var(--edge); padding-inline: 0; }
+.numbers dt { font: 400 clamp(44px, 5vw, 72px)/1 'Bagel Fat One', sans-serif; }
+.numbers dd { margin-top: 6px; font-weight: 600; font-size: 17px; }
+.bye { padding-block: 84px 96px; }
+.bye .big { max-width: 20ch; }
+.signed { margin-top: 26px; font-size: 20px; font-weight: 700; }
+.email { overflow-wrap: anywhere; }
+.signed::before { content: ''; display: inline-block; width: 38px; margin-right: 14px; border-top: 2.5px solid; vertical-align: 6px; }
+
+/* Contact and Privacy */
+.plain { padding-block: clamp(28px, 7svh, 72px) 96px; }
+.plain > .lead { max-width: 46ch; font-size: 20px; }
+.plain h2 { font-size: clamp(26px, 2.6vw, 34px); }
+
+.talk { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); align-items: start; gap: 40px 72px; margin-top: 34px; }
+.talk form { max-width: 620px; }
+.why { display: flex; flex-wrap: wrap; gap: 8px; }
+.why span { display: grid; place-items: center; min-height: 48px; padding: 0 20px; border-radius: 99px; font-weight: 650; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 45%, transparent); cursor: pointer; }
+.why input:checked + span { background: var(--ink); color: var(--stage); box-shadow: none; }
+.field { display: block; margin-top: 20px; }
+.field b { display: block; margin-bottom: 7px; }
+.field small { font-weight: 450; font-size: 15px; white-space: nowrap; }
+.field :is(input, textarea) { display: block; width: 100%; padding: 14px 18px; border: 0; border-radius: 18px; font: inherit; color: var(--ink); background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.field textarea { min-height: 132px; resize: vertical; line-height: 1.45; }
+.field :is(input, textarea):focus { outline: 3px solid var(--ink); }
+.field ::placeholder { color: color-mix(in srgb, var(--ink) 72%, var(--stage)); opacity: 1; }
+#have { margin-top: 10px; }
+#have a { font-weight: 700; text-underline-offset: 4px; }
+.talk .actions { margin-top: 24px; }
+#said { margin-top: 12px; min-height: 1.45em; }
+.direct { padding: 26px 28px 28px; border-radius: 26px; background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.direct p { margin-top: 10px; }
+.direct a { font-weight: 700; text-underline-offset: 4px; overflow-wrap: anywhere; }
+
+.short { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 8px; }
+.short li { min-height: 44px; display: flex; align-items: center; padding: 0 18px; border-radius: 99px; font-weight: 650; background: var(--ink); color: var(--stage); }
+.rules { display: grid; grid-template-columns: 1fr 1fr; gap: 52px 72px; margin-top: 56px; }
+.rules p, .rules li { max-width: 56ch; font-size: 18px; line-height: 1.55; }
+.rules p { margin-top: 12px; }
+.rules ul { margin-top: 12px; padding-left: 20px; list-style: disc; }
+.rules li + li { margin-top: 5px; }
+#erased { min-height: 1.5em; font-weight: 650; }
+
+@media (max-width: 899px) {
+  .hello { grid-template-columns: 100%; min-height: 0; padding-block: 34px 28px; gap: 44px; }
+  .hello .lead { font-size: 19px; }
+  .stories, .rules { grid-template-columns: 100%; gap: 44px; }
+  .stories { padding-block: 40px 56px; }
+  .stories p { font-size: 17.5px; }
+  .numbers { grid-template-columns: 1fr 1fr; }
+  .bye { padding-block: 60px 72px; }
+  .talk { grid-template-columns: 100%; }
+  .plain { padding-block: 34px 72px; }
+}
+@media (max-width: 560px) { .mug { grid-template-columns: 112px minmax(0, 1fr); gap: 20px; align-items: center; } .mug h2 { font-size: 24px; } .mug b { font-size: 16.5px; } .mug li { font-size: 15.5px; } }

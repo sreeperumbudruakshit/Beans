@@ -56,6 +56,7 @@ body.menu-ending .side, body[data-scene='hero'] .side { opacity: 0; }
 .much .strength { display: flex; justify-content: flex-end; margin-top: 6px; }
 
 .key { margin-top: 28px; font-size: 15px; }
+.key a { font-weight: 700; text-underline-offset: 3px; }
 #none, #near { margin-top: 34px; font-size: 18px; }
 
 .feel { margin-top: 22px; }

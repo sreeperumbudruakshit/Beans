@@ -44,6 +44,8 @@ beans/
 | `src/scripts/brewmate/` | One file for each mode. `lookup.ts` and `library.ts` are Problems and Questions |
 | `src/scripts/install.ts`, `src/components/GetApp.astro`, `src/components/AppSteps.astro` | "Get the app": installs the site on a phone or laptop. The steps for each browser are in `src/data/install.ts` |
 | `src/scripts/arrive.ts`, `src/scripts/warm.ts`, `public/_headers` | Opening pages without a pause: the page first and the 3D after it, the next pages fetched ahead, and how long files are kept |
+| `src/pages/about.astro`, `src/pages/contact.astro`, `src/pages/privacy.astro`, `src/scripts/contact.ts`, `src/styles/about.css` | About, Contact and Privacy. The contact page writes an email in the visitor's own email app, because there's no server |
+| `src/data/me.ts` | **Your name, email, phone and links.** Shown to everyone. An empty line stays off the site |
 | `src/scripts/back.ts` | The back button in the top bar on phones |
 | `src/pages/404.astro`, `src/scripts/lost.ts`, `src/styles/lost.css` | The page for a wrong address, which guesses the coffee you meant |
 | `src/scripts/opening.ts` | The flat opening animation |
@@ -121,6 +123,7 @@ beans/
 
 ## Rules
 
+- If Beans starts saving something new, counting visitors or showing ads, change `src/pages/privacy.astro` in the same update.
 - One 3D canvas per page. Between drink pages it stays alive, so the cup empties, changes shape and refills.
 - Amounts in a recipe's text that should follow the visitor's own amounts are written like `{165|1+2}` or `[36|e]`. The rules are at the top of `recipes.ts`, and a test fails if an amount in the cup changes nothing in the words.
 - A new coffee appears on the menu page by itself. To add a drink, put it in `drinks.ts`, `recipes/`, `menu.ts` and `family.ts`. The tests check that all four agree. Then make its link picture (see above).

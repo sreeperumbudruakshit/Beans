@@ -6,18 +6,30 @@
 //   [36|e]     the espresso, for each cup, however many there are
 //   {15|0g}    ground coffee for layer 0, which also changes with the strength
 //   {120|ice}  the ice, and [25 to 30|time] is how long the shot runs
+import { alcohol } from './recipes/alcohol';
 import { brewed } from './recipes/brewed';
+import { cafe } from './recipes/cafe';
 import { espresso } from './recipes/espresso';
+import { fizzy } from './recipes/fizzy';
+import { flavoured } from './recipes/flavoured';
+import { cold } from './recipes/cold';
+import { fruity } from './recipes/fruity';
+import { hot } from './recipes/hot';
 import { iced } from './recipes/iced';
 import { milk } from './recipes/milk';
+import { moreNames } from './recipes/names';
+import { places } from './recipes/places';
 import { wiki, type Recipe } from './recipes/shared';
+import { spirits } from './recipes/spirits';
+import { traditions } from './recipes/traditions';
 import { world } from './recipes/world';
 
 export type { Need, Recipe, Step } from './recipes/shared';
-export const recipes: Recipe[] = [...espresso, ...milk, ...iced, ...brewed, ...world];
+export const recipes: Recipe[] = [...espresso, ...milk, ...iced, ...brewed, ...world, ...hot, ...cold, ...fruity, ...places, ...alcohol, ...cafe, ...fizzy, ...flavoured, ...traditions, ...spirits];
 
 /** What to call each source. */
 export const names: Record<string, string> = {
+  ...moreNames,
   'https://thecoffeelocator.com/guide/how-to-make-iced-latte/': 'The Coffee Locator',
   'https://completehomebarista.com/recipes/iced-latte/': 'Complete Home Barista',
   'https://www.nespressoguide.com/files/File/istituzionale_inei_hq_en.pdf': 'Italian Espresso National Institute',

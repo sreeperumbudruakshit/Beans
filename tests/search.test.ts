@@ -18,11 +18,12 @@ describe('Search', () => {
   ])('%s', (typed, id) => expect(ids(typed)).toContain(id));
   it('only guesses when nothing fits, and says so', () => {
     expect(search(entries, 'latte').close).toBe(false);
-    expect(search(entries, 'capuccino')).toMatchObject({ close: true, found: [{ id: 'cappuccino' }] });
+    expect(search(entries, 'capuccino')).toMatchObject({ close: true, found: expect.arrayContaining([expect.objectContaining({ id: 'cappuccino' })]) });
+    expect(ids('capuccino').length).toBeLessThan(12);
     expect(ids('oat')).not.toContain('espresso-tonic');
     for (const nothing of ['zzz', 'pizza', 'qwerty', 'hamburger']) expect(ids(nothing), nothing).toEqual([]);
     expect(ids('')).toHaveLength(drinks.length);
-    expect(ids('iced m', true)).toEqual(['iced-mocha']);
+    expect(ids('iced m', true)).toEqual(['iced-mocha', 'iced-caramel-macchiato', 'iced-white-mocha', 'pistachio-mocha'].sort((a, b) => drinks.findIndex((d) => d.id === a) - drinks.findIndex((d) => d.id === b)));
   });
   it('knows what a wrong address meant', () => {
     for (const [path, id] of [['/capuccino/', 'cappuccino'], ['/lattee/', 'latte'], ['/flatwhite', 'flat-white'], ['/coffee/expresso/', 'espresso'], ['/iced-late/', 'iced-latte'], ['/caf%C3%A9-au-lait/', 'cafe-au-lait']]) expect(meant(entries, path)?.id, path).toBe(id);

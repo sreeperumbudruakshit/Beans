@@ -1,20 +1,20 @@
 // Every drink, with checked amounts. Each one has its own page: the words for it are in recipes/.
 // 1 ml of espresso is treated as 1 g. Every address in `sources` is named in recipes.ts.
-import type { Drink, Layer } from '../types';
+import { alcohol } from './drinks/alcohol';
+import { cafe } from './drinks/cafe';
+import { cold } from './drinks/cold';
+import { fizzy } from './drinks/fizzy';
+import { flavoured } from './drinks/flavoured';
+import { fruity } from './drinks/fruity';
+import { hot } from './drinks/hot';
+import { places } from './drinks/places';
+import { spirits } from './drinks/spirits';
+import { traditions } from './drinks/traditions';
+import { ART, BLACK, CREMA, crema, ESPRESSO, FOAM, ITALIAN, MARBLED, plain, shot, WHIPPED, WHITE, wiki } from './drinks/shared';
+import type { Drink } from '../types';
 
-const ESPRESSO = 'https://thecoffeelocator.com/guide/how-to-make-iced-latte/'; // 18–20 g in, 36–40 g out, 25–30 seconds
-const ITALIAN = 'https://www.nespressoguide.com/files/File/istituzionale_inei_hq_en.pdf';
-const wiki = (page: string) => `https://en.wikipedia.org/wiki/${page}`;
 const RATIOS = 'https://barista-essentials.de/en/blogs/blog/espresso-vs-ristretto'; // 1:1, 1:2 and 1:3
 const BICERIN = 'https://www.nationalgeographic.com/travel/article/what-is-bicerin-turins-winter-drink-you-should-know';
-const shot = { name: 'Espresso', ingredient: 'espresso', ml: 36 };
-const crema = (ml: number): Layer => ({ name: 'Crema', ingredient: 'crema', ml, rises: true, blend: 0.18, note: 'forms by itself' });
-
-type Look = Drink['surface'];
-const CREMA: Look = { look: 'crema', color: '#b87434' }, ART: Look = { look: 'art', color: '#a4602c' }, MARBLED: Look = { look: 'marbled', color: '#5b2c14' };
-const FOAM: Look = { look: 'foam', color: '#f3dfc2' }, WHITE: Look = { look: 'foam', color: '#fff4e0' }, WHIPPED: Look = { look: 'foam', color: '#b9824a' };
-const plain = (color: string): Look => ({ look: 'plain', color });
-const BLACK = plain('#35170b');
 
 export const drinks: Drink[] = [
   {
@@ -453,4 +453,6 @@ export const drinks: Drink[] = [
     surface: plain('#b98436'),
     sources: ['https://www.linsfood.com/arabic-qahwa-coffee/', wiki('Arabic_coffee')],
   },
+  ...hot, ...cold, ...fruity, ...places, ...alcohol,
+  ...cafe, ...fizzy, ...flavoured, ...traditions, ...spirits,
 ];

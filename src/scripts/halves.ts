@@ -13,12 +13,13 @@ const PICTURE = { width: 188, height: 146, scale: 11, steps: 28 };
 export const roomFor = (...pair: Drink[]) => Math.ceil(Math.max(...pair.map((d) => flatCup(d, 0, PICTURE).tall))) + 12;
 
 export function cupHtml(drink: Drink, room: number) {
-  const { width, height } = PICTURE, { bands, wall, handle, cubes, cube, saucer, foot } = flatCup(drink, drink.layers.length, PICTURE), mid = width / 2;
+  const { width, height } = PICTURE, { bands, wall, handle, cubes, cube, saucer, foot, tops } = flatCup(drink, drink.layers.length, PICTURE), mid = width / 2;
   return `<svg viewBox="0 ${height - room} ${width} ${room}" style="--room:${room}" fill="none" role="img" aria-label="${drink.name} in a ${vessels[drink.vessel].name.toLowerCase()}">
     ${saucer ? `<path d="M${mid - saucer} ${foot - 9}Q${mid - saucer * 0.6} ${foot} ${mid - saucer * 0.45} ${foot}H${mid + saucer * 0.45}Q${mid + saucer * 0.6} ${foot} ${mid + saucer} ${foot - 9}Z" fill="#fffaf2"/>` : ''}
     <g${saucer ? ' transform="translate(0 -5)"' : ''}>
       <g class="liquid">${bands.map((b) => `<path d="${b.d}" fill="${b.color}"/>`).join('')}</g>
       ${cubes.map((c) => `<rect x="${c.cx - cube / 2}" y="${c.cy - cube / 2}" width="${cube}" height="${cube}" rx="4" transform="rotate(${c.turn} ${c.cx} ${c.cy})" fill="#ffffff55" stroke="#ffffffb0" stroke-width="1.4"/>`).join('')}
+      ${tops.map((t) => `<path d="${t.d}" stroke="${t.color}" stroke-width="${t.thick}" stroke-linecap="round"/>`).join('')}
       ${handle ? `<path d="${handle}" stroke="currentColor" stroke-width="3"/>` : ''}
       <path d="${wall}" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
     </g></svg>`;
@@ -27,7 +28,8 @@ export function cupHtml(drink: Drink, room: number) {
 const FEEL = ['', 'Mild', 'Medium', 'Strong'];
 export function rowsHtml({ drink, strength }: Item, info: Info) {
   const cup = vessels[drink.vessel], beans = [1, 2, 3].map((n) => `<i${n <= strength ? ' class="on"' : ''}></i>`).join('');
-  const inside = [...drink.layers].reverse().map((l) => `<li><i style="background:${ingredients[l.ingredient].color}"></i><span>${l.name}</span><b>${l.rises ? 'forms by itself' : `${l.ml} ml`}</b></li>`).join('');
+  const over = (drink.topping ?? []).map((t) => `<li><i style="background:${t.color}"></i><span>${t.name}</span><b>a little</b></li>`).join('');
+  const inside = over + [...drink.layers].reverse().map((l) => `<li><i style="background:${ingredients[l.ingredient].color}"></i><span>${l.name}</span><b>${l.rises ? 'forms by itself' : `${l.ml} ml`}</b></li>`).join('');
   const rows = [
     ['Size', `<b>${size(drink)} ml</b>`],
     ['Strength', `<b>${FEEL[strength]}</b> <span class="strength" aria-hidden="true">${beans}</span>`],

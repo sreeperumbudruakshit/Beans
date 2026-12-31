@@ -40,7 +40,8 @@ export function search<T extends Entry>(entries: T[], typed: string, names = fal
     }, 0),
   }));
   const least = Math.min(...scored.map((s) => s.score));
-  return { found: least < Infinity ? scored.filter((s) => s.score === least).map((s) => s.entry) : [], close: true };
+  // A coffee with the same word inside it, not in its name, is just as likely to be what they meant.
+  return { found: least < Infinity ? scored.filter((s) => s.score <= least + 0.5).map((s) => s.entry) : [], close: true };
 }
 
 /** The coffee someone probably meant with a wrong address, like /capuccino/. */

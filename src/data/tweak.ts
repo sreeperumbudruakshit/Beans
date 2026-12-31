@@ -3,6 +3,7 @@
 import { amount, nameFor, type Mix } from './mix';
 import { drinks } from './coffees/drinks';
 import { ingredients } from './coffees/ingredients';
+import { isCoffee, kindOf, small } from './coffees/kinds';
 import type { Drink, Layer } from './types';
 import { vessels } from './coffees/vessels';
 
@@ -11,16 +12,14 @@ export interface Dose { key: string; name: string; unit: 'ml' | 'g'; start: numb
 /** The visitor's amounts, by key. Anything missing is as in the recipe. `g` is how strong brewed coffee is, in percent. */
 export type Mine = Record<string, number>;
 
-const COFFEE = new Set(['espresso', 'coffee', 'light-coffee']);
-const isCoffee = (l: Layer) => COFFEE.has(l.ingredient) || /coffee/i.test(l.name);
 const solid = (d: Drink) => d.layers.filter((l) => !l.rises);
 const keyOf = (i: number) => `l${i}`;
 /** How full a cup should get. The same as in Make your own. */
-export const holds = (d: Drink) => Math.floor(vessels[d.vessel].capacityMl * 0.93);
+export const holds = (d: Drink) => Math.floor(vessels[d.vessel].capacityMl * (vessels[d.vessel].fill ?? 0.93));
 /** An AeroPress takes about 240 ml of water, so one press can't make more than this. */
 const MOST: Record<string, number> = { aeropress: 205 };
 
-const stepFor = (l: Layer) => (l.name === 'Whipped coffee' ? 15 : l.ingredient === 'espresso' ? 2 : l.ml >= 100 && l.ml % 10 === 0 ? 10 : l.ml >= 40 || l.ml % 5 === 0 ? 5 : l.ml % 2 ? 3 : 2);
+const stepFor = (l: Layer) => (l.name === 'Whipped coffee' ? 15 : l.ingredient === 'espresso' ? 2 : l.ml === 5 ? 1 : l.ml >= 100 && l.ml % 10 === 0 ? 10 : l.ml >= 40 || l.ml % 5 === 0 ? 5 : l.ml % 2 ? 3 : 2);
 export function doses(drink: Drink): Dose[] {
   const own = solid(drink), top = Math.min(holds(drink), MOST[drink.id] ?? Infinity);
   const range = (start: number, step: number, low: number, high: number) => {
@@ -34,7 +33,8 @@ export function doses(drink: Drink): Dose[] {
     const least = l.ingredient === 'espresso' ? 0.5 : own.length === 1 || isCoffee(l) ? 0.45 : 0.4;
     return [{ key: keyOf(i), name: l.name, unit: 'ml', start: l.ml, values: range(l.ml, stepFor(l), l.ml * least, Math.min(top, l.ml * 2, l.ingredient === 'espresso' ? longest(l.ml) : Infinity)) }];
   });
-  if (drink.ice) list.push({ key: 'ice', name: 'Ice', unit: 'g', start: drink.ice.grams, values: range(drink.ice.grams, 20, 40, 120) });
+  const icy = vessels[drink.vessel].ice ?? 120;
+  if (drink.ice) list.push({ key: 'ice', name: 'Ice', unit: 'g', start: drink.ice.grams, values: range(drink.ice.grams, icy < 120 ? 10 : 20, 40, icy) });
   return list;
 }
 /** Small singles get more ground coffee as they grow. A double shot has 18 g, and shouldn't run past about 60 ml. */
@@ -85,19 +85,59 @@ const BY_NAME: Record<string, Effect> = {
   'Sugar foam': ['Sweeter, with a thicker top.', 'Less sweet, with a thinner top.'],
   'Whipped coffee': ['Stronger and sweeter.', 'Milder and milkier.'],
   'Coffee foam': ['A thicker, stronger top.', 'A thinner top.'],
+  'Beaten coffee': ['Stronger and sweeter.', 'Milder and milkier.'],
+  'Egg cream': ['Richer and sweeter.', 'Less rich, so you taste more coffee.'],
+  'Coconut milk': ['Creamier, with more coconut.', 'Less coconut, so you taste more coffee.'],
+  'Coffee and cocoa milk': ['More chocolate, and thinner.', 'Thicker and icier.'],
+  'Coffee liqueur': ['Sweeter, with more alcohol.', 'Less sweet, with less alcohol.'],
+  'Licor 43': ['Sweeter, with more alcohol.', 'Less sweet, with less alcohol.'],
+  'Orange liqueur': ['Sweeter, with more orange and alcohol.', 'Less sweet, with less alcohol.'],
+  'Ginger beer': ['Longer, fizzier and spicier.', 'Shorter, with a stronger coffee taste.'],
+  Lemonade: ['Sweeter and sharper, with less coffee flavour.', 'Less sweet, so you taste more coffee.'],
+  'Lemon juice': ['Sharper and fresher.', 'Less sharp, so you taste more coffee.'],
+  'Lime juice': ['Sharper and fresher.', 'Less sharp, so you taste more ginger.'],
+  'Lemon-lime soda': ['Longer, sweeter and fizzier.', 'Shorter, with a stronger coffee taste.'],
+  'Sparkling water': ['Longer and fizzier, with less coffee flavour.', 'Shorter, with a stronger coffee taste.'],
+  'Soda water': ['Longer and fizzier, with less coffee flavour.', 'Shorter, with a stronger coffee taste.'],
+  'Coconut water': ['Longer and lighter, with less coffee flavour.', 'Shorter, with a stronger coffee taste.'],
+  'Coffee cream': ['Creamier, with more coffee.', 'Lighter, with more coconut water.'],
+  'Black sesame paste': ['Nuttier and thicker.', 'Milder, so you taste more coffee.'],
+  'Peanut butter': ['Nuttier, saltier and thicker.', 'Thinner, so you taste more coffee.'],
+  'Tapioca pearls': ['More to chew, and less to drink.', 'Less to chew, and more to drink.'],
+  Yogurt: ['Thicker and tangier.', 'Less tangy, so you taste more coffee.'],
+  Avocado: ['Thicker and more buttery.', 'Thinner, so you taste more coffee.'],
+  Banana: ['Thicker, sweeter and fruitier.', 'Thinner, so you taste more coffee.'],
+  Eggnog: ['Richer and sweeter.', 'Less rich, so you taste more coffee.'],
+  Butter: ['Richer and heavier.', 'Lighter, with a cleaner coffee taste.'],
+  'Coconut oil': ['Richer, with a little coconut.', 'Lighter, with a cleaner coffee taste.'],
+  'Thai tea': ['More tea, and a softer coffee taste.', 'Less tea, so you taste more coffee.'],
+  'Coffee jelly': ['More jelly to eat.', 'Less jelly, with more cream in each spoon.'],
+  'Coffee granita': ['More ice to eat.', 'Less ice, with more cream in each spoon.'],
+  'Coffee syrup': ['Sweeter, with more coffee flavour.', 'Less sweet and milkier.'],
+  'Spiced jaggery water': ['Longer, sweeter and spicier.', 'Shorter, with more coffee flavour.'],
+  Brandy: ['A stronger drink, with more alcohol.', 'Less alcohol, so you taste more coffee.'],
+  Amaretto: ['Sweeter, with more almond and alcohol.', 'Less sweet, with less alcohol.'],
+  'Chocolate liqueur': ['Sweeter, with more chocolate and alcohol.', 'Less sweet, with less alcohol.'],
+  'Irish cream': ['Sweeter and creamier, with more alcohol.', 'Less sweet, with less alcohol.'],
 };
-const BY_INGREDIENT: Record<string, Effect> = {
+const BY_KIND: Record<string, Effect> = {
   espresso: ['Stronger and bolder.', 'Gentler, with less coffee flavour.'],
   coffee: ['Stronger, with more coffee flavour.', 'Gentler, with less coffee flavour.'],
   'long-coffee': ['Longer and milder.', 'Shorter and stronger.'],
   water: ['Longer and milder.', 'Shorter and stronger.'],
   milk: ['Softer and milder.', 'Less milky, so you taste more coffee.'],
-  'milk-foam': ['Lighter, with a thicker top.', 'Smoother, with a thinner top.'],
+  foam: ['Lighter, with a thicker top.', 'Smoother, with a thinner top.'],
   cream: ['Richer and smoother.', 'Less rich, so you taste more coffee.'],
   sweet: ['Sweeter.', 'Less sweet, so you taste more coffee.'],
+  fruit: ['Fruitier, with less coffee flavour.', 'Less fruity, so you taste more coffee.'],
+  tea: ['More tea, and a softer coffee taste.', 'Less tea, so you taste more coffee.'],
+  spirit: ['A stronger drink, with more alcohol.', 'Less alcohol, so you taste more coffee.'],
+  'ice cream': ['Sweeter and colder.', 'Less sweet, with a stronger coffee taste.'],
+  crushed: ['Thicker and colder.', 'Thinner, with more flavour.'],
+  whipped: ['A thicker top.', 'A thinner top.'],
   ice: ['Colder, with less room in the glass.', 'Less cold, with more room in the glass.'],
 };
-const kindOf = (l: Layer) => (/^(steamed|cold)-milk$/.test(l.ingredient) ? 'milk' : /^(chocolate|caramel|syrup|condensed-milk)$/.test(l.ingredient) ? 'sweet' : l.ingredient);
+const effect = (l?: Layer): Effect => { if (!l) return BY_KIND.ice; const kind = kindOf(l); return BY_NAME[l.name] ?? BY_KIND[l.ingredient === 'long-coffee' ? l.ingredient : kind === 'ice' ? 'crushed' : kind]; };
 
 /** Drinks that are only an espresso are named by how long the shot runs: 1 part coffee to 1, 2 or 3 parts in the cup. */
 const shotName = (ml: number) => (ml < 27 ? 'ristretto' : ml <= 45 ? 'espresso' : 'lungo');
@@ -122,12 +162,14 @@ const BREWED: Record<string, Effect> = {
   'moka-pot': ['You’ll need a bigger moka pot, because each size only works well when it’s full.', 'Fill the pot as usual, and pour yourself less.'],
   'cafe-de-olla': ['The pot makes several cups, so just pour more.', 'The pot makes several cups, so just pour less.'],
   qahwa: ['The pot makes several cups, so just pour more.', 'The pot makes several cups, so just pour less.'],
+  'chukku-kaapi': ['The pot makes several cups, so just pour more.', 'The pot makes several cups, so just pour less.'],
+  mirra: ['The pot makes many cups, so just pour more.', 'The pot makes many cups, so just pour less.'],
+  'scandinavian-egg-coffee': ['The pot makes several cups, so just pour more.', 'The pot makes several cups, so just pour less.'],
   nitro: ['A bigger glass, so chill more cold brew.', 'A smaller glass, so chill less cold brew.'],
 };
 
 export interface Tip { title: string; text: string; /** A drink it's now closer to. */ to?: Drink }
-/** A name in the middle of a sentence. */
-export const small = (name: string) => (/^(AeroPress|Arabic|French|Greek|Irish|South|Turkish|Vietnamese)/.test(name) ? name : name.toLowerCase());
+export { small };
 export const an = (drink: Drink) => `${/^[aeiou]/i.test(drink.name) ? 'an' : 'a'} ${small(drink.name)}`;
 /** "20 ml less steamed milk, 5 ml more milk foam": everything that's different from the recipe. */
 export const differences = (drink: Drink, mine: Mine) => doses(drink).flatMap((d) => {
@@ -150,7 +192,7 @@ export function tip(drink: Drink, mine: Mine, dose: Dose, tried = 0): Tip {
     if (layer?.ingredient === 'espresso') return { title, text: by > 0 ? 'Let the shot run longer. It gets thinner and more bitter.' : 'Stop the shot sooner. It gets thicker and more intense.', to };
     return { title, text: BREWED[drink.id]?.[by > 0 ? 0 : 1] ?? 'The recipe below has the new amounts.', to };
   }
-  return { title, text: ((layer && BY_NAME[layer.name]) || BY_INGREDIENT[layer ? kindOf(layer) : 'ice'])[by > 0 ? 0 : 1], to };
+  return { title, text: effect(layer)[by > 0 ? 0 : 1], to };
 }
 
 // ---------- taste buttons ----------
@@ -171,6 +213,79 @@ const ODD: Record<string, Taste[]> = {
   bicerin: [taste('Stronger', ['l1', 0.3]), taste('Sweeter', ['l0', 0.2]), taste('Creamier', ['l2', 0.3])],
   einspanner: [taste('Stronger', ['l1', -0.4]), taste('Milder', ['l1', 0.4]), taste('Creamier', ['l2', 0.2])],
   'irish-coffee': [taste('Milder', ['l0', 0.15]), taste('Less boozy', ['l1', -0.3]), taste('Creamier', ['l2', 0.2])],
+  'cold-coffee-ice-cream': [taste('Stronger', ['l1', -0.2]), taste('Milkier', ['l1', 0.1]), taste('Sweeter', ['l3', 0.3])],
+  'mocha-frappe': [taste('Thicker', ['l1', 0.2]), taste('Thinner', ['l1', -0.2]), taste('Creamier', ['l2', 0.35])],
+  'sweet-cream-cold-brew': [taste('Creamier', ['l1', 0.35]), taste('Less creamy', ['l1', -0.35]), taste('Less icy', ['ice', -0.3])],
+  'salted-caramel-cold-brew': [taste('Sweeter', ['l0', 0.5]), taste('Less sweet', ['l0', -0.5]), taste('Creamier', ['l2', 0.35]), taste('Less icy', ['ice', -0.3])],
+  'mont-blanc': [taste('Stronger', ['l0', 0.2]), taste('Creamier', ['l1', 0.25]), taste('Less creamy', ['l1', -0.25]), taste('Less icy', ['ice', -0.3])],
+  'orange-cold-brew': [taste('Stronger', ['l2', 0.25]), taste('Fruitier', ['l1', 0.2]), taste('Sweeter', ['l0', 0.35]), taste('Less icy', ['ice', -0.3])],
+  bumble: [taste('Stronger', ['l1', -0.25]), taste('Fruitier', ['l1', 0.25]), taste('Sweeter', ['l0', 0.35]), taste('Less icy', ['ice', -0.3])],
+  'cranberry-coffee': [taste('Fruitier', ['l0', 0.25]), taste('Stronger', ['l1', -0.3]), taste('Milder', ['l1', 0.2]), taste('Less icy', ['ice', -0.3])],
+  shakerato: [taste('Sweeter', ['l0', 0.5]), taste('Less sweet', ['l0', -0.5]), taste('Longer', ['l1', 0.2])],
+  'freddo-cappuccino': [taste('Stronger', ['l0', 0.2]), taste('Foamier', ['l1', 0.25]), taste('Less icy', ['ice', -0.3])],
+  'egg-coffee': [taste('Stronger', ['l0', 0.2]), taste('Creamier', ['l1', 0.2]), taste('Less creamy', ['l1', -0.25])],
+  'salt-coffee': [taste('Stronger', ['l1', 0.25]), taste('Sweeter', ['l0', 0.35]), taste('Less sweet', ['l0', -0.35]), taste('Creamier', ['l2', 0.4])],
+  'coconut-coffee': [taste('Stronger', ['l3', 0.2]), taste('Sweeter', ['l0', 0.4]), taste('Creamier', ['l1', 0.25])],
+  'vietnamese-hot': [taste('Stronger', ['l1', 0.2]), taste('Sweeter', ['l0', 0.35]), taste('Less sweet', ['l0', -0.35])],
+  yuenyeung: [taste('Stronger', ['l0', -0.2]), taste('Milder', ['l1', -0.25])],
+  'singapore-kopi': [taste('Stronger', ['g', 0.2]), taste('Sweeter', ['l0', 0.35]), taste('Less sweet', ['l0', -0.35])],
+  'kopi-tarik': [taste('Sweeter', ['l1', 0.35]), taste('Less sweet', ['l1', -0.35]), taste('Milkier', ['l2', 0.35])],
+  'thai-iced-coffee': [taste('Sweeter', ['l0', 0.35]), taste('Less sweet', ['l0', -0.35]), taste('Milkier', ['l2', 0.35]), taste('Less icy', ['ice', -0.3])],
+  marocchino: [taste('Foamier', ['l1', 0.2]), taste('Shorter', ['l0', -0.2]), taste('Longer', ['l0', 0.2])],
+  eiskaffee: [taste('Stronger', ['l0', 0.1]), taste('Sweeter', ['l1', 0.35]), taste('Creamier', ['l2', 0.4])],
+  raf: [taste('Stronger', ['l1', -0.2]), taste('Creamier', ['l1', 0.15])],
+  cortadito: [taste('Stronger', ['l1', -0.25]), taste('Milkier', ['l1', 0.25]), taste('Sweeter', ['l2', 0.4]), taste('Less sweet', ['l2', -0.4])],
+  'espresso-martini': [taste('Less boozy', ['l0', -0.3]), taste('Sweeter', ['l2', 0.5]), taste('Less sweet', ['l2', -0.5])],
+  carajillo: [taste('Sweeter', ['l0', 0.25]), taste('Less boozy', ['l0', -0.3]), taste('Less icy', ['ice', -0.25])],
+  'caffe-corretto': [taste('Less boozy', ['l1', -0.4]), taste('Shorter', ['l0', -0.2]), taste('Longer', ['l0', 0.2])],
+  barraquito: [taste('Sweeter', ['l0', 0.5]), taste('Milkier', ['l3', 0.35]), taste('Less boozy', ['l1', -0.4])],
+  'spanish-coffee': [taste('Milder', ['l3', 0.2]), taste('Less boozy', ['l0', -0.35], ['l2', -0.25]), taste('Creamier', ['l4', 0.35])],
+  'baileys-coffee': [taste('Sweeter', ['l1', 0.3]), taste('Less boozy', ['l1', -0.35]), taste('Creamier', ['l2', 0.4])],
+  'black-sesame-latte': [taste('Milkier', ['l2', 0.2]), taste('Nuttier', ['l0', 0.5]), taste('Creamier', ['l3', 0.3]), taste('Less icy', ['ice', -0.3])],
+  'pistachio-mocha': [taste('Stronger', ['l1', -0.2]), taste('Milkier', ['l1', 0.2]), taste('Creamier', ['l2', 0.3]), taste('Less icy', ['ice', -0.3])],
+  'einspanner-latte': [taste('Stronger', ['l0', -0.2]), taste('Milkier', ['l0', 0.2]), taste('Creamier', ['l2', 0.3]), taste('Less icy', ['ice', -0.3])],
+  'coffee-boba': [taste('Stronger', ['l2', 0.2]), taste('Sweeter', ['l1', 0.4]), taste('Less sweet', ['l1', -0.4]), taste('Chewier', ['l0', 0.3])],
+  'coffee-smoothie': [taste('Stronger', ['l0', 0.4]), taste('Fruitier', ['l2', 0.2]), taste('Sweeter', ['l3', 0.8]), taste('Thicker', ['l4', 0.25])],
+  'espresso-lemonade': [taste('Stronger', ['l0', -0.2]), taste('Fruitier', ['l0', 0.2]), taste('Less icy', ['ice', -0.3])],
+  mazagran: [taste('Stronger', ['l2', 0.2]), taste('Sweeter', ['l0', 0.4]), taste('Less sweet', ['l0', -0.4]), taste('Fruitier', ['l1', 0.25])],
+  'cold-brew-lemonade': [taste('Stronger', ['l0', 0.2]), taste('Fruitier', ['l2', 0.35]), taste('Fizzier', ['l1', 0.35]), taste('Less icy', ['ice', -0.3])],
+  'espresso-ginger-beer': [taste('Stronger', ['l0', -0.2]), taste('Fizzier', ['l0', 0.2]), taste('Fruitier', ['l1', 0.4]), taste('Less icy', ['ice', -0.3])],
+  'coffee-soda': [taste('Stronger', ['l1', 0.25]), taste('Fizzier', ['l2', 0.25]), taste('Sweeter', ['l0', 1]), taste('Less icy', ['ice', -0.3])],
+  'cherry-cold-brew': [taste('Stronger', ['l1', 0.2]), taste('Fizzier', ['l2', 0.2]), taste('Fruitier', ['l0', 0.4]), taste('Less icy', ['ice', -0.3])],
+  'grapefruit-cold-brew': [taste('Stronger', ['l1', 0.25]), taste('Fizzier', ['l2', 0.25]), taste('Sweeter', ['l0', 0.5]), taste('Less icy', ['ice', -0.3])],
+  'pomegranate-coffee': [taste('Stronger', ['l3', 0.2]), taste('Fruitier', ['l0', 0.4]), taste('Less sweet', ['l1', -0.4]), taste('Less icy', ['ice', -0.3])],
+  'passion-fruit-coffee': [taste('Stronger', ['l2', -0.2]), taste('Fruitier', ['l0', 0.3]), taste('Sweeter', ['l1', 0.75]), taste('Less icy', ['ice', -0.3])],
+  'pineapple-coffee': [taste('Stronger', ['l0', -0.2]), taste('Fruitier', ['l0', 0.2]), taste('Less icy', ['ice', -0.3])],
+  'cloud-coffee': [taste('Creamier', ['l1', 0.2]), taste('Less creamy', ['l1', -0.25]), taste('Less icy', ['ice', -0.3])],
+  'peanut-butter-latte': [taste('Stronger', ['l1', -0.25]), taste('Milkier', ['l1', 0.25]), taste('Sweeter', ['l2', 0.5]), taste('Nuttier', ['l3', 0.5])],
+  'saffron-latte': [taste('Stronger', ['l1', -0.2]), taste('Milkier', ['l1', 0.1]), taste('Creamier', ['l2', 0.35])],
+  'eggnog-latte': [taste('Stronger', ['l2', -0.2]), taste('Creamier', ['l2', 0.15]), taste('Foamier', ['l4', 0.5])],
+  'black-jaggery-coffee': [taste('Stronger', ['l1', 0.4]), taste('Milder', ['l1', -0.4])],
+  'karupatti-kaapi': [taste('Stronger', ['l0', 0.2]), taste('Milkier', ['l1', 0.15])],
+  'vietnamese-latte': [taste('Stronger', ['l2', 0.25]), taste('Milkier', ['l1', 0.4]), taste('Sweeter', ['l0', 0.35]), taste('Less sweet', ['l0', -0.35])],
+  'yogurt-coffee': [taste('Stronger', ['l3', 0.4]), taste('Sweeter', ['l1', 0.4]), taste('Less sweet', ['l1', -0.4]), taste('Thicker', ['l2', -0.3])],
+  'avocado-coffee': [taste('Stronger', ['l4', 0.2]), taste('Sweeter', ['l1', 0.4]), taste('Less sweet', ['l1', -0.4]), taste('Thinner', ['l2', 0.2])],
+  'ipoh-white-coffee': [taste('Sweeter', ['l0', 0.35]), taste('Less sweet', ['l0', -0.35])],
+  oliang: [taste('Sweeter', ['l0', 0.5]), taste('Less sweet', ['l0', -0.5]), taste('Longer', ['l1', 0.2]), taste('Less icy', ['ice', -0.3])],
+  'black-tie': [taste('Stronger', ['l1', 0.4]), taste('Sweeter', ['l0', 0.4]), taste('Creamier', ['l3', 0.35]), taste('Less icy', ['ice', -0.3])],
+  'coffee-jelly': [taste('Creamier', ['l1', 0.35]), taste('Less creamy', ['l1', -0.35])],
+  'caffe-leccese': [taste('Sweeter', ['l0', 0.5]), taste('Less sweet', ['l0', -0.5]), taste('Longer', ['l1', 0.2]), taste('Less icy', ['ice', -0.3])],
+  'cafe-lagrima': [taste('Stronger', ['l1', 0.4]), taste('Milder', ['l1', -0.3]), taste('Foamier', ['l2', 0.5])],
+  'caffe-padovano': [taste('Creamier', ['l1', 0.2]), taste('Less creamy', ['l1', -0.3])],
+  'coffee-granita': [taste('Creamier', ['l1', 0.35]), taste('Less creamy', ['l1', -0.35])],
+  melya: [taste('Sweeter', ['l0', 0.5]), taste('Less sweet', ['l0', -0.5]), taste('Shorter', ['l1', -0.2]), taste('Longer', ['l1', 0.2])],
+  'flat-red': [taste('Stronger', ['l1', -0.2]), taste('Fruitier', ['l1', 0.2])],
+  'coffee-milk': [taste('Stronger', ['l0', 0.4]), taste('Milkier', ['l1', 0.15]), taste('Less sweet', ['l0', -0.35])],
+  'butter-coffee': [taste('Creamier', ['l1', 0.4]), taste('Less creamy', ['l1', -0.4])],
+  asiatico: [taste('Sweeter', ['l0', 0.25]), taste('Less sweet', ['l0', -0.25]), taste('Less boozy', ['l1', -0.35], ['l2', -0.35]), taste('Stronger', ['l3', 0.2])],
+  'cafe-brulot': [taste('Less boozy', ['l0', -0.35], ['l1', -0.35]), taste('Smaller', ['l0', -0.2], ['l1', -0.2], ['l2', -0.2])],
+  'calypso-coffee': [taste('Less boozy', ['l0', -0.35], ['l1', -0.35]), taste('Milder', ['l3', 0.12]), taste('Creamier', ['l4', 0.4])],
+  pharisaer: [taste('Less boozy', ['l0', -0.35]), taste('Milder', ['l1', 0.15]), taste('Creamier', ['l2', 0.3])],
+  'rudesheimer-kaffee': [taste('Less boozy', ['l0', -0.35]), taste('Milder', ['l1', 0.2]), taste('Creamier', ['l2', 0.3])],
+  'amaretto-coffee': [taste('Sweeter', ['l0', 0.35]), taste('Less boozy', ['l0', -0.35]), taste('Creamier', ['l2', 0.4])],
+  'mexican-coffee': [taste('Less boozy', ['l0', -0.35], ['l1', -0.35], ['l2', -0.35]), taste('Milder', ['l3', 0.12]), taste('Creamier', ['l4', 0.4])],
+  'ponce-livornese': [taste('Less boozy', ['l0', -0.35]), taste('Stronger', ['l1', 0.12])],
+  'espresso-margarita': [taste('Less boozy', ['l0', -0.35], ['l1', -0.35]), taste('Sweeter', ['l2', 0.6]), taste('Less icy', ['ice', -0.3])],
   frappe: [taste('Stronger', ['l1', 0.3]), taste('Milder', ['l0', 0.2]), taste('Less icy', ['ice', -0.3])],
 };
 function usual(drink: Drink): Taste[] {
@@ -180,7 +295,7 @@ function usual(drink: Drink): Taste[] {
     return [...(brewsToTaste.has(drink.id) ? [taste('Stronger', ['g', 0.2]), taste('Milder', ['g', -0.2])] : []), taste('Smaller', ...all(-0.2)), taste('Bigger', ...all(0.25))];
   }
   const find = (test: (l: Layer) => boolean) => { const i = drink.layers.findIndex(test); return i < 0 ? undefined : keyOf(i); };
-  const milk = find((l) => /^(steamed|cold)-milk$/.test(l.ingredient)), water = find((l) => /water$/i.test(l.name)), foam = find((l) => l.ingredient === 'milk-foam'), sweet = find((l) => kindOf(l) === 'sweet');
+  const milk = find((l) => /^(steamed|cold|oat)-milk$/.test(l.ingredient) || kindOf(l) === 'milk'), water = find((l) => /water$/i.test(l.name)), foam = find((l) => kindOf(l) === 'foam'), sweet = find((l) => kindOf(l) === 'sweet');
   const long = (milk ?? water)!;
   return [
     taste('Stronger', [long, -0.2]), taste(milk ? 'Milkier' : /tonic/i.test(drink.layers[+long.slice(1)].name) ? 'Fizzier' : 'Milder', [long, 0.2]),
@@ -189,7 +304,7 @@ function usual(drink: Drink): Taste[] {
   ];
 }
 /** Brewed coffees where more or less ground coffee makes it stronger or milder. */
-const brewsToTaste = new Set(['pour-over', 'french-press', 'aeropress', 'drip', 'siphon', 'cold-brew', 'turkish']);
+const brewsToTaste = new Set(['pour-over', 'french-press', 'aeropress', 'drip', 'siphon', 'cold-brew', 'turkish', 'iced-coffee', 'japanese-iced', 'cafezinho', 'kopi-tubruk', 'moroccan-spiced-coffee', 'cafe-touba', 'cowboy-coffee']);
 /** The taste buttons for a drink: at most four, and only ones that can do something. */
 export function tastes(drink: Drink): Taste[] {
   let list = known.get(drink.id);
@@ -198,7 +313,7 @@ export function tastes(drink: Drink): Taste[] {
 }
 const known = new Map<string, Taste[]>();
 
-const OPPOSITES = [['Stronger', 'Milkier'], ['Stronger', 'Milder'], ['Stronger', 'Fizzier'], ['Bigger', 'Smaller'], ['Shorter', 'Longer'], ['Sweeter', 'Less sweet'], ['Creamier', 'Less creamy']];
+const OPPOSITES = [['Stronger', 'Milkier'], ['Stronger', 'Milder'], ['Stronger', 'Fizzier'], ['Bigger', 'Smaller'], ['Shorter', 'Longer'], ['Sweeter', 'Less sweet'], ['Creamier', 'Less creamy'], ['Thicker', 'Thinner']];
 /** Two tastes that can't both be true. */
 export const clash = (a: Taste, b: Taste) => OPPOSITES.some((pair) => a !== b && pair.includes(a.name) && pair.includes(b.name))
   || a.moves.length === 1 && b.moves.length === 1 && a.moves[0][0] === b.moves[0][0] && a.moves[0][1] * b.moves[0][1] < 0;

@@ -199,8 +199,13 @@ export const popular = ['foam', 'foam-made', 'how-much', 'arabica-robusta', 'cre
 /** The coffee named here, if it's nothing but its name. */
 function named(text: string): Item | undefined {
   const words = split(text).filter((w) => !/^(a|an|the|and|coffee|between|difference|is|whats|what)$/.test(w)).join('');
-  const match = (item: Item) => [item.drink.name, item.drink.id, ...(OTHER[item.drink.id] ?? '').split(' ')].some((n) => n && split(plain(n)).filter((w) => w !== 'coffee').join('') === words);
-  return words ? menu.find(match) : undefined;
+  return words ? byName.get(words) : undefined;
+}
+/** Every name of every coffee, run together. The first coffee with a name keeps it. */
+const byName = new Map<string, Item>();
+for (const item of menu) for (const n of [item.drink.name, item.drink.id, ...(OTHER[item.drink.id] ?? '').split(' ')]) {
+  const words = n && split(plain(n)).filter((w) => w !== 'coffee').join('');
+  if (words && !byName.has(words)) byName.set(words, item);
 }
 const between = (a: Item, b: Item): Question => ({
   id: `vs-${a.drink.id}-${b.drink.id}`, topic: 'drinks', name: `What’s the difference between ${called(a)} and ${called(b)}?`, also: '',
@@ -211,13 +216,16 @@ function pair(id: string): Question | undefined {
   const [, rest = ''] = id.split(/^vs-/), a = menu.find((m) => rest.startsWith(`${m.drink.id}-`) && menu.some((o) => o !== m && rest === `${m.drink.id}-${o.drink.id}`));
   return a && between(a, menu.find((o) => rest === `${a.drink.id}-${o.drink.id}`)!);
 }
-/** Answers any two coffees, so there's no need to write 1,035 answers. */
+/** Answers any two coffees, so there's no need to write thousands of answers. */
 export function versus(typed: string): Question | undefined {
   const t = ` ${plain(typed).replace(/[?.!“”"']/g, '')} `, asks = /differen|compare| vs | versus | or /.test(t);
-  const parts = asks ? t.replace(/^.*(between|compare)/, '').split(/ (?:vs|versus|and|or|from|with|to) /) : [];
-  if (parts.length < 2) return;
-  const [a, b] = [named(parts[0]), named(parts[1])];
-  return a && b && a !== b ? between(a, b) : undefined;
+  if (!asks) return;
+  const rest = t.replace(/^.*(between|compare)/, '');
+  // Some names have “with” in them, so that only splits when nothing else does.
+  for (const words of [/ (?:vs|versus|and|or|from|to) /, / with /]) {
+    const [a, b] = rest.split(words).map(named);
+    if (a && b && a !== b) return between(a, b);
+  }
 }
 
 // ---------- finding one ----------

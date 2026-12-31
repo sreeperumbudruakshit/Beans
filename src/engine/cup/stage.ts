@@ -4,9 +4,9 @@
 //   stage.replay();
 import * as THREE from 'three';
 import { ingredients } from '../../data/coffees/ingredients';
-import type { Drink } from '../../data/types';
+import { TOPPINGS, type Drink } from '../../data/types';
 import { vessels } from '../../data/coffees/vessels';
-import { beanGeometry, handleGeometry, iceGeometry, latheGeometry, Pose, SAUCER_LIFT, saucerGeometry, writeOutlines } from './geometry';
+import { beanGeometry, handleGeometry, iceGeometry, latheGeometry, Pose, saucerGeometry, STEM, stemGeometry, writeOutlines } from './geometry';
 import { CUBES, cubesFor, cubeSide, iceTop, restingCubes, type CubeRest } from './ice';
 import { Labels, type Tuner } from './labels';
 import { LivePour } from './live';
@@ -14,7 +14,7 @@ import { Machine, type Make } from '../machine/machine';
 import { approach, clamp, easeInOut, lerp, smooth } from '../math';
 import { emptyState, FALL, ICE_TIME, pourAt, timeOf, type PourState } from './pour';
 import * as glsl from './shaders';
-import { angleFor, distanceFor, inkFor, PITCH, type Spot } from '../view';
+import { angleFor, distanceFor, inkFor, PITCH, SAUCER_LIFT, type Spot } from '../view';
 import { CupShape, IcePile } from './volume';
 
 const DRAIN = 0.55, RESHAPE = 0.8;
@@ -91,7 +91,7 @@ export class Stage {
   private spin = 0; private spinSpeed = 0; private dragging = false;
   private lastSpin = 0; private drinkSpin = 0; private drinkSpeed = 0;
   private tilt = new THREE.Vector2(); private tiltSpeed = new THREE.Vector2();
-  private agitation = 0; private steam = 0; private frost = 0; private drained = 0; private level = 0; private iceOn = 0;
+  private agitation = 0; private steam = 0; private frost = 0; private drained = 0; private level = 0; private foam = 0; private iceOn = 0; private aside = 0;
   private onScreen = true;
 
   // Shared by several materials: changing the value here changes it everywhere.
@@ -106,6 +106,7 @@ export class Stage {
     uColor: { value: Array.from({ length: glsl.MAX_LAYERS }, () => new THREE.Color()) },
     uAgitation: { value: 0 }, uCrema: { value: 0 }, uArt: { value: 0 }, uMarble: { value: 0 }, uLanding: { value: 0 }, uFoamTop: { value: 0 },
     uTop: { value: new THREE.Color() }, uUnder: { value: new THREE.Color() },
+    uOnTop: { value: new Float32Array(TOPPINGS.length) }, uOnTopColor: { value: TOPPINGS.map(() => new THREE.Color()) },
     uFrom: { value: 0 }, uTo: { value: 0 }, uThick: { value: 0.2 }, uWobble: { value: 1 }, uPour: { value: new THREE.Color() }, uFadeIn: { value: 3 },
     uSlice: { value: new Float32Array(glsl.SHADOW_SLICES * 4) }, uSliceFull: { value: 0 }, uShow: { value: 1 }, uSaucer: { value: 0 }, uFoot: { value: 2 }, uLiftY: { value: SAUCER_LIFT },
     uSteam: { value: 0 }, uEdge: { value: 1 },
@@ -115,7 +116,7 @@ export class Stage {
   private surfaceColor = new THREE.Color();
 
   private wall!: THREE.Mesh; private surface!: THREE.Mesh; private ice!: THREE.InstancedMesh; private streams: THREE.Mesh[] = [];
-  private saucer!: THREE.Mesh; private handle!: THREE.Group; private handleShape!: THREE.BufferGeometry; private grip?: Pose['grip']; private steamPlane!: THREE.Mesh;
+  private saucer!: THREE.Mesh; private stem!: THREE.Mesh; private handle!: THREE.Group; private handleShape!: THREE.BufferGeometry; private grip?: Pose['grip']; private steamPlane!: THREE.Mesh;
   private beans!: THREE.InstancedMesh; private blobs!: THREE.InstancedMesh; private beansAt = -1; private beanSize = 1;
 
   // Scratch objects, so nothing is created while animating.
@@ -313,7 +314,8 @@ export class Stage {
     u.uCount.value = layers.length;
     layers.forEach((layer, i) => {
       u.uColor.value[i].copy(this.colors[layer.ingredient]);
-      u.uFoam.value[i] = ingredients[layer.ingredient].foam ? 1 : 0;
+      const { foam, bits } = ingredients[layer.ingredient];
+      u.uFoam.value[i] = bits ? { pearls: 2, cubes: 3 }[bits] : foam ? 1 : 0;
     });
     u.uBottom.value.copy(this.firstColor());
     u.uSkinColor.value.set(surface.color);
@@ -446,7 +448,7 @@ export class Stage {
 
     // Heights of each layer, from the bottom.
     let sum = 0;
-    const lift = SAUCER_LIFT * this.pose.saucer + this.pose.base;
+    const lift = this.pose.lift + this.pose.base;
     for (let i = 0; i < state.layers.length; i++) {
       const bottom = heightFor(Math.max(0, sum - this.drained));
       sum += state.layers[i].ml;
@@ -459,8 +461,12 @@ export class Stage {
       this.edges[i] = this.screenX(edge, lift + middle);
       this.middles[i] = this.screenY(edge, lift + middle);
     }
+    // Foam lies over the ice, so the ice floats in what's under it.
+    let under = state.layers.length;
+    while (under > 0 && (ingredients[drink.layers[under - 1].ingredient].foam || state.layers[under - 1].ml < 0.01)) under--;
     const left = Math.max(0, total - this.drained);
     this.level = left > 0.02 ? heightFor(left) : 0;
+    this.foam = Math.max(0, this.level - (under ? u.uBound.value[under - 1] : 0));
     if (this.rig) this.rig.surface = this.pose.base + this.level;
     const wet = this.level > 0.01;
     this.wall.visible = this.surface.visible = wet;
@@ -491,12 +497,20 @@ export class Stage {
     this.pourStreams(state, pouringPhase);
     this.moveIce(pouringPhase, dt);
 
+    // Whatever goes on top, a little at a time once the last pour is over.
+    const finished = pouringPhase && state.since > 0.15 && last >= 0;
+    TOPPINGS.forEach((kind, i) => {
+      const topping = drink.topping?.find((t) => t.kind === kind), on = !!topping && finished, step = this.still.matches ? 1 : dt / (on ? 1.1 : 0.3);
+      if (topping) u.uOnTopColor.value[i].copy(this.dye(topping.color));
+      u.uOnTop.value[i] = on ? Math.min(1, u.uOnTop.value[i] + step) : Math.max(0, u.uOnTop.value[i] - step);
+    });
+
     // Steam and cold arrive once the drink is ready.
     const ready = pouringPhase && state.since > -0.4 && last >= 0;
     this.steam += ((ready && drink.hot ? 1 : 0) - this.steam) * approach(ready ? 0.9 : 6, dt);
     const cupSteam = this.steam * (look === 'crema' ? 0.75 : 1);
     u.uSteam.value = this.swap > 0.5 ? smooth(this.machine.smoke) * 0.9 : cupSteam * (1 - this.swap * 2);
-    const top = SAUCER_LIFT * this.pose.saucer + this.pose.base + this.pose.height;
+    const top = this.pose.lift + this.pose.base + this.pose.height;
     this.steamPlane.position.y = this.swap > 0.5 ? 7.6 : top - this.pose.height * 0.22;
     this.steamPlane.visible = u.uSteam.value > 0.01;
     const cold = pouringPhase && !drink.hot && (state.layers[0]?.amount ?? 0) > 0.5;
@@ -510,8 +524,16 @@ export class Stage {
     const plate = 7.2 * this.pose.saucer, reach = Math.min(plate * 0.98, this.pose.radii[glsl.RINGS - 1] + 1.6), behind = Math.sqrt(plate * plate - reach * reach);
     const lowest = this.pose.saucer > 0.5 ? this.screenY(reach, 1.4 * this.pose.saucer, -behind) - 26 : Infinity;
     this.drawMark(lift, dt, pouringPhase && !!live);
-    this.labels.update(state, this.middles, this.edges, widest, lowest, this.labelTop, this.screenY(rim, iceY), this.screenX(rim, iceY), pouringPhase && this.iceShown() && this.swap < 0.05 && this.showLabels, dt, this.width);
+    const toppedY = lift + this.level + (drink.ice && this.foam < 0.4 ? 0.36 : 0.02);
+    this.labels.update(state, this.middles, this.edges, widest, lowest, this.labelTop, this.screenY(rim, iceY), this.screenX(rim, iceY), finished ? this.screenY(rim, toppedY) : NaN, pouringPhase && this.iceShown() && this.swap < 0.05 && this.showLabels, dt, this.width);
+    // Long names need room, so the cup moves left, but never off the screen.
+    const side = this.screenX(-Math.max(plate, this.pose.radii[glsl.RINGS - 1] + this.pose.wall + this.pose.handle * 2.3), lift + (plate ? 0.6 : this.pose.height));
+    const room = this.showLabels && !this.rig && this.swap < 0.05 ? clamp(this.aside + this.labels.missing, 0, Math.max(0, this.aside + side - 5)) : 0;
+    this.aside += (room - this.aside) * (this.still.matches ? 1 : approach(4, dt));
   }
+  /** A colour ready for the shaders. Kept, so nothing is created while animating. */
+  private dye(color: string) { return (this.dyes[color] ??= linear(color)); }
+  private dyes: Record<string, THREE.Color> = {};
   /** How high an amount of drink reaches. Ice that has just been added or taken out counts little by little. */
   private heightFor(ml: number) {
     const { cup, pile } = this.now!, high = cup.heightFor(ml, pile);
@@ -544,8 +566,8 @@ export class Stage {
     this.streams[0].visible = on;
     this.streams[1].visible = on && apart > 0;
     if (!ingredient) return;
-    const surface = SAUCER_LIFT * this.pose.saucer + this.pose.base + this.level;
-    const top = this.rig?.spouts ?? SAUCER_LIFT * this.pose.saucer + this.pose.base + this.pose.height + this.pose.span * 0.42;
+    const surface = this.pose.lift + this.pose.base + this.level;
+    const top = this.rig?.spouts ?? this.pose.lift + this.pose.base + this.pose.height + this.pose.span * 0.42;
     const { duration } = state, local = state.local + this.held;
     if (this.held && local > duration + FALL) { this.streams[0].visible = this.streams[1].visible = false; return; }
     // Falls in from above, then runs dry from the top. Falling things speed up, hence the squares.
@@ -583,8 +605,10 @@ export class Stage {
     u.uIceOn.value = this.iceOn;
     this.ice.visible = this.iceOn > 0.01;
     if (!cubes || !this.ice.visible) return;
-    const rise = pile?.lift(this.level) ?? 0, was = this.iceFrom?.lift(this.level) ?? rise;
-    const lift = this.iceBlend < 1 ? lerp(was, rise, smooth(this.iceBlend)) : rise, afloat = clamp(lift / 0.3);
+    const level = this.level - this.foam, rise = pile?.lift(level) ?? 0, was = this.iceFrom?.lift(level) ?? rise;
+    // Without foam to land on, whatever goes on top would hide between the cubes, so they float a little lower.
+    const under = this.foam < 0.4 ? 0.8 * Math.max(...u.uOnTop.value) : 0;
+    const lift = Math.max(0, (this.iceBlend < 1 ? lerp(was, rise, smooth(this.iceBlend)) : rise) - under), afloat = clamp(lift / 0.3);
     for (let i = 0; i < CUBES; i++) {
       const rest = cubes[i];
       // Drops in with a small bounce.
@@ -653,7 +677,7 @@ export class Stage {
       camera.position.set(v.x + Math.sin(yaw) * flat, v.y + Math.sin(v.pitch) * distance, v.z + Math.cos(yaw) * flat);
       camera.lookAt(v.x, v.y, v.z);
     } else camera.lookAt(0, 0, 0);
-    camera.setViewOffset(W, H, W / 2 - spot.x, H / 2 - spot.y, W, H);
+    camera.setViewOffset(W, H, W / 2 - spot.x + this.aside, H / 2 - spot.y, W, H);
     camera.updateMatrixWorld();
   }
   private screenX(x: number, y: number) { return ((this.p.set(x, y, 0).project(this.camera).x + 1) / 2) * this.width; }
@@ -676,13 +700,18 @@ export class Stage {
 
   /** Copies the current cup shape into everything that depends on it. */
   private applyPose() {
-    const { pose, u } = this, lift = SAUCER_LIFT * pose.saucer;
+    const { pose, u } = this, { lift } = pose;
     writeOutlines(pose, u.uShape.value, u.uLiquidShape.value);
     u.uPanels.value.set(pose.panels, pose.panelDepth, pose.panelTop * (pose.base + pose.height));
     u.uBase.value = pose.base; u.uTall.value = pose.base + pose.height;
-    u.uSaucer.value = pose.saucer; u.uFoot.value = pose.radii[0] + pose.wall;
+    u.uSaucer.value = pose.saucer; u.uFoot.value = pose.foot;
     this.cup.position.y = lift;
     this.liquid.position.y = pose.base;
+    // The stem grows from the table, and carries the glass up with it.
+    const tall = pose.stem / STEM, spread = smooth(tall * 1.6);
+    this.stem.visible = tall > 0.02;
+    this.stem.position.y = -pose.stem;
+    this.stem.scale.set(Math.max(spread, 0.001), Math.max(tall, 0.001), Math.max(spread, 0.001));
     if (pose.grip && pose.grip !== this.grip) {
       this.grip = pose.grip;
       const { position, normal } = this.handleShape.attributes;
@@ -701,7 +730,7 @@ export class Stage {
     }
     const top = lift + pose.base + pose.height, wide = pose.radii[glsl.RINGS - 1];
     this.steamPlane.scale.set(wide * 2.5, wide * 1.6 + 4.6, 1);
-    this.placeBeans(Math.max(7.2 * pose.saucer, wide + pose.wall), this.beanSize);
+    this.placeBeans(Math.max(7.2 * pose.saucer, pose.foot, wide + pose.wall), this.beanSize);
   }
 
   /** Beans lie just outside the cup or saucer, and roll out of the way when it grows. */
@@ -756,6 +785,7 @@ export class Stage {
     this.handleShape = handleGeometry(new CupShape(withHandle));
     add(this.handle, new THREE.Mesh(this.handleShape, shader(glsl.plainVertex, glsl.glassFragment, {}, { ...see, depthWrite: true, defines: { HANDLE: 1 } })), 5);
     this.cup.add(this.handle);
+    this.stem = add(this.cup, new THREE.Mesh(stemGeometry(), shader(glsl.plainVertex, glsl.glassFragment, {}, { ...see, defines: { HANDLE: 1 } })), 5);
 
     yield;
 
@@ -763,9 +793,9 @@ export class Stage {
     const { uLevel, uTilt, uIce, uIceHalf, uIceOn, uCount, uChurn, uSkin, uSkinColor, uBound, uBlend, uFoam, uColor } = u;
     this.wall = add(this.liquid, new THREE.Mesh(latheGeometry(glsl.RINGS + 1), shader(glsl.latheVertex(glsl.RINGS + 1), glsl.liquidFragment,
       { uShape: u.uLiquidShape, uLevel, uTilt, uIce, uIceHalf, uIceOn, uCount, uChurn, uSkin, uSkinColor, uBound, uBlend, uFoam, uColor })));
-    const { uRadius, uAgitation, uCrema, uArt, uMarble, uLanding, uFoamTop, uTop, uUnder } = u;
+    const { uRadius, uAgitation, uCrema, uArt, uMarble, uLanding, uFoamTop, uTop, uUnder, uOnTop, uOnTopColor } = u;
     this.surface = add(this.liquid, new THREE.Mesh(new THREE.CircleGeometry(1, 88).rotateX(-Math.PI / 2), shader(glsl.surfaceVertex, glsl.surfaceFragment,
-      { uLevel, uTilt, uRadius, uIce, uIceHalf, uIceOn, uAgitation, uCrema, uArt, uMarble, uLanding, uFoamTop, uTop, uUnder })));
+      { uLevel, uTilt, uRadius, uIce, uIceHalf, uIceOn, uAgitation, uCrema, uArt, uMarble, uLanding, uFoamTop, uTop, uUnder, uOnTop, uOnTopColor })));
     this.ice = new THREE.InstancedMesh(iceGeometry(), shader(glsl.plainVertex, glsl.iceFragment, { uIceOn: { value: 1 } }, { ...see, depthWrite: true }), CUBES);
     add(this.liquid, this.ice, 3);
     this.cup.add(this.liquid);

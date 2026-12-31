@@ -87,7 +87,7 @@ describe('a single shot', () => {
 
 describe('the shot for each drink', () => {
   it('exists for every drink with a normal shot of espresso', () => {
-    const odd = ['ristretto', 'lungo', 'piccolo', 'galao']; // a shorter or longer shot than the machine makes
+    const odd = ['ristretto', 'lungo', 'piccolo', 'galao', 'carajillo', 'espresso-martini', 'magic', 'maple-macchiato', 'nous-nous', 'cafe-lagrima']; // a shorter or longer shot than the machine makes
     expect(shots.map((x) => x.id)).toEqual(recipes.map((r) => r.id).filter((id) => !odd.includes(id) && drinks.find((d) => d.id === id)!.layers.some((l) => l.ingredient === 'espresso')));
   });
   it.each(shots)('$name: matches the recipe on its page, and tastes balanced as set', ({ id, roast, basket }) => {

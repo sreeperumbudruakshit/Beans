@@ -67,6 +67,7 @@ describe('What search engines are told', () => {
       expect(existsSync(`public/share/${r.id}.jpg`)).toBe(true);
     }
     expect(iso('5 minutes of work, then 18 hours of waiting')).toBe('PT18H5M');
+    expect(iso('1 minute, once the syrup is ready')).toBe('PT1M');
   });
   it('leaves out whole addresses until the site has one', () => {
     expect(siteFacts(undefined)).toBeUndefined();

@@ -19,9 +19,11 @@ export function project(spot: Spot, span: number, x: number, y: number, z = 0) {
 
 /** How far a saucer lifts the cup off the table, in cm. */
 export const SAUCER_LIFT = 0.4;
-interface Shape { height: number; base: number; wall: number; saucer: number; span: number; profile: number[][] }
+interface Shape { height: number; base: number; wall: number; saucer: number; stem?: { height: number }; span: number; profile: number[][] }
+/** How far the glass itself is above the table, on its saucer or its stem. */
+export const liftOf = (v: Pick<Shape, 'saucer' | 'stem'>) => SAUCER_LIFT * v.saucer + (v.stem?.height ?? 0);
 /** How far the back of the rim is above the table line, as a share of the cup's size on screen. */
-export const rimAbove = (v: Shape) => -project({ x: 0, y: 0, size: 1 }, v.span, 0, v.base + v.height + SAUCER_LIFT * v.saucer, -(v.profile[v.profile.length - 1][1] + v.wall)).y;
+export const rimAbove = (v: Shape) => -project({ x: 0, y: 0, size: 1 }, v.span, 0, v.base + v.height + liftOf(v), -(v.profile[v.profile.length - 1][1] + v.wall)).y;
 /**
  * Where a cup goes on a phone, so all of it fits between `top` and `bottom`. `size` is the most it may take up. A tall
  * glass gets smaller instead of losing its rim. `foot` is the space below the table line: a share of the size, and at least `least` px.

@@ -1,7 +1,7 @@
 // All the GLSL. Everything is lit by the same light and the same imaginary room, in world space,
 // with lengths in centimetres.
 
-export const MAX_LAYERS = 8;
+export const MAX_LAYERS = 14; // seven in Make your own, and seven more that are still draining away
 export const RINGS = 48;                    // heights sampled up each cup
 export const BODY_POINTS = RINGS * 2 + 8;   // outside, rim and inside of the glass
 export const SHADOW_SLICES = 7;
@@ -193,6 +193,43 @@ export const liquidFragment = COMMON + ICE + /* glsl */ `
   uniform float uBound[${MAX_LAYERS}],uBlend[${MAX_LAYERS}],uFoam[${MAX_LAYERS}];
   uniform vec3 uColor[${MAX_LAYERS}];
   varying vec3 vN,vW,vL;
+  // Tapioca pearls (2) and jelly cubes (3) pressed against the glass, in rows, each a little out of place.
+  // rgb is the colour, a is how much of it shows. They're drawn whole, or not yet.
+  vec4 bits(float kind,float top,vec3 dye,vec3 n){
+    float cubes=step(2.5,kind),around=mix(25.,17.,cubes),tall=mix(.60,.86,cubes);
+    float turn=atan(vL.z,vL.x)/6.28318+.5,wide=6.28318*length(vL.xz)/around;
+    vec4 best=vec4(0.);
+    // The two nearest rows, because rows sit in each other's gaps.
+    for(int r=0;r<2;r++){
+      float row=floor(vL.y/tall-.5)+float(r),shift=mod(row,2.)*.5,u=turn*around+shift,id=mod(floor(u),around);
+      if(row<0.)continue;
+      vec3 seed=vec3(id,row,7.);
+      vec2 mid=vec2(.5+(hash(seed)-.5)*.16,(row+.5+(hash(seed+3.)-.5)*.16)*tall);
+      vec2 o=vec2((fract(u)-mid.x)*wide,vL.y-mid.y);
+      float half_=mix(.315,.33,cubes),grow=smoothstep(-.1,.25,top-mid.y+half_*.2);
+      if(grow<.01)continue;
+      vec3 side=normalize(vec3(-n.z,0.,n.x));
+      if(cubes<.5){
+        float d=length(o)/(half_*grow);
+        if(d>1.05)continue;
+        vec3 m=normalize(n*sqrt(max(1.-d*d,0.))+side*o.x/half_+vec3(0.,o.y/half_,0.));
+        float lit=.5+.5*dot(m,LIGHT);
+        vec3 c=dye*(.7+1.5*lit*lit)+vec3(.10,.035,.012)*smoothstep(.55,1.,d);
+        c+=pow(max(dot(m,normalize(LIGHT+vec3(0.,.1,.9))),0.),40.)*.55;
+        best=mix(best,vec4(c,1.),smoothstep(1.03,.95,d));
+      }else{
+        float a=(hash(seed+5.)-.5)*.9,cs=cos(a),sn=sin(a);
+        vec2 q=vec2(cs*o.x+sn*o.y,cs*o.y-sn*o.x)/grow,b=abs(q)-half_+.09;
+        float d=length(max(b,0.))+min(max(b.x,b.y),0.)-.09;
+        if(d>.03)continue;
+        // Jelly lets light through: a clear amber edge, a dark heart, and a wet shine along the top.
+        vec3 c=mix(vec3(.30,.105,.03),dye*1.5,smoothstep(0.,-.17,d))*(.85+.5*smoothstep(-.3,.3,q.y));
+        c+=smoothstep(.05,.0,abs(q.y-half_+.09))*smoothstep(.0,-.05,d)*.20;
+        best=mix(best,vec4(c,1.),smoothstep(.02,-.015,d));
+      }
+    }
+    return best;
+  }
   void main(){
     float level=uLevel+dot(vL.xz,uTilt),h=vL.y;
     if(h>level||uLevel<.004)discard;
@@ -201,6 +238,11 @@ export const liquidFragment = COMMON + ICE + /* glsl */ `
     float fingers=fbm(vec3(q*3.4+swirl*.9,h*.24+uTime*.035))-.5;
     vec3 col=uColor[0];
     float foam=uFoam[0];
+    if(uFoam[0]>1.5){
+      // Whatever is poured next runs down between them.
+      foam=0.;
+      col=mix(vec3(.20,.085,.03),uCount>1.5?uColor[1]:col,smoothstep(0.,.5,uLevel-uBound[0]));
+    }
     for(int i=0;i<${MAX_LAYERS - 1};i++){
       if(float(i)+1.>=uCount||uBound[i]>=uLevel)break;
       float w=uBlend[i+1];
@@ -211,6 +253,10 @@ export const liquidFragment = COMMON + ICE + /* glsl */ `
       col=mix(col,uColor[i+1],s);
       col=mix(col,vec3(.40,.175,.062),4.*s*(1.-s)*.62*apart*smoothstep(.1,1.,w));
       foam=mix(foam,uFoam[i+1],s);
+    }
+    if(uFoam[0]>1.5){
+      vec4 b=bits(uFoam[0],min(uBound[0],uLevel),uColor[0],normalize(vN));
+      col=mix(col,b.rgb,b.a);
     }
     // Milk foam is stained by the coffee surface just under the rim of the drink.
     col=mix(col,uSkinColor,uSkin*smoothstep(.13,.03,level-h+swirl*.07));
@@ -260,6 +306,8 @@ export const surfaceVertex = /* glsl */ `
 export const surfaceFragment = COMMON + ICE + /* glsl */ `
   uniform float uRadius,uAgitation,uCrema,uArt,uMarble,uLanding,uFoamTop,uTurn;
   uniform vec3 uTop,uUnder;
+  uniform float uOnTop[9];      // how much of each topping has landed, in the order of TOPPINGS in types.ts
+  uniform vec3 uOnTopColor[9];
   varying vec3 vW,vL;
   varying vec2 vP;
   float dot2(vec2 a){ return dot(a,a); }
@@ -271,6 +319,88 @@ export const surfaceFragment = COMMON + ICE + /* glsl */ `
   float ripple(vec2 p,float x){
     float d=length(p-vec2(x,0.));
     return sin(d*11.-uTime*19.)*exp(-d*1.25);
+  }
+  vec2 turned(vec2 p,float a){ float c=cos(a),s=sin(a); return vec2(c*p.x+s*p.y,c*p.y-s*p.x); }
+  // Caramel from a squeezy bottle: lines one way, then the other.
+  float drizzle(vec2 p){
+    float line=9.;
+    for(int i=0;i<2;i++){
+      vec2 q=turned(p,i==0?.62:-.72);
+      q.y+=.13*sin(q.x*1.9+float(i)*2.);
+      line=min(line,abs(fract(q.y/1.15+.5)-.5)*1.15);
+    }
+    return line;
+  }
+  // Short curls of zest, one to a square, and never cut by the square's edge.
+  float curls(vec2 p,float on){
+    const float S=.92;
+    vec2 id=floor(p/S),mid=(id+.5)*S;
+    float pick=hash(vec3(id,11.));
+    if(pick>.74||length(mid)>uRadius*.74)return 0.;
+    vec2 q=turned(p-mid,hash(vec3(id,12.))*6.283);
+    q.y+=1.1*q.x*q.x-.05;
+    float d=length(vec2(max(abs(q.x)-.27,0.),q.y));
+    return smoothstep(.075,.045,d)*smoothstep(pick,pick+.22,on);
+  }
+  // Broken nuts: uneven pieces, most of them near the middle.
+  float pieces(vec2 p,float on){
+    const float S=.52;
+    vec2 id=floor(p/S),mid=(id+.5)*S;
+    float pick=hash(vec3(id,21.)),far=length(mid)/uRadius;
+    if(pick>.95-far*.75||far>.86)return 0.;
+    vec2 q=turned(p-mid,hash(vec3(id,22.))*6.283)*vec2(.8,1.15);
+    float size=mix(.10,.19,hash(vec3(id,23.)));
+    return smoothstep(size,size-.035,length(q)+.05*sin(atan(q.y,q.x)*3.+pick*9.))*smoothstep(pick*.75,pick*.75+.25,on);
+  }
+  // A strip of peel, bent round on itself.
+  float peel(vec2 p,float width){
+    p=turned(p-vec2(.10,.05),-.5);
+    float a=atan(p.y,p.x),r=.92+.09*a;
+    vec2 tip=vec2(cos(2.25),sin(2.25));
+    if(abs(a)<2.25)return abs(length(p)-r)-width;
+    return length(p-tip*vec2(1.,sign(p.y))*(.92+.09*2.25*sign(p.y)))-width;
+  }
+  // Three beans in the middle. x is the distance to the nearest edge, y how far across that bean.
+  vec2 threeBeans(vec2 p,float on){
+    vec2 best=vec2(9.,0.);
+    for(int i=0;i<3;i++){
+      float a=.5+float(i)*2.0944,grow=smoothstep(float(i)*.28,float(i)*.28+.3,on);
+      vec2 q=turned(p-vec2(cos(a),sin(a))*.78,a);
+      float d=(length(q/vec2(.62,.42))-1.)*.42+(1.-grow)*.6;
+      if(d<best.x)best=vec2(d,q.y+.05*sin(q.x*5.));
+    }
+    return best;
+  }
+  // Three fresh leaves from one stem. x is the distance to the nearest edge, y across that leaf, z along it.
+  vec3 leaves(vec2 p,float on){
+    vec3 best=vec3(9.,0.,0.);
+    for(int i=0;i<3;i++){
+      float a=float(i)*1.95+.55,size=mix(1.45,1.15,float(i)*.5),grow=smoothstep(float(i)*.25,float(i)*.25+.4,on);
+      vec2 q=turned(p-vec2(.75,.35),a)/max(grow,.01);
+      float along=q.x/size,wide=.46*size*pow(max(sin(3.14159*pow(clamp(along,0.,1.),.8)),0.),.75);
+      // Small teeth along the edge.
+      float d=abs(q.y+.05*sin(along*3.))-wide*(1.-.10*abs(fract(along*7.)-.5)*2.);
+      d=max(d,max(-q.x,q.x-size));
+      if(d<best.x)best=vec3(d+(1.-grow)*.5,q.y+.05*sin(along*3.),along);
+    }
+    return best;
+  }
+  // A wheel of citrus. Returns the distance to its edge.
+  float wheel(vec2 p){ return length(p-vec2(-.85,.45))-min(1.55,uRadius*.52); }
+  // Popcorn: each one a few round lobes. x is the distance to the edge, y the height of that lobe.
+  vec2 popped(vec2 p,float on){
+    vec2 best=vec2(9.,0.);
+    for(int i=0;i<4;i++){
+      float a=float(i)*1.75+.4,grow=smoothstep(float(i)*.2,float(i)*.2+.3,on);
+      vec2 mid=vec2(cos(a),sin(a))*(.62+.5*hash(vec3(float(i),71.,2.)));
+      for(int j=0;j<4;j++){
+        float b=a*2.3+float(j)*1.6;
+        float r=.36+.10*hash(vec3(float(i),float(j),72.));
+        float d=length(p-mid-vec2(cos(b),sin(b))*.27)-r;
+        if(d<best.x)best=vec2(d+(1.-grow)*.8,sqrt(max(1.-pow(max((d+r)/r,0.),2.),0.)));
+      }
+    }
+    return best;
   }
   void main(){
     float edge=length(vP);
@@ -319,6 +449,69 @@ export const surfaceFragment = COMMON + ICE + /* glsl */ `
       float d=iceDistance(vL);
       col=mix(col,mix(col,uBg*.5+.4,.35),smoothstep(.02,-.10,d)*uIceOn);
       col+=smoothstep(.11,.0,abs(d-.03))*.10*uIceOn;
+    }
+    // Whatever is on top, each with a small shadow away from the light.
+    vec2 shade=cm-vec2(.055,-.035);
+    if(uOnTop[0]>.001){
+      float reach=1.-smoothstep(.55,.93,edge+(fbm(vec3(cm*.9,31.))-.5)*.5);
+      float fine=noise(vec3(cm*6.5,32.))*.55+noise(vec3(cm*14.,33.))*.45;
+      col=mix(col,uOnTopColor[0]*(.8+.4*fine),smoothstep(.72,.36,1.-fine+(1.-uOnTop[0])*.5)*reach*.85);
+    }
+    if(uOnTop[5]>.001){
+      col*=1.-.35*pieces(shade,uOnTop[5]);
+      col=mix(col,uOnTopColor[5]*mix(.75,1.25,noise(vec3(cm*7.,51.))),pieces(cm,uOnTop[5]));
+    }
+    if(uOnTop[1]>.001){
+      float on=1.-smoothstep(.80,.86,edge),drawn=smoothstep(0.,.12,uOnTop[1]*1.12-(cm.x/uRadius*.5+.5));
+      col*=1.-.28*smoothstep(.17,.08,drizzle(shade))*on*drawn;
+      float line=drizzle(cm);
+      col=mix(col,uOnTopColor[1]*(1.+.55*smoothstep(.05,.0,abs(line-.035))),smoothstep(.115,.085,line)*on*drawn);
+    }
+    if(uOnTop[2]>.001){
+      col*=1.-.32*curls(shade,uOnTop[2]);
+      col=mix(col,uOnTopColor[2]*(.92+.2*noise(vec3(cm*9.,41.))),curls(cm,uOnTop[2]));
+    }
+    if(uOnTop[3]>.001){
+      float wide=.21*smoothstep(0.,.6,uOnTop[3]),d=peel(cm,wide),on=smoothstep(0.,.3,uOnTop[3]);
+      col*=1.-.38*smoothstep(.10,-.06,peel(cm-vec2(.11,-.07),wide))*on;
+      vec3 skin=uOnTopColor[3]*(.88+.24*noise(vec3(cm*8.,61.)));
+      col=mix(col,mix(vec3(.93,.86,.62),skin,smoothstep(-.02,-.055,d)),smoothstep(.015,-.015,d)*on);
+    }
+    if(uOnTop[4]>.001){
+      col*=1.-.42*smoothstep(.10,-.10,threeBeans(cm-vec2(.12,-.08),uOnTop[4]).x);
+      vec2 b=threeBeans(cm,uOnTop[4]);
+      vec3 skin=uOnTopColor[4]*(1.15+1.6*smoothstep(-.10,-.40,b.x)*smoothstep(.25,-.2,b.y));
+      skin*=1.-.75*smoothstep(.055,.02,abs(b.y))*smoothstep(-.03,-.10,b.x);
+      col=mix(col,skin,smoothstep(.012,-.012,b.x));
+    }
+    if(uOnTop[7]>.001){
+      float on=smoothstep(0.,.4,uOnTop[7]),d=wheel(cm),r=min(1.55,uRadius*.52);
+      vec3 flesh=uOnTopColor[7];
+      vec2 o=cm-vec2(-.85,.45);
+      col*=1.-.40*smoothstep(.12,-.08,wheel(cm-vec2(.12,-.08)))*on;
+      // Ten segments with thin white walls, a white ring, and the peel.
+      float a=atan(o.y,o.x)*10./6.28318,wall=(.5-abs(fract(a)-.5))/10.*6.28318*length(o);
+      float inside=smoothstep(.0,.05,wall-.03)*smoothstep(-.17,-.23,d)*smoothstep(.10,.17,length(o));
+      vec3 pith=mix(vec3(.93,.88,.74),flesh,.12),cell=flesh*(.80+.45*noise(vec3(length(o)*3.,a*4.,81.)));
+      // Grapefruit and orange have an orange peel. Lemon and lime keep their own colour.
+      vec3 rind=flesh.r>flesh.g*2.?vec3(.84,.40,.07):flesh*vec3(.92,.85,.6);
+      vec3 c=mix(mix(pith,cell,inside),rind,smoothstep(-.10,-.06,d));
+      col=mix(col,c,smoothstep(.015,-.015,d)*on);
+    }
+    if(uOnTop[8]>.001){
+      col*=1.-.55*smoothstep(.16,-.10,popped(cm-vec2(.10,-.07),uOnTop[8]).x);
+      vec2 b=popped(cm,uOnTop[8]);
+      vec3 puff=mix(uOnTopColor[8]*.45,mix(uOnTopColor[8],vec3(1.,.95,.80),smoothstep(.72,1.,b.y)*.8),smoothstep(.1,.75,b.y));
+      col=mix(col,puff*(.90+.14*noise(vec3(cm*6.,91.))),smoothstep(.015,-.015,b.x));
+    }
+    if(uOnTop[6]>.001){
+      col*=1.-.42*smoothstep(.10,-.08,leaves(cm-vec2(.12,-.08),uOnTop[6]).x);
+      vec3 b=leaves(cm,uOnTop[6]);
+      vec3 leaf=uOnTopColor[6]*(1.+.45*smoothstep(-.02,.3,b.y)+.25*noise(vec3(cm*5.,95.)));
+      // A pale vein down the middle, and thin ones off it.
+      leaf=mix(leaf,uOnTopColor[6]*2.1+.03,smoothstep(.035,.012,abs(b.y))*.7);
+      leaf*=1.-.22*smoothstep(.10,.02,abs(fract(b.z*6.-abs(b.y)*1.6)-.5))*smoothstep(.03,.08,abs(b.y));
+      col=mix(col,leaf,smoothstep(.015,-.015,b.x));
     }
     // Soft window light lying across the surface, and shade from the near wall.
     vec2 s=(vW.xz/uRadius)-vec2(-.38,-.42);

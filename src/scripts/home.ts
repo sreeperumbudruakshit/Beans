@@ -1,6 +1,6 @@
 // The homepage: one cup that moves between sections, a few coffees, the roast choice and Make your own.
 import { menu } from '../data/coffees/menu';
-import { amount, amountOf, emptyMix, forecast, isEmpty, limit, moveTo, nameOf, partOf, setAmount, suggest, taste, toDrink, usable, verdict, warning, type Mix, type Taste } from '../data/mix';
+import { amount, amountOf, emptyMix, forecast, isEmpty, limit, moveTo, nameOf, partOf, setAmount, setTop, shortOf, suggest, taste, toDrink, usable, verdict, warning, toppings, type Mix, type Taste } from '../data/mix';
 import { due, KEY, read } from '../data/care';
 import { coffeeFor, dayNumber } from '../data/coffees/today';
 import { roasts } from '../data/words';
@@ -180,7 +180,7 @@ for (const input of $$<HTMLInputElement>('[name=roast]')) input.addEventListener
 });
 
 // ---------- make your own ----------
-const about = $('#part-about'), partButtons = $$<HTMLButtonElement>('[data-part]'), cupInputs = $$<HTMLInputElement>('[name=cup]');
+const about = $('#part-about'), partButtons = $$<HTMLButtonElement>('[data-part]'), topButtons = $$<HTMLButtonElement>('[data-top]'), groupButtons = $$<HTMLButtonElement>('[data-group]'), cupInputs = $$<HTMLInputElement>('[name=cup]');
 const range = $<HTMLInputElement>('#dose-range'), track = $('#track'), TALL = 'tall-glass';
 const START = about.textContent!;
 let chosen: string | undefined; // the ingredient whose amount is showing
@@ -200,8 +200,20 @@ function setMix(next: Mix, say?: string) {
     const id = b.dataset.part!, { unit } = partOf(id), ml = amountOf(mix, id), usual = suggest(mix, id);
     b.setAttribute('aria-pressed', String(id === chosen));
     b.classList.toggle('in', ml > 0);
-    $('b', b).textContent = nameOf(mix, id);
+    $('b', b).textContent = shortOf(mix, id);
     $('small span', b).textContent = ml ? `${ml} ${unit}` : !usual ? 'Not usual' : usual.fits ? `Try ${usual.best} ${unit}` : limit(mix, id) ? `Fits ${limit(mix, id)} ${unit}` : 'No room';
+  }
+  for (const b of topButtons) {
+    const on = !!mix.top?.includes(b.dataset.top!);
+    b.setAttribute('aria-pressed', String(on));
+    b.classList.toggle('in', on);
+    $('small span', b).textContent = on ? 'On top' : 'Tap to add';
+  }
+  // How many things from each kind are in the cup, because only one kind shows at a time.
+  for (const b of groupButtons) {
+    const n = $$('.in', $('#parts')).filter((p) => p.dataset.in === b.dataset.group).length, count = $('span', b);
+    count.hidden = !n; count.textContent = String(n);
+    b.setAttribute('aria-label', `${b.firstChild!.textContent}${n ? `, ${n} in the cup` : ''}`);
   }
   $('#mix-name').textContent = verdict(mix);
   $<HTMLButtonElement>('#undo').hidden = !history.length;
@@ -259,6 +271,17 @@ for (const b of partButtons) b.addEventListener('click', () => {
   const usual = suggest(home, id), best = usual?.best ?? part.step, next = setAmount(home, id, best), got = amountOf(next, id);
   if (!got) return setMix(from);
   change(next, moved ? `We changed to the tall glass, because ice needs the room. ${warning(next, id) ?? part.about}` : got < best ? `There was only room for ${got} ${part.unit}. ${warning(next, id) ?? part.about}` : undefined);
+});
+for (const b of groupButtons) b.addEventListener('click', () => {
+  for (const other of groupButtons) other.setAttribute('aria-pressed', String(other === b));
+  for (const p of [...partButtons, ...topButtons]) p.hidden = p.dataset.in !== b.dataset.group;
+  b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+});
+for (const b of topButtons) b.addEventListener('click', () => {
+  chosen = undefined;
+  if (!amount(mix)) return setMix(mix, 'Pour something first, so it has something to land on.');
+  const id = b.dataset.top!, next = setTop(mix, id);
+  change(next, next.top!.includes(id) ? toppings.find((t) => t.id === id)!.about : 'Taken off again.');
 });
 /** Dragging the slider counts as one change, so Undo goes back to where it started. */
 let sliding = false;

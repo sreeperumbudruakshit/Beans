@@ -29,8 +29,8 @@ export function show(kind: 'espresso' | 'one' | 'many', markup: string, caption 
 
 /** With `crop`, the empty space above a short cup is left out. */
 function drawing(drink: Drink, size: Picture, line: number, crop = false) {
-  const { bands, wall, handle, tall } = flatCup(drink, undefined, size), high = crop ? Math.min(size.height, Math.ceil(tall) + line) : size.height;
-  return `<svg class="cup" width="${size.width}" height="${high}" viewBox="0 ${size.height - high} ${size.width} ${high}" fill="none" aria-hidden="true">${bands.map((b) => `<path d="${b.d}" fill="${b.color}"/>`).join('')}<g stroke="currentColor" stroke-width="${line}" stroke-linejoin="round" stroke-linecap="round">${handle ? `<path d="${handle}"/>` : ''}<path d="${wall}"/></g></svg>`;
+  const { bands, wall, handle, tall, tops } = flatCup(drink, undefined, size), high = crop ? Math.min(size.height, Math.ceil(tall) + line) : size.height;
+  return `<svg class="cup" width="${size.width}" height="${high}" viewBox="0 ${size.height - high} ${size.width} ${high}" fill="none" aria-hidden="true">${bands.map((b) => `<path d="${b.d}" fill="${b.color}"/>`).join('')}${tops.map((t) => `<path d="${t.d}" stroke="${t.color}" stroke-width="${t.thick}" stroke-linecap="round"/>`).join('')}<g stroke="currentColor" stroke-width="${line}" stroke-linejoin="round" stroke-linecap="round">${handle ? `<path d="${handle}"/>` : ''}<path d="${wall}"/></g></svg>`;
 }
 export const smallCup = (drink: Drink) => drawing(drink, ICON, 1.5);
 /** As big as it can be, whether it's a tiny glass or a tall one. */

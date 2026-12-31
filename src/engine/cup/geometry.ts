@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Vessel } from '../../data/types';
 import { BODY_POINTS, RINGS } from './shaders';
+import { SAUCER_LIFT } from '../view';
 import type { CupShape } from './volume';
 
 /** A surface of revolution whose outline is supplied later, so one mesh can become any cup. */
@@ -24,6 +25,10 @@ export function latheGeometry(points: number, segments = 88) {
 export class Pose {
   radii = new Float32Array(RINGS);
   height = 0; wall = 0; base = 0; saucer = 0; handle = 0; span = 0;
+  /** How long its stem is, and how far from the middle it touches the table. */
+  stem = 0; foot = 0;
+  /** How far the glass itself is above the table. */
+  get lift() { return SAUCER_LIFT * this.saucer + this.stem; }
   panels = 0; panelDepth = 0; panelTop = 0;
   /** Where every point of the handle is, and which way it faces. Every handle has the same number of points. */
   grip?: Grip;
@@ -32,6 +37,7 @@ export class Pose {
     const pose = new Pose(), v = cup.vessel;
     for (let i = 0; i < RINGS; i++) pose.radii[i] = cup.radiusAt(ringHeight(i) * cup.height);
     Object.assign(pose, { height: cup.height, wall: v.wall, base: v.base, saucer: v.saucer, handle: v.handle ? 1 : 0, span: v.span, grip: v.handle && gripOf(cup),
+      stem: v.stem?.height ?? 0, foot: v.stem?.foot ?? pose.radii[0] + v.wall,
       panels: v.panels?.count ?? 0, panelDepth: v.panels?.depth ?? 0, panelTop: v.panels?.top ?? 0 });
     return pose;
   }
@@ -41,6 +47,7 @@ export class Pose {
     for (let i = 0; i < RINGS; i++) this.radii[i] = mix(a.radii[i], b.radii[i]);
     this.height = mix(a.height, b.height); this.wall = mix(a.wall, b.wall); this.base = mix(a.base, b.base);
     this.saucer = mix(a.saucer, b.saucer); this.handle = mix(a.handle, b.handle); this.span = mix(a.span, b.span);
+    this.stem = mix(a.stem, b.stem); this.foot = mix(a.foot, b.foot);
     // A handle that is growing or shrinking keeps its own shape. One that turns into another is blended.
     if (!a.grip || !b.grip || a.grip === b.grip) this.grip = b.grip ?? a.grip;
     else {
@@ -112,7 +119,15 @@ export function saucerGeometry() {
   const curve = new THREE.CatmullRomCurve3(outline.map(([x, y]) => new THREE.Vector3(x, y, 0)), false, 'centripetal');
   return new THREE.LatheGeometry(curve.getPoints(90).map((p) => new THREE.Vector2(Math.max(0, p.x), p.y)), 96);
 }
-export { SAUCER_LIFT } from '../view';
+
+/** How long the stem is as it's drawn. It's stretched to fit the glass, and grows from the table. */
+export const STEM = 6;
+/** The foot and stem of a glass: a flat disc that curves up into a thin rod, and widens under the bowl. */
+export function stemGeometry() {
+  const outline = [[3.38, 0], [3.5, 0.06], [3.42, 0.13], [2.6, 0.2], [1.5, 0.32], [0.75, 0.55], [0.42, 1], [0.32, 1.8], [0.3, 3.4], [0.33, 4.8], [0.4, 5.6], [0.46, 6.06]];
+  const curve = new THREE.CatmullRomCurve3(outline.map(([x, y]) => new THREE.Vector3(x, y, 0)), false, 'centripetal');
+  return new THREE.LatheGeometry(curve.getPoints(70).map((p) => new THREE.Vector2(Math.max(0, p.x), Math.max(0, p.y))), 72);
+}
 
 /** A cube with rounded corners, 1 across. */
 export function iceGeometry() {

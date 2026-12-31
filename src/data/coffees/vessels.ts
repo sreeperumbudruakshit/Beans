@@ -139,4 +139,34 @@ export const vessels: Record<string, Vessel> = {
     // The official recipe is 220 ml, in a preheated glass. The exact size is ours.
     source: 'https://iba-world.com/iba-cocktail/irish-coffee/',
   },
+  'rocks-glass': {
+    id: 'rocks-glass',
+    name: 'Rocks glass',
+    capacityMl: 250,
+    height: 6.9,
+    profile: [[0, 2.85], [0.02, 3.08], [0.08, 3.2], [0.5, 3.36], [1, 3.56]],
+    wall: 0.24,
+    base: 1.1,
+    panels: { count: 12, depth: 0.85, top: 0.6 },
+    saucer: 0,
+    ice: 80,
+    span: 18,
+    // A short, wide glass for drinks over ice. The exact size is ours.
+    source: 'https://en.wikipedia.org/wiki/Old_fashioned_glass',
+  },
+  'martini-glass': {
+    id: 'martini-glass',
+    name: 'Martini glass',
+    capacityMl: 180,
+    height: 5.6,
+    profile: [[0, 0.3], [0.06, 0.62], [0.5, 2.95], [1, 5.6]],
+    wall: 0.16,
+    base: 0.3,
+    saucer: 0,
+    fill: 0.82,
+    stem: { height: 6, foot: 3.5 },
+    span: 21,
+    // The official recipe asks for a cocktail glass. The exact size is ours.
+    source: 'https://iba-world.com/iba-cocktail/espresso-martini/',
+  },
 };

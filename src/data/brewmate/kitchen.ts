@@ -47,8 +47,9 @@ export function instead(id: string, own: Set<string>) {
 export interface Shopping { thing: Thing; items: Item[] }
 /** What can be made now, and what one more thing would add, the most useful thing first. */
 export function cook(own: Set<string>): { now: Item[]; next: Shopping[] } {
-  const now = menu.filter((m) => can(m.drink.id, own));
-  const next = things.filter((t) => !own.has(t.id)).map((t) => { const more = new Set(own).add(t.id); return { thing: t, items: menu.filter((m) => !can(m.drink.id, own) && can(m.drink.id, more)) }; }).filter((s) => s.items.length);
+  // Only the coffees it knows the shopping list of.
+  const known = menu.filter((m) => needs[m.drink.id]), now = known.filter((m) => can(m.drink.id, own));
+  const next = things.filter((t) => !own.has(t.id)).map((t) => { const more = new Set(own).add(t.id); return { thing: t, items: known.filter((m) => !can(m.drink.id, own) && can(m.drink.id, more)) }; }).filter((s) => s.items.length);
   return { now, next: next.sort((a, b) => b.items.length - a.items.length) };
 }
 

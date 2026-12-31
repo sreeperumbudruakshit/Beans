@@ -1,6 +1,6 @@
 # Pour Beans
 
-A free website where you understand coffee by watching it being made. Pick one of 46 coffees, and the right cup appears
+A free website where you understand coffee by watching it being made. Pick one of 188 coffees, and the right cup appears
 and fills with the right amounts.
 
 ![The Pour Beans homepage, with an espresso in a glass](docs/pictures/homepage.jpg)

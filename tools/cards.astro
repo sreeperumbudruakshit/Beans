@@ -50,7 +50,7 @@ import Logo from '../src/components/Logo.astro';
         do { size -= 4; c.font = `${size}px 'Bagel Fat One'`; rows = lines(title, 500); } while (size > 60 && (rows.length > 3 || rows.length * size > 300 || rows.some((r) => c.measureText(r).width > 500)));
         const small = 31; c.font = `550 ${small}px 'Onest Variable'`;
         const words = lines(about, 450), tall = rows.length * size * 0.96 + 22 + words.length * small * 1.32;
-        let y = 356 - tall / 2 + size * 0.8;
+        let y = Math.max(150, 356 - tall / 2) + size * 0.8;
         c.font = `${size}px 'Bagel Fat One'`;
         for (const r of rows) { c.fillText(r, 70, y); y += size * 0.96; }
         y += 22 - size * 0.8 + small * 0.9; c.font = `550 ${small}px 'Onest Variable'`;

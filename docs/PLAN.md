@@ -1,6 +1,6 @@
 # Pour Beans: the plan
 
-Status: **the homepage, the coffee machine, a page for all 46 coffees, today's coffee, Compare, the family
+Status: **the homepage, the coffee machine, a page for all 188 coffees, today's coffee, Compare, the family
 tree, Machine care and Brewmate with six modes are built.** Next: Milk school. The order is under "Features".
 Everything still needs a check on a real phone.
 
@@ -167,6 +167,7 @@ so it scrolls together with the text.
 5. **Make your own**, an empty cup and a set of ingredients. Each one has a slider with the usual amount
    marked for that cup. Beside it, a line says what a little more would do, and a dashed ring on the cup
    shows where the drink would reach. Heavy things sink and light things float, whenever they're poured.
+   Its 68 ingredients and 14 toppings sit in eight tabs, from coffee and milk to spirits and what goes on top.
 6. **What do you feel like?** Three choices, one suggestion.
 7. **Fix my coffee.** Too sour, too bitter or too weak.
 8. **One coffee fact**, with its source.
@@ -180,7 +181,7 @@ Chosen by the owner. The order keeps each release finished and polished.
 **Built:** the homepage with the menu, Make your own, Fix my coffee and What do you feel like?,
 the coffee machine, and:
 
-- **A page for each of the 46 coffees** (size, amounts, beans, grind, taste, steps, history, sources).
+- **A page for each of the 188 coffees** (size, amounts, beans, grind, taste, steps, history, sources).
 - **Today's coffee**, beside the quote. The cup starts as an espresso, and a button pours today's
   coffee. It follows the time of day and the season, worked out from the visitor's own clock and time zone.
   It never suggests alcohol, and late at night it suggests milky coffees.
@@ -236,7 +237,7 @@ the coffee machine, and:
 
 ## The first drinks
 
-The owner is preparing a much larger list. The menu has 46, and each has its own page with sourced amounts.
+The owner is preparing a much larger list. The menu has 188, and each has its own page with sourced amounts.
 They still need tasting and checking by a barista.
 
 Twelve, chosen to cover many cups and ways of making coffee. Cup sizes and recipes are

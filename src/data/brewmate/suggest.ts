@@ -31,6 +31,8 @@ const traits: Record<string, [sweet: 0 | 1 | 2, likes: string]> = {
   'south-indian': [2, 'foamy rich small'], turkish: [0, 'small rich foamy'], vietnamese: [2, 'creamy rich caramel'], 'cafe-bombon': [2, 'small creamy dessert'], 'cafe-cubano': [2, 'small rich caramel'], galao: [1, 'foamy smooth'], bicerin: [2, 'chocolate creamy rich small dessert'],
   einspanner: [1, 'creamy rich'], 'irish-coffee': [2, 'creamy rich dessert'], frappe: [1, 'foamy big'], 'cafe-de-olla': [2, 'spiced caramel big'], qahwa: [0, 'spiced light small'],
 };
+/** The coffees Brewmate can suggest. The newer ones join when it has learned what they're like. */
+export const known = menu.filter((m) => traits[m.drink.id]);
 export const likesOf = (id: string) => traits[id][1].split(' ') as Like[];
 export const sweetness = (id: string) => traits[id][0];
 const milky = (m: Item) => hasMilk(m.drink);
@@ -78,7 +80,7 @@ export const nothing = (w: Wants) => !w.heat && !w.milk && !w.strength && !w.swe
 export function understand(typed: string): Wants {
   const want = none();
   let text = ` ${split(plain(typed).replace(/[’']/g, '')).join(' ')} `;
-  const named = menu.map((m) => ({ id: m.drink.id, name: split(m.drink.name).join(' ') })).sort((a, b) => b.name.length - a.name.length);
+  const named = known.map((m) => ({ id: m.drink.id, name: split(m.drink.name).join(' ') })).sort((a, b) => b.name.length - a.name.length);
   for (const [find, put] of phrases) text = text.replace(find, put);
   for (const { id, name } of named) {
     if (['espresso', 'aeropress'].includes(id) && !text.trim().match(new RegExp(`^(an? )?${name}$|(like|similar to) (an? )?${name}`))) continue;
@@ -127,8 +129,8 @@ function reach(m: Item, w: Wants) {
 
 /** Every coffee, the best match first. `points` says what fits and, honestly, what doesn't. */
 export function rank(w: Wants, skip: Set<string> = new Set()): Pick[] {
-  const base = w.same ? menu.find((m) => m.drink.id === w.same) : undefined, changed = !nothing({ ...w, same: undefined });
-  return menu.filter((m) => !skip.has(m.drink.id) && reach(m, w) && (w.alcohol || w.same === 'irish-coffee' || m.drink.id !== 'irish-coffee') && !(base === m && changed)).map((item) => {
+  const base = w.same ? known.find((m) => m.drink.id === w.same) : undefined, changed = !nothing({ ...w, same: undefined });
+  return known.filter((m) => !skip.has(m.drink.id) && reach(m, w) && (w.alcohol || w.same === 'irish-coffee' || m.drink.id !== 'irish-coffee') && !(base === m && changed)).map((item) => {
     const { drink, strength } = item, points: Point[] = [], likes = likesOf(drink.id), sweet = sweetness(drink.id);
     let score = 1 - fame(drink.id);
     const judge = (good: boolean, weight: number, yes: string, no: string) => { score += good ? weight : -weight; points.push({ good, text: good ? yes : no }); };

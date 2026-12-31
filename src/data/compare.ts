@@ -1,11 +1,15 @@
 // What's really different between two coffees, worked out from their amounts.
 import type { Item } from './coffees/menu';
+import { kindOf, small } from './coffees/kinds';
 import type { Layer } from './types';
 
 type Kind = 'espresso' | 'coffee' | 'milk' | 'cream' | 'other';
-const kind = ({ name, ingredient }: Layer): Kind =>
-  /^(hot|cold|tonic) water|whiskey|chocolate|ice cream/i.test(name) ? 'other' : ingredient === 'espresso' ? 'espresso' : /coffee$/.test(ingredient) ? 'coffee'
-    : /^(steamed-milk|cold-milk|milk-foam)$/.test(ingredient) ? 'milk' : ingredient === 'cream' ? 'cream' : 'other';
+const kind = (l: Layer): Kind => {
+  const k = kindOf(l);
+  // Coconut and oat milk have no milk in them, and egg cream has no cream.
+  if (/^(coconut|oat|almond) milk|^egg|coconut oil/i.test(l.name)) return 'other';
+  return k === 'foam' ? 'milk' : k === 'espresso' || k === 'coffee' || k === 'milk' || k === 'cream' ? k : 'other';
+};
 export const contents = (layers: Layer[]) => {
   const sum: Record<Kind, number> = { espresso: 0, coffee: 0, milk: 0, cream: 0, other: 0 };
   for (const l of layers) if (!l.rises) {
@@ -15,7 +19,7 @@ export const contents = (layers: Layer[]) => {
   return sum;
 };
 /** Everything that isn't coffee, milk or cream, by its name. */
-const extras = (layers: Layer[]) => layers.filter((l) => !l.rises && kind(l) === 'other').map((l) => l.name.toLowerCase().replace(/irish/, 'Irish'));
+const extras = (layers: Layer[]) => layers.filter((l) => !l.rises && kind(l) === 'other').map((l) => small(l.name));
 const list = (words: string[]) => words.join(', ').replace(/, ([^,]*)$/, ' and $1');
 
 export function differences(a: Item, b: Item): string[] {

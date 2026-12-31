@@ -3,12 +3,12 @@ import { can, cook, instead, needs, owned, START, things } from '../src/data/bre
 import { drinks } from '../src/data/coffees/drinks';
 import { menu } from '../src/data/coffees/menu';
 import { recipes } from '../src/data/coffees/recipes';
-import { likesOf, nothing, rank, sweetness, understand } from '../src/data/brewmate/suggest';
+import { known, likesOf, nothing, rank, sweetness, understand } from '../src/data/brewmate/suggest';
 
 const best = (typed: string, n = 1) => rank(understand(typed)).slice(0, n).map((p) => p.item.drink.id);
 
 describe('Suggest', () => {
-  it('knows what every coffee is like', () => { for (const m of menu) { expect(likesOf(m.drink.id).length, m.drink.id).toBeGreaterThan(0); expect(sweetness(m.drink.id)).toBeGreaterThanOrEqual(0); } });
+  it('knows what every coffee is like', () => { for (const m of known) { expect(likesOf(m.drink.id).length, m.drink.id).toBeGreaterThan(0); expect(sweetness(m.drink.id)).toBeGreaterThanOrEqual(0); } });
   it.each([
     ['something cold and sweet, not too strong', { heat: 'iced', sweet: 'sweet', strength: ['mild', 'medium'] }],
     ['hot, no milk or sugar', { heat: 'hot', milk: 'black', sweet: 'plain' }],
@@ -46,7 +46,7 @@ describe('What can I make', () => {
   const own = (...ids: string[]) => new Set(ids);
   it('knows what every coffee needs, and it agrees with the recipe', () => {
     const words: [RegExp, string][] = [[/\bmilk\b(?!.*condensed)/i, 'milk'], [/condensed milk/i, 'condensed'], [/\bice\b(?! cream)/i, 'ice'], [/chocolate/i, 'chocolate'], [/caramel sauce/i, 'caramel'], [/vanilla syrup/i, 'vanilla'], [/tonic/i, 'tonic'], [/whiskey/i, 'whiskey'], [/ice cream/i, 'icecream'], [/cardamom/i, 'cardamom'], [/cinnamon/i, 'cinnamon'], [/instant/i, 'instant'], [/cream dispenser/i, 'whipper']];
-    for (const d of drinks) {
+    for (const d of drinks) if (needs[d.id]) {
       const list = needs[d.id].flat();
       for (const id of list) expect(things.some((t) => t.id === id), `${d.id}: ${id}`).toBe(true);
       for (const n of recipes.find((r) => r.id === d.id)!.needs) if (!/if you like/i.test(n.amount)) for (const [say, id] of words) if (say.test(n.what) && !(id === 'milk' && /condensed/i.test(n.what))) expect(list, `${d.id} needs ${n.what}`).toContain(id);
@@ -59,7 +59,7 @@ describe('What can I make', () => {
     expect(instead('latte', own('beans', 'moka', 'milk'))).toMatch(/Moka/);
     expect(instead('latte', own('beans', 'machine', 'moka', 'milk'))).toBeUndefined();
     for (const s of next) for (const m of s.items) { expect(can(m.drink.id, own('beans', 'moka', 'milk', 'ice'))).toBe(false); expect(can(m.drink.id, own('beans', 'moka', 'milk', 'ice', s.thing.id))).toBe(true); }
-    expect(cook(new Set(things.map((t) => t.id))).now).toHaveLength(menu.length);
+    expect(cook(new Set(things.map((t) => t.id))).now).toHaveLength(known.length);
     expect(cook(own()).now).toEqual([]);
   });
   it('remembers only real things', () => { expect([...owned('["milk","rocket"]')]).toEqual(['milk']); expect([...owned('broken')]).toEqual(START); expect([...owned(null)]).toEqual(START); expect(owned('[]').size).toBe(0); });

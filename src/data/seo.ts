@@ -11,7 +11,7 @@ export const GOOGLE = '';
 const words = (text: string) => pieces(text).map((p) => p.text).join('');
 /** "About 6 minutes" as PT6M, and "5 minutes of work, then 18 hours of waiting" as PT18H5M. */
 export function iso(time: string) {
-  const minutes = +(/(\d+) minutes/.exec(time)?.[1] ?? 0), hours = +(/(\d+) hours/.exec(time)?.[1] ?? 0);
+  const minutes = +(/(\d+) minutes?/.exec(time)?.[1] ?? 0), hours = +(/(\d+) hours/.exec(time)?.[1] ?? 0);
   return `PT${hours ? `${hours}H` : ''}${minutes ? `${minutes}M` : ''}`;
 }
 const person = { '@type': 'Person', name: me.name };

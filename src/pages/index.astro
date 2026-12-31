@@ -17,7 +17,7 @@ import { menu } from '../data/coffees/menu';
 import { ingredients } from '../data/coffees/ingredients';
 import { me } from '../data/me';
 import { siteFacts } from '../data/seo';
-import { cups, emptyMix, parts, suggest } from '../data/mix';
+import { cups, emptyMix, partGroups, parts, suggest, toppings } from '../data/mix';
 import { facts, fixes, fixTip, machineSteps, quotes, roasts } from '../data/words';
 
 /** One of each kind. All the others are on the menu's own page. */
@@ -124,8 +124,12 @@ const first = ['espresso', 'cappuccino', 'latte', 'iced-latte', 'pour-over', 'so
             <legend>Cup</legend>
             {cups.map((c) => <label><input type="radio" name="cup" value={c.id} checked={c.id === 'cappuccino-cup'} /><span>{c.name}</span></label>)}
           </fieldset>
-          <div class="parts" role="group" aria-label="Ingredients">
-            {parts.map((p) => <button type="button" data-part={p.id} aria-pressed="false" aria-controls="dose"><b>{p.name}</b><small><i style={`background:${ingredients[p.id]?.color ?? '#eef6f8'}`}></i><span>Try {suggest(emptyMix(p.id === 'ice' ? 'tall-glass' : undefined), p.id)!.best} {p.unit}</span></small></button>)}
+          <div class="chips" id="part-groups" role="group" aria-label="Kinds of ingredients">
+            {partGroups.map((g) => <button type="button" data-group={g.id} aria-pressed={String(g.id === 'coffee')} aria-controls="parts">{g.name}<span hidden></span></button>)}
+          </div>
+          <div class="parts" id="parts" role="group" aria-label="Ingredients">
+            {parts.map((p) => <button type="button" data-part={p.id} data-in={p.group} hidden={p.group !== 'coffee'} aria-pressed="false" aria-controls="dose"><b>{p.short ?? p.name}</b><small><i style={`background:${ingredients[p.as ?? p.id]?.color ?? '#eef6f8'}`}></i><span>Try {suggest(emptyMix(p.id === 'ice' ? 'tall-glass' : undefined), p.id)!.best} {p.unit}</span></small></button>)}
+            {toppings.map((t) => <button type="button" data-top={t.id} data-in="top" hidden aria-pressed="false"><b>{t.name}</b><small><i style={`background:${t.color}`}></i><span>Tap to add</span></small></button>)}
           </div>
           <div id="dose" role="group" aria-label="Amount">
             <p id="part-about" aria-live="polite">Tap an ingredient to pour it. Start with espresso if you’re not sure.</p>

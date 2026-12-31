@@ -14,6 +14,7 @@ import { sources } from '../data/brewmate/espresso';
 import { gear } from '../data/care';
 import { problems } from '../data/brewmate/problems';
 import { questions } from '../data/brewmate/questions';
+import { known } from '../data/brewmate/suggest';
 import { recipes } from '../data/coffees/recipes';
 
 const modes = [
@@ -50,7 +51,7 @@ const modes = [
             <p data-for="espresso" hidden>Brewmate follows fixed coffee rules. It isn’t AI. Every machine and bean is a little different, so trust your taste first. Based on: {sources.map((s, i) => <>{i > 0 && ', '}<a href={s.url} rel="noopener">{s.name}</a></>)}. Your last shot is saved only in this browser.</p>
             <p data-for="problems" hidden>Fixes are for ordinary home gear. If your machine’s own booklet says something different, follow the booklet.</p>
             <p data-for="questions" hidden>Answers are kept short on purpose. Anything about health is general, so ask a doctor about your own.</p>
-            <p data-for="suggest" hidden>Brewmate knows coffee words, not every sentence. It compares what you say with the 46 coffees on our menu.</p>
+            <p data-for="suggest" hidden>Brewmate knows coffee words, not every sentence. It compares what you say with the {known.length} coffees it has learned so far.</p>
             <p data-for="make" hidden>Moka coffee can stand in for espresso once there’s milk, ice or water in it. It’s a little lighter, with no crema.</p>
             <p data-for="measure" hidden>Amounts come from our own recipes. Start here, then use a little more or less until you like it.</p>
             <p>Rather read? All of this is in our <a href="/guides/">coffee guides</a> too.</p>

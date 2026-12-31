@@ -43,3 +43,20 @@ export const pullOnto = (fill: number, onto = 'it', each = 'each'): Step => ({
   two: `Pull a double espresso onto ${each}: 18 g of coffee in, [36|e] g out, in about [25 to 30|time] seconds.`,
 });
 export const wiki = (page: string) => `https://en.wikipedia.org/wiki/${page}`;
+
+/** For drinks where the shot goes over ice, last or nearly last. */
+export const pullOver = (fill: number, how = 'over the top', each = 'over each glass'): Step => ({
+  ...pull(fill),
+  do: `Pull a double espresso and pour it ${how}: 18 g of coffee in, [36|e] g out, in about [25 to 30|time] seconds.`,
+  two: `Pull two double espressos and pour one ${each}: 18 g of coffee in, [36|e] g out, in about [25 to 30|time] seconds.`,
+});
+/** The first thing in the glass: a syrup or a sauce, for hot drinks. */
+export const sweeten = (ml: number, what: string, why?: string): Step => ({ do: `Put [${ml}|0] ml of ${what} in the glass.`, two: `Put [${ml}|0] ml of ${what} in each glass.`, why, fill: 1 });
+/** The same for iced drinks, where the ice goes in with it. */
+export const sweetenIced = (ml: number, what: string, why?: string): Step => ({ do: `Put [${ml}|0] ml of ${what} in a tall glass, and fill it with ice.`, two: `Put [${ml}|0] ml of ${what} in each tall glass, and fill them with ice.`, why, fill: 1 });
+export const coldMilk = (ml: number, layer: number, what = 'cold milk'): Step => ({ do: `Pour in [${ml}|${layer}] ml of ${what}.`, two: `Pour [${ml}|${layer}] ml of ${what} into each.`, fill: layer + 1 });
+export const fillWithIce: Step = { do: 'Fill a tall glass with ice.', two: 'Fill two tall glasses with ice.', fill: 0 };
+export const steamed = 'It grows as you steam it.';
+/** Said on drinks that every café makes its own way. */
+export const NO_ORIGINAL = 'There’s no single original recipe for a flavoured latte. This one follows published recipes, and every café has its own.';
+export const TORANI = 'The first flavoured latte is usually credited to Torani, a syrup company from San Francisco, in 1982.';

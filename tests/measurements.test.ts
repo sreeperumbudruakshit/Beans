@@ -6,7 +6,7 @@ import { inFamily } from '../src/data/coffees/family';
 import { coffeeFor, isWarm, picks } from '../src/data/coffees/today';
 import { menu } from '../src/data/coffees/menu';
 import { names, pieces, recipes } from '../src/data/coffees/recipes';
-import { amount, amountOf, emptyMix, forecast, limit, moveTo, nameFor, partOf, parts, room, setAmount, suggest, taste, toDrink, type Mix } from '../src/data/mix';
+import { amount, amountOf, emptyMix, forecast, limit, moveTo, nameFor, partOf, parts, room, setAmount, suggest, taste, toDrink, type Mix, MOST_PARTS, setTop, partGroups, warning } from '../src/data/mix';
 import { LivePour } from '../src/engine/cup/live';
 import { ingredients } from '../src/data/coffees/ingredients';
 import { vessels } from '../src/data/coffees/vessels';
@@ -191,6 +191,45 @@ describe('make your own', () => {
   it('heavy things sink and light things float, whenever they were poured', () => {
     const keys = toDrink(make('tall-glass', { 'milk-foam': 20, 'steamed-milk': 60, caramel: 15, cream: 20, espresso: 36, chocolate: 20 })).layers.map((l) => l.key);
     expect(keys).toEqual(['caramel', 'chocolate', 'steamed-milk', 'espresso', 'cream', 'milk-foam']);
+  });
+  it('knows the coffees made with the newer ingredients', () => {
+    const name = (amounts: Record<string, number>, ice = 0) => nameFor(make('tall-glass', amounts, ice));
+    expect(name({ hazelnut: 20, espresso: 36, 'steamed-milk': 160 })).toBe('hazelnut latte');
+    expect(name({ 'oat-milk': 160, espresso: 36, 'milk-foam': 20 })).toBe('oat latte');
+    expect(name({ syrup: 20, espresso: 36, 'cold-milk': 150 }, 120)).toBe('iced vanilla latte');
+    expect(name({ tonic: 120, espresso: 36 }, 120)).toBe('espresso tonic');
+    expect(name({ coffee: 150 }, 120)).toBe('cold brew');
+    expect(name({ 'almond-milk': 160, espresso: 36 }, 80)).toBe('iced almond milk latte');
+    expect(name({ lavender: 15, espresso: 36, 'steamed-milk': 160 })).toBe('lavender latte');
+    expect(name({ lemon: 160, espresso: 36 }, 120)).toBe('espresso lemonade');
+    expect(toDrink(make('tall-glass', { syrup: 20, 'cold-milk': 100, pearls: 50 })).layers[0].key).toBe('pearls');
+    expect(name({ orange: 110 }, 120)).toBeUndefined();
+    expect(name({ honey: 10, rum: 20, espresso: 36 })).toBeUndefined();
+  });
+  it('warns about juice with milk, whichever goes in first', () => {
+    const both = make('tall-glass', { orange: 60, espresso: 36, 'cold-milk': 60 });
+    for (const id of ['orange', 'cold-milk']) expect(warning(both, id)).toMatch(/curdle/);
+    expect(warning(make('tall-glass', { lemon: 60, 'cold-milk': 60 }), 'cold-milk')).toMatch(/^Lemonade is sour/);
+    expect(suggest(make('tall-glass', { 'cold-milk': 100 }), 'orange')).toBeUndefined();
+  });
+  it('stops at seven things, and says why', () => {
+    const full = make('tall-glass', { espresso: 6, chocolate: 5, caramel: 5, syrup: 5, honey: 5, cream: 5, 'milk-foam': 5 });
+    expect(full.layers.length).toBe(MOST_PARTS);
+    expect(limit(full, 'hazelnut')).toBe(0);
+    expect(forecast(full, 'hazelnut').text).toMatch(/Seven/);
+    expect(forecast(full, 'espresso').next).toBeDefined();
+  });
+  it('takes two things on top, one of each kind, and gives them back', () => {
+    let mix = make('cappuccino-cup', { espresso: 36, 'milk-foam': 20 });
+    for (const t of ['cocoa', 'nutmeg', 'crumbs']) mix = setTop(mix, t);
+    expect(mix.top).toEqual(['nutmeg', 'crumbs']);
+    expect(toDrink(mix).topping!.map((t) => t.kind)).toEqual(['dust', 'crumbs']);
+    expect(moveTo(mix, 'small-glass').top).toEqual(mix.top);
+    expect(setTop(mix, 'crumbs').top).toEqual(['nutmeg']);
+    expect(toDrink(setTop(emptyMix(), 'cocoa')).topping).toBeUndefined();
+  });
+  it('has a colour and a tab for every part', () => {
+    for (const p of parts) { expect(p.id === 'ice' || ingredients[p.as ?? p.id], p.id).toBeTruthy(); expect(partGroups.some((g) => g.id === p.group)).toBe(true); expect((p.short ?? p.name).length, p.name).toBeLessThan(13); }
   });
   it('the cup catches up with every change, even in the middle of a pour', () => {
     const live = new LivePour(toDrink(make('tall-glass', { espresso: 36, 'steamed-milk': 120 })));

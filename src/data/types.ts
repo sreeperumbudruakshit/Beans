@@ -16,6 +16,12 @@ export interface Vessel {
   panels?: { count: number; depth: number; top: number };
   /** How big its saucer is, compared with the cappuccino cup's. 0 for none. */
   saucer: number;
+  /** A stem under the glass: how long it is, and how wide its foot is, in cm from the middle. */
+  stem?: { height: number; foot: number };
+  /** How much of it a drink should fill, from 0 to 1. Wide rims spill sooner. */
+  fill?: number;
+  /** The most ice it takes, in grams. */
+  ice?: number;
   /** Centimetres of table across the picture. Smaller means closer. */
   span: number;
   source: string;
@@ -29,6 +35,8 @@ export interface Ingredient {
   streams: number;
   thickness: number;
   foam?: boolean;
+  /** Solid things you drink around: chewy balls or soft cubes. Only for the bottom of a cup. */
+  bits?: 'pearls' | 'cubes';
 }
 
 export interface Layer {
@@ -47,6 +55,16 @@ export interface Layer {
   note?: string;
 }
 
+/** Something small on top. It has no amount in ml, because it hardly fills the cup. */
+export interface Topping {
+  name: string;
+  /** How it's drawn: a dusting, thin lines, short curls, one twist, three beans, small pieces, a few leaves, a slice of citrus, or popcorn. */
+  kind: ToppingKind;
+  color: string;
+}
+export const TOPPINGS = ['dust', 'drizzle', 'zest', 'peel', 'beans', 'crumbs', 'leaves', 'slice', 'popcorn'] as const;
+export type ToppingKind = (typeof TOPPINGS)[number];
+
 export interface Drink {
   id: string;
   name: string;
@@ -57,6 +75,8 @@ export interface Drink {
   ice?: { grams: number };
   /** Bottom to top, in the order they are poured. */
   layers: Layer[];
+  /** Goes on last. Two at most, and never two of the same kind. */
+  topping?: Topping[];
   /** What the surface looks like from above. */
   surface: { look: 'crema' | 'art' | 'foam' | 'marbled' | 'plain'; color: string };
   sources: string[];

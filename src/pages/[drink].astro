@@ -25,12 +25,15 @@ import { inkFor } from '../engine/view';
 
 const find = (id: string) => menu.find((m) => m.drink.id === id)!;
 export const getStaticPaths = () => recipes.map((recipe) => ({ params: { drink: recipe.id }, props: { recipe } }));
-const MORE = { espresso: 'More espresso drinks', milk: 'More coffees with milk', iced: 'More iced coffees', brewed: 'More brewed coffees', world: 'More from around the world' };
+const MORE = { espresso: 'More espresso drinks', milk: 'More coffees with milk', flavoured: 'More flavoured coffees', iced: 'More iced coffees', blended: 'More blended coffees', fruity: 'More fruity and fizzy coffees', brewed: 'More brewed coffees', world: 'More from around the world', alcohol: 'More coffees with alcohol' };
 const { recipe } = Astro.props, { drink, strength, group } = find(recipe.id), vessel = vessels[drink.vessel];
 const roast = roasts.find((r) => r.id === recipe.roast)!, practise = shots.some((s) => s.id === drink.id);
 const name = called(find(drink.id)), groupName = groups.find((g) => g.id === group)!.name.toLowerCase();
 /** The comparisons written for this coffee. */
 const versus = pairs.filter((p) => p.a === drink.id || p.b === drink.id).slice(0, 3);
+/** The next few in its group, starting again from the top after the last. A long group would take over the page. */
+const mates = menu.filter((m) => m.group === group), here = mates.findIndex((m) => m.drink === drink);
+const others = [...mates.slice(here + 1), ...mates.slice(0, here)].slice(0, 12);
 const FEEL = ['', 'Mild', 'Medium', 'Strong'], first = doses(drink)[0];
 ---
 <!doctype html>
@@ -141,7 +144,7 @@ const FEEL = ['', 'Mild', 'Medium', 'Strong'], first = doses(drink)[0];
       <div class="end">
         <h2>{MORE[group]}</h2>
         <ul class="more">
-          {menu.filter((m) => m.group === group && m.drink !== drink).map(({ drink: d }) => <li><a href={`/${d.id}/`}><CupIcon drink={d} /><b>{d.name}</b></a></li>)}
+          {others.map(({ drink: d }) => <li><a href={`/${d.id}/`}><CupIcon drink={d} /><b>{d.name}</b></a></li>)}
         </ul>
         <p class="actions"><a class="button" href="/menu/">See the whole menu</a></p>
         <Footer />

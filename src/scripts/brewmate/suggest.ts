@@ -2,27 +2,31 @@
 import { instead } from '../../data/brewmate/kitchen';
 import { menu } from '../../data/coffees/menu';
 import { none, nothing, rank, RISKY, sayStuff, understand, WORD, type Like, type Pick, type Wants } from '../../data/brewmate/suggest';
-import { places } from '../../data/brewmate/tastes';
+import { moments, places } from '../../data/brewmate/tastes';
 import { $, fill, html, reveal, said, showCup, smallCup, type Mode } from './shared';
 
 /** Taps win over words, until new words say something about the same thing. */
 let words: Wants = none(), taps: Partial<Taps> = {}, likes = new Map<Like, boolean>(), skip = new Set<string>(), page: HTMLElement | undefined, typed = '', shown = false;
 type Taps = Record<Field, string | undefined>;
-type Field = 'heat' | 'milk' | 'strength' | 'sweet';
-const choices: { field: Field; name: string; options: [string, string][] }[] = [
+type Field = 'heat' | 'milk' | 'strength' | 'sweet' | 'moment';
+type Choice = { field: Field; name: string; options: [string, string][] };
+const choices: Choice[] = [
   { field: 'heat', name: 'Hot or cold', options: [['hot', 'Hot'], ['iced', 'Cold']] },
   { field: 'milk', name: 'Milk', options: [['milk', 'With milk'], ['black', 'No milk']] },
   { field: 'strength', name: 'Strength', options: [['mild', 'Mild'], ['medium', 'Medium'], ['strong', 'Strong']] },
   { field: 'sweet', name: 'Sweetness', options: [['sweet', 'Sweet'], ['plain', 'Not sweet']] },
 ];
+const moment: Choice = { field: 'moment', name: 'What it’s for', options: [['easy', 'Quick and easy'], ['pretty', 'Pretty'], ['guests', 'For guests'], ['rare', 'Something unusual']] };
+const all = [...choices, moment], seed = Math.floor(Math.random() * 9973);
+const chips = (c: Choice) => `<div class="chips" role="group" aria-label="${c.name}">${c.options.map(([id, name]) => `<button type="button" data-field="${c.field}" data-value="${id}">${name}</button>`).join('')}</div>`;
 const tastes: [Like, string][] = [['chocolate', 'Chocolate'], ['caramel', 'Caramel'], ['vanilla', 'Vanilla'], ['nutty', 'Nutty'], ['fruity', 'Fruity'], ['creamy', 'Creamy'], ['foamy', 'Foamy'], ['smooth', 'Smooth'], ['light', 'Light'], ['rich', 'Rich'], ['spiced', 'Spiced'], ['fizzy', 'Fizzy'], ['dessert', 'Like a dessert']];
 const about = JSON.parse($('#tastes-of').textContent!) as Record<string, string>;
 
 const value = (field: Field) => (field in taps ? taps[field] : field === 'strength' ? words.strength?.length === 1 ? words.strength[0] : undefined : words[field]);
 const liked = (l: Like) => likes.get(l) ?? words.likes.includes(l);
 function wants(): Wants {
-  const w: Wants = { ...words, likes: tastes.map(([id]) => id).filter(liked).concat(words.likes.filter((l) => !tastes.some(([id]) => id === l))) };
-  for (const { field } of choices) if (field in taps) (w as unknown as Record<string, unknown>)[field] = field === 'strength' ? taps.strength && [taps.strength] : taps[field];
+  const w: Wants = { ...words, seed, likes: tastes.map(([id]) => id).filter(liked).concat(words.likes.filter((l) => !tastes.some(([id]) => id === l))) };
+  for (const { field } of all) if (field in taps) (w as unknown as Record<string, unknown>)[field] = field === 'strength' ? taps.strength && [taps.strength] : taps[field];
   w.avoid = words.avoid.filter((l) => !w.likes.includes(l));
   return w;
 }
@@ -30,7 +34,7 @@ function wants(): Wants {
 function heard(w: Wants) {
   const like = w.same && menu.find((m) => m.drink.id === w.same)!.drink.name, strong = w.strength && w.strength.length > 1 && !('strength' in taps);
   const unlit = w.likes.filter((l) => !tastes.some(([id]) => id === l)).map((l) => WORD[l].toLowerCase());
-  const parts = [like && `like ${/^[aeiou]/i.test(like) ? 'an' : 'a'} ${like}`, ...w.has.map((h) => (h === 'blended' ? h : `with ${sayStuff(h)}`)), w.from && `from ${places.find((p) => p.id === w.from)!.name}`, ...w.hints.map((h) => `“${h}”`), ...unlit, w.vegan ? 'vegan' : w.dairyFree && 'no dairy', ...w.without.map((h) => `no ${sayStuff(h).replace(/^a /, '')}`), w.noMachine && 'no espresso machine', w.tool && 'only with what you have', w.alcohol && 'with alcohol', strong && `${w.strength!.join(' or ')}`, ...w.avoid.map((l) => `not ${l === 'dessert' ? 'like a dessert' : l}`)].filter(Boolean);
+  const parts = [like && `like ${/^[aeiou]/i.test(like) ? 'an' : 'a'} ${like}`, ...w.has.map((h) => (h === 'blended' ? h : `with ${sayStuff(h)}`)), w.from && `from ${places.find((p) => p.id === w.from)!.name}`, w.moment && !moment.options.some(([id]) => id === w.moment) && moments.find((m) => m.id === w.moment)!.name, w.child && 'for a child', ...w.hints.map((h) => `“${h}”`), ...unlit, w.vegan ? 'vegan' : w.dairyFree && 'no dairy', ...w.without.map((h) => `no ${sayStuff(h).replace(/^a /, '')}`), w.noMachine && 'no espresso machine', w.tool && 'only with what you have', w.alcohol && 'with alcohol', strong && `${w.strength!.join(' or ')}`, ...w.avoid.map((l) => `not ${l === 'dessert' ? 'like a dessert' : l}`)].filter(Boolean);
   const none = w.missing.length ? `No coffee here has ${w.missing.join(' or ')} in it.` : '';
   return [parts.length ? `Got it: ${parts.join(', ')}.` : '', none].filter(Boolean).join(' ');
 }
@@ -56,6 +60,7 @@ function answer(moved: boolean) {
     ${w.noMachine && instead(drink.id, new Set(['moka'])) ? '<p>Without an espresso machine, use strong coffee from a moka pot. It’s a little lighter.</p>' : ''}
     ${w.allergy || w.without.some((h) => RISKY.has(h)) ? '<p>If you have an allergy, read every label. Syrups, sauces and chocolate can hide things.</p>' : ''}
     ${w.vegan || w.dairyFree || w.has.includes('plantmilk') || w.has.includes('oatmilk') ? '<p>Most milky coffees work with oat milk too. One made for coffee foams best.</p>' : ''}
+    ${w.child ? '<p>Coffee isn’t good for children. For a teenager, make it small, weak and with decaf beans. <a href="#questions/children">Why?</a></p>' : ''}
     ${w.decaf ? '<p>Any coffee can be made with decaf beans. Nothing else changes.</p>' : ''}
     <div class="spot"></div>
     <p class="actions"><a class="button" href="/${drink.id}/">How to make it</a><button type="button" class="link">Not this one</button></p></section>`);
@@ -85,8 +90,9 @@ function build() {
   page = html(`<div class="suggest"><form>
     <label class="search"><span class="hidden">Describe the coffee you want</span><input type="text" placeholder="Cold and sweet, not too strong" autocomplete="off" spellcheck="false" maxlength="160" enterkeyhint="go"/></label>
     <p class="note">Type it in your own words, or tap below.</p>
-    <div class="wants">${choices.map((c) => `<div class="chips" role="group" aria-label="${c.name}">${c.options.map(([id, name]) => `<button type="button" data-field="${c.field}" data-value="${id}">${name}</button>`).join('')}</div>`).join('')}</div>
+    <div class="wants">${choices.map(chips).join('')}</div>
     <div class="chips" role="group" aria-label="Tastes">${tastes.map(([id, name]) => `<button type="button" data-like="${id}">${name}</button>`).join('')}</div>
+    ${chips(moment)}
     <p class="status" role="status"></p>
     <p class="actions"><button type="submit" class="button go"></button><button type="button" class="link clear">Clear</button></p></form><div class="pick"></div></div>`);
   page.prepend(said('What do you feel like?'));
@@ -94,7 +100,7 @@ function build() {
   input.addEventListener('input', () => {
     typed = input.value.trim();
     words = understand(typed);
-    for (const { field } of choices) if (words[field]) delete taps[field];
+    for (const { field } of all) if (words[field]) delete taps[field];
     for (const l of [...words.likes, ...words.avoid]) likes.delete(l);
     changed();
   });

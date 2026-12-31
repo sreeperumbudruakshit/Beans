@@ -115,7 +115,7 @@ export const more: Problem[] = [
     near: ['cold-sour', 'reheat', 'store'], show: { drink: 'cold-brew' }, from: ['cold'],
   },
   {
-    id: 'sugar-ice', area: 'cold', name: 'Sugar won’t dissolve in cold coffee', also: 'iced sweeten grainy gritty sugar at bottom sinks syrup melt',
+    id: 'sugar-ice', area: 'cold', name: 'Sugar won’t dissolve in cold coffee', also: 'iced sweeten honey grainy gritty sugar at bottom sinks syrup melt',
     why: 'Sugar dissolves slowly in anything cold.',
     first: 'Stir the sugar into the hot coffee before you add the ice.',
     then: ['Or make syrup: stir the same amounts of sugar and hot water until it’s clear. It keeps in the fridge.', 'Condensed milk works too.'],

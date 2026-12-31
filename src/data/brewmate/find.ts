@@ -8,7 +8,7 @@ const NO = new Set('no not isnt arent wont doesnt dont cant cannot without never
 const LIGHT: Record<string, number> = { no: 0.35, how: 0.3, why: 0.3, what: 0.2, when: 0.3, where: 0.3, who: 0.3, which: 0.2, make: 0.5, mak: 0.5, made: 0.5, tast: 0.5, drink: 0.4, happen: 0.2, mean: 0.2, use: 0.4, good: 0.4, best: 0.5, stay: 0.4, like: 0.4, lik: 0.4, after: 0.3 };
 const stem = (w: string) => (w.length > 4 ? w.replace(/(ing|ed|es|s|y|e)$/, '') : w.replace(/s$/, ''));
 const tidy = (text: string) => split(text.replace(/[’']/g, ''));
-const root = (w: string) => (NO.has(w) ? 'no' : w === 'whats' ? 'what' : w === 'hows' ? 'how' : stem(w));
+const root = (w: string) => (NO.has(w) ? 'no' : /^(whats|wat|wats|wht)$/.test(w) ? 'what' : w === 'hows' ? 'how' : stem(w));
 
 /** How alike two words look, from 0 to 1, by the pairs of letters they share. Catches long words spelled very wrong. */
 export function alike(a: string, b: string) {

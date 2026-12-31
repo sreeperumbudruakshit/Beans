@@ -3,6 +3,7 @@ import { differences } from '../compare';
 import { finder } from './find';
 import { menu, plain, type Item } from '../coffees/menu';
 import { split } from '../search';
+import { newer } from './questions-more';
 import type { Source } from './sources';
 import { contents, small } from '../tweak';
 
@@ -201,7 +202,7 @@ const drinks: Question[] = menu.filter(({ drink }) => drink.id !== 'espresso').m
     link: ['How to make it', `/${drink.id}/`], drink: drink.id, from: [],
   };
 });
-export const questions: Question[] = topics.flatMap((t) => [...asked, ...drinks].filter((q) => q.topic === t.id));
+export const questions: Question[] = topics.flatMap((t) => [...asked, ...newer, ...drinks].filter((q) => q.topic === t.id));
 export const question = (id: string) => questions.find((q) => q.id === id) ?? pair(id);
 /** The ones to show first, before anything is typed. */
 export const popular = ['foam', 'foam-made', 'how-much', 'arabica-robusta', 'crema', 'ratio', 'caffeine-cup', 'cold-iced'];

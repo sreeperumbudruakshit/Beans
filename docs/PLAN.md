@@ -208,7 +208,7 @@ the coffee machine, and:
   right steps for every other browser. It needs the internet: the owner chose not to have it work offline, which also
   means the app is always up to date.
 - **Brewmate** (`/brewmate/`), with six modes, all on fixed rules:
-  - **Problems:** 98 things that go wrong, with the first thing to do, and similar problems. The search forgives spelling.
+  - **Problems:** 141 things that go wrong, with the first thing to do, and similar problems. The search forgives spelling.
   - **Questions:** short answers with sources, one for every coffee, and the difference between any two.
   - **Suggest a coffee:** from words or taps, out of all 188 coffees. It knows ingredients, countries, nicknames, allergies and vegan drinks, and says what doesn't fit. Alcohol only comes up when someone asks for it.
   - **What can I make?** 107 things to tick, and what one more thing would add. And **Measure for me.**

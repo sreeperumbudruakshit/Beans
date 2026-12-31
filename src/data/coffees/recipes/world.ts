@@ -8,7 +8,7 @@ export const world: Recipe[] = [
     id: 'south-indian',
     time: 'About 25 minutes',
     needs: [
-      { amount: '30 g', what: 'filter coffee powder', why: 'About 80 to 90% coffee and 10 to 20% chicory, a roasted root that makes it darker and thicker. This fills the filter, which makes enough for a few cups.' },
+      { amount: '30 g', what: 'filter coffee powder', why: 'About 80 to 90% coffee and 10 to 20% chicory, a roasted root that makes it darker and thicker. This fills the filter, which makes enough for two cups.' },
       { amount: '120 ml', what: 'water, just off the boil' },
       { amount: 'About {85|1+2} ml', what: 'whole milk', why: 'Don’t water it down.' },
       { amount: 'To taste', what: 'sugar' },

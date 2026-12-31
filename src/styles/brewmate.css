@@ -149,6 +149,7 @@
 .suggest form { margin-top: 18px; }
 .suggest .note, .kitchen .note, .amounts .note { margin-top: 10px; font-size: 16px; }
 .wants { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 18px 0 14px; }
+.suggest form > .chips + .chips { margin-top: 14px; }
 .shelf-name { margin: 24px 0 10px; font-size: 18px; }
 .kitchen .shelf .chips { padding: 2px 0 18px; }
 .kitchen .shelf-name + .chips + .shelf { margin-top: 18px; }

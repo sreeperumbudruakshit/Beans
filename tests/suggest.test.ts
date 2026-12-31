@@ -4,7 +4,7 @@ import { drinks } from '../src/data/coffees/drinks';
 import { menu } from '../src/data/coffees/menu';
 import { recipes } from '../src/data/coffees/recipes';
 import { likesOf, none, nothing, plantMilk, rank, stuff, sweetness, understand } from '../src/data/brewmate/suggest';
-import { places } from '../src/data/brewmate/tastes';
+import { moments, places } from '../src/data/brewmate/tastes';
 
 const best = (typed: string, n = 1) => rank(understand(typed)).slice(0, n).map((p) => p.item.drink.id);
 
@@ -20,6 +20,8 @@ describe('Suggest', () => {
     ['vegan', { vegan: true, dairyFree: true }], ['dairy free', { dairyFree: true }], ['something with orange', { has: ['orange'] }], ['no coconut', { without: ['coconut'] }], ['oat milk', { has: ['oatmilk'] }], ['something from Vietnam', { from: 'vietnam' }], ['strawbery', { has: ['strawberry'] }],
     ['I’m allergic to nuts, something sweet', { allergy: true, without: ['nuts'], sweet: 'sweet' }], ['allergic to eggs and dairy, dessert', { without: ['egg'], dairyFree: true, likes: ['dessert'] }], ['no dairy or nuts, cold', { dairyFree: true, without: ['nuts'], has: [], heat: 'iced' }], ['no nuts and dairy', { dairyFree: true, without: ['nuts'] }], ['allergic to nuts milk and eggs', { without: ['nuts', 'egg'], dairyFree: true }],
     ['nut allergy, want milk', { without: ['nuts'], milk: 'milk' }], ['gluten free', { without: ['gluten'] }], ['no cream', { without: ['cream'], avoid: [] }], ['not creamy', { avoid: ['creamy'], without: [] }], ['with rum', { has: ['rum'], alcohol: true }], ['no mango', { missing: [] }], ['mango', { missing: ['mango'] }], ['lactose intolerant', { dairyFree: true }], ['cant have peanuts', { without: ['peanut'] }], ['I need to wake up', { strength: ['strong'] }], ['something for the evening', { decaf: true }], ['sweeter', { sweet: 'sweet' }],
+    ['surprise me', { moment: 'rare' }], ['something new', { moment: 'rare' }], ['nothing weird', { moment: 'famous' }], ['for a party', { moment: 'guests' }], ['friends are coming over', { moment: 'guests', likes: [] }], ['quick and strong', { moment: 'easy', strength: ['strong'] }], ['pretty and cold', { moment: 'pretty', heat: 'iced' }], ['new to coffee', { strength: ['mild'], sweet: 'sweet' }],
+    ['low calorie', { milk: 'black', sweet: 'plain' }], ['healthy', { milk: 'black', sweet: 'plain' }], ['frozen', { has: ['blended'], heat: 'iced' }], ['for my kids', { child: true }], ['exam tomorrow', { strength: ['strong'] }], ['monsoon rain', { heat: 'hot' }], ['a coffee that doesn’t taste like coffee', { strength: ['mild'], sweet: 'sweet' }], ['not a strong coffee', { strength: ['mild', 'medium'] }],
   ])('%s', (typed, want) => expect(understand(typed)).toMatchObject(want));
   it('finds good matches', () => {
     expect(['iced-caramel', 'iced-mocha', 'cold-coffee']).toContain(best('something cold and sweet, not too strong')[0]);
@@ -58,6 +60,20 @@ describe('Suggest', () => {
   });
   it('calls oat milk what it is', () => { for (const m of menu) expect(!!plantMilk(m), m.drink.id).toBe(['maple-macchiato', 'biscuit-latte', 'brown-sugar-shaken', 'iced-banana-latte', 'iced-coconut-latte', 'iced-ube-latte'].includes(m.drink.id)); });
   it('knows places that are real coffees', () => { for (const p of places) for (const id of p.coffees.split(' ')) expect(menu.some((m) => m.drink.id === id), `${p.id}: ${id}`).toBe(true); });
+  it('knows what suits the moment', () => {
+    for (const m of moments) {
+      const ids = m.coffees?.split(' ') ?? [];
+      expect(new Set(ids).size, m.id).toBe(ids.length);
+      for (const id of ids) expect(menu.some((x) => x.drink.id === id), `${m.id}: ${id}`).toBe(true);
+    }
+    // Quick has to mean quick.
+    for (const id of moments.find((m) => m.id === 'easy')!.coffees!.split(' ')) { const r = recipes.find((x) => x.id === id)!; expect(r.time, id).toMatch(/^About [2-8] minutes$/); expect(r.steps.length, id).toBeLessThanOrEqual(5); }
+    // Something unusual isn't the same coffee every time, and it's never a famous one.
+    const first = [1, 7, 42, 99, 512, 4000].map((seed) => rank({ ...understand('surprise me'), seed })[0].item.drink.id);
+    expect(new Set(first).size).toBeGreaterThan(3);
+    for (const id of first) expect(best('famous', 20)).not.toContain(id);
+    expect(best('kids', 9).every((id) => menu.find((m) => m.drink.id === id)!.strength < 3)).toBe(true);
+  });
   it('only asks for things on the shelves', () => { for (const s of Object.values(stuff)) for (const id of `${s.in} ${s.risk ?? ''}`.trim().split(/\s+/)) expect(things.some((t) => t.id === id) || ['wheat', 'soy'].includes(id), id).toBe(true); });
   it('says when it understood nothing', () => { for (const t of ['', 'hello', 'zzz', 'what is the time', 'pizza', 'coffee', 'money', 'something nice', 'football']) expect(nothing(understand(t)), t).toBe(true); });
 });

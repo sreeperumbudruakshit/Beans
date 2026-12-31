@@ -2,7 +2,7 @@
 import { can, inside, needs, things } from './kitchen';
 import { ALSO, hasMilk, menu, plain, type Item } from '../coffees/menu';
 import { mistakes, sound, split } from '../search';
-import { places, traits, type Like } from './tastes';
+import { moments, places, traits, type Like } from './tastes';
 
 export type { Like };
 export interface Wants {
@@ -17,6 +17,12 @@ export interface Wants {
   without: string[];
   /** One of the places in tastes.ts. */
   from?: string;
+  /** One of the moments in tastes.ts: easy, for guests, pretty, famous or unusual. */
+  moment?: string;
+  /** For a child, so it’s kept mild and comes with a warning. */
+  child?: boolean;
+  /** Any number. It shuffles the unusual ones, so it isn’t the same coffee every time. */
+  seed?: number;
   /** No dairy at all, but oat milk is fine. Vegan leaves out eggs, honey and gelatine too. */
   dairyFree?: boolean;
   vegan?: boolean;
@@ -44,23 +50,27 @@ const FAMOUS = ['latte', 'cappuccino', 'iced-latte', 'flat-white', 'americano', 
 const fame = (id: string) => { const at = FAMOUS.indexOf(id); return at < 0 ? 1 : at / (FAMOUS.length + 1); };
 
 // ---------- understanding what was typed ----------
-type Say = [field: 'heat' | 'milk' | 'sweet' | 'strength' | 'like' | 'alcohol' | 'decaf' | 'has' | 'from' | 'diet', value: string];
+type Say = [field: 'heat' | 'moment' | 'child' | 'milk' | 'sweet' | 'strength' | 'like' | 'alcohol' | 'decaf' | 'has' | 'from' | 'diet', value: string];
 const meanings: [string, Say[]][] = [
-  ['hot warm warming cosy cozy winter steaming chilly rainy', [['heat', 'hot']]],
-  ['iced ice cold chilled cool cooling refreshing summer icy', [['heat', 'iced']]],
+  ['hot warm warming cosy cozy winter steaming chilly rainy rain raining monsoon snow snowing blanket fireplace', [['heat', 'hot']]],
+  ['iced ice cold chilled cool cooling refreshing refresh summer icy sweaty', [['heat', 'iced']]],
   ['milk milky', [['milk', 'milk']]], ['dairy lactose', [['milk', 'milk']]],
   ['black', [['milk', 'black']]],
-  ['mild weak gentle easy beginner delicate soft', [['strength', 'mild']]],
+  ['mild weak gentle beginner delicate soft', [['strength', 'mild']]],
   ['medium balanced normal', [['strength', 'medium']]],
-  ['strong intense bold powerful strongest kick energy tired sleepy awake wake punchy', [['strength', 'strong']]],
+  ['strong intense bold powerful strongest kick energy tired sleepy awake wake punchy exam exams study studying focus concentrate alert deadline driving workout gym', [['strength', 'strong']]],
   ['sweet sugary sugar sweetened syrupy', [['sweet', 'sweet']]],
   ['bitter', [['like', 'bitter']]],
   ['chocolate chocolatey chocolaty chocolates cocoa cacao choco', [['like', 'chocolate']]], ['caramel toffee butterscotch', [['like', 'caramel']]], ['vanilla', [['like', 'vanilla']]],
   ['creamy cream velvety silky', [['like', 'creamy']]], ['foamy foam frothy froth fluffy whipped', [['like', 'foamy']]], ['fizzy sparkling bubbly bubbles soda fizz', [['like', 'fizzy']]],
   ['spiced spicy spice spices', [['like', 'spiced']]], ['light bright clean crisp', [['like', 'light']]], ['fruity fruit fruits', [['like', 'fruity']]], ['nutty', [['like', 'nutty']]], ['floral flowery flower flowers', [['like', 'floral']]], ['tangy sour tart sharp', [['like', 'tangy']]], ['salty salted salt savoury savory', [['like', 'salty']]], ['smooth mellow', [['like', 'smooth']]],
-  ['rich thick heavy full', [['like', 'rich']]], ['small short little tiny quick', [['like', 'small']]], ['big large long tall huge', [['like', 'big']]],
+  ['rich thick heavy full', [['like', 'rich']]], ['small short little tiny', [['like', 'small']]], ['big large long tall huge', [['like', 'big']]],
   ['dessert pudding treat indulgent', [['like', 'dessert'], ['sweet', 'sweet']]],
   ['alcohol alcoholic boozy booze cocktail cocktails liquor spirits', [['alcohol', 'yes']]],
+  ['frozen slushy slush slushie frosty', [['has', 'blended'], ['heat', 'iced']]],
+  // Black and without sugar is the one that’s nearly nothing but coffee.
+  ['diet dieting healthy health diabetic diabetes', [['milk', 'black'], ['sweet', 'plain']]],
+  ['kids kid child children toddler son daughter', [['child', 'yes']]],
   ['vegan', [['diet', 'vegan']]], ['allergy', [['diet', 'allergy']]],
   ['decaf decaffeinated caffeine sleep bedtime night evening', [['decaf', 'yes']]],
 ];
@@ -87,12 +97,13 @@ const isIn = (id: string, key: string, careful = false) => { const list = carefu
 const MISSING = new Set('apple mango melon watermelon lychee kiwi pear plum apricot guava papaya grape grapes fig dates marshmallow marshmallows oreo turmeric haldi hemp protein collagen gin wine beer champagne'.split(' '));
 
 const dictionary = new Map<string, Say[]>([
+  ...moments.flatMap((m) => m.words.split(' ').map((w) => [w, [['moment', m.id]]] as [string, Say[]])),
   ...meanings.flatMap(([list, says]) => list.split(' ').map((w) => [w, says] as [string, Say[]])),
   ...Object.entries(stuff).flatMap(([key, s]) => s.words.split(' ').filter(Boolean).map((w) => [w, [['has', key], ...(s.spirit ? [['alcohol', 'yes']] : [])] as Say[]] as [string, Say[]])),
   ...places.flatMap((p) => p.words.split(' ').map((w) => [w, [['from', p.id]]] as [string, Say[]])),
 ]);
 /** Words from names and nicknames that belong to only a few coffees. Everyday words are left out. */
-const COMMON = new Set('new and the con with for hot red two del like easy make made coffee caffe cafe drink water free beer sea half order spread'.split(' '));
+const COMMON = new Set('new and the con with for hot red two del like easy make made coffee caffe cafe drink water free beer sea half order spread over coming'.split(' '));
 const hints = new Map<string, { name: string[]; also: string[] }>();
 for (const { drink } of menu) for (const [kind, text] of [['name', drink.name], ['also', ALSO[drink.id] ?? '']] as const) for (const w of new Set(split(text))) {
   if (w.length < 3 || COMMON.has(w)) continue;
@@ -111,6 +122,10 @@ function nearest(w: string, list: Iterable<string>) {
 const phrases: [RegExp, string][] = [
   [/\b(hot|warm|sunny) (day|weather|afternoon|outside|morning)s?\b|\b(hot|warm|sunny) (and \w+ )?outside\b/g, ' iced '], [/\b(cold|chilly|rainy|snowy|freezing) (day|weather|morning|evening|night|outside)s?\b/g, ' hot '],
   [/\bwhipped coffee\b/g, ' dalgona '], [/\bice cream\b/g, ' icecream dessert '], [/\bpassion fruit\b/g, ' passionfruit '], [/\bginger beer\b/g, ' gingerbeer '], [/\bbubble tea\b/g, ' boba '], [/\birish cream\b/g, ' irishcream '], [/\bhong kong\b/g, ' hongkong '], [/\b(oat|almond) milk\b/g, ' $1milk '], [/\b(soy|soya|plant|plant based|non dairy|nut) milk\b/g, ' plantmilk '], [/\bcoconut milk\b/g, ' coconut '], [/\bcoconut water\b/g, ' coconutwater '], [/\b(double|single) (espresso|shot)\b/g, ' espresso '], [/\bcondensed milk\b/g, ' condensed '], [/\bnew to coffee\b|\bfirst (coffee|time)\b|\b(dont|do not) (really )?(like|drink) coffee\b/g, ' mild sweet '], [/\bwake me up\b|\bneed to wake\b/g, ' strong '],
+  // Taste words that say the opposite of what they name.
+  [/\b(doesnt|dont|does not|not|without|hides?|hate) (really )?(tast(e|es|ing)|the taste|like|the flavou?r)? ?(of |like |the taste of )?(too )?coffee( tasting| taste| flavou?r)?\b/g, ' mild sweet '],
+  [/\b(no|low|lower|less|zero|fewer|without|few) (in )?(calories|calorie|carbs?|fat)\b/g, ' diet '],
+  [/\b(something|anything|try) (new|different|else)\b/g, ' unusual '], [/\b(not|less) (famous|popular|common|well known)\b/g, ' unusual '], [/\bcoming (over|round)\b/g, ' '], [/\bwell known\b|\bmost (popular|famous)\b/g, ' famous '],
   [/\bafter (dinner|lunch|food)\b/g, ' small '], [/\bbefore bed\b|\bcant sleep\b/g, ' decaf '], [/\bcaffeine free\b|\b(no|less|low|without|little) caffeine\b/g, ' decaf '], [/\b(lots|plenty|full) of caffeine\b|\bmore caffeine\b/g, ' strong '],
   [/\b(dairy|lactose|milk) free\b/g, ' no dairy '], [/\blactose intoleran(t|ce)\b/g, ' allergy no dairy '], [/\bplant based\b/g, ' vegan '], [/\bsugar free\b/g, ' not sweet '],
   [/\ballergic to\b|\ballergy to\b|\bcant (have|eat|drink)\b/g, ' allergy no '], [/\b(\w+) (allergy|allergies|allergic|intolerant|intolerance)\b/g, ' allergy no $1 '], [/\b(\w+) free\b/g, ' no $1 '],
@@ -121,7 +136,7 @@ const phrases: [RegExp, string][] = [
 const NOT = new Set(['no', 'not', 'without', 'less', 'never', 'nothing', 'dont', 'isnt', 'hate', 'avoid', 'doesnt', 'cant', 'nor']), THROUGH = new Set('too very so much any a an the really want like to be that is really overly or with taste tastes it of have'.split(' '));
 
 export const none = (): Wants => ({ likes: [], avoid: [], has: [], without: [], hints: [], missing: [] });
-export const nothing = (w: Wants) => !w.heat && !w.milk && !w.strength && !w.sweet && !w.likes.length && !w.avoid.length && !w.tool && !w.noMachine && !w.alcohol && !w.decaf && !w.same && !w.has.length && !w.without.length && !w.hints.length && !w.from && !w.dairyFree && !w.vegan;
+export const nothing = (w: Wants) => !w.heat && !w.milk && !w.strength && !w.sweet && !w.likes.length && !w.avoid.length && !w.tool && !w.noMachine && !w.alcohol && !w.decaf && !w.same && !w.has.length && !w.without.length && !w.hints.length && !w.from && !w.dairyFree && !w.vegan && !w.moment && !w.child;
 /** Every coffee's name, the longest first, so "iced latte" isn't read as "latte". */
 const named = menu.map((m) => ({ id: m.drink.id, name: split(m.drink.name).join(' ') })).sort((a, b) => b.name.length - a.name.length);
 /** Names that are also ordinary words. They only count alone, or after "like a". */
@@ -164,11 +179,14 @@ export function understand(typed: string): Wants {
       else if (off && w === 'cream') add(want.without, 'cream');
       else if (field === 'heat') want.heat = (value === 'hot') !== off ? 'hot' : 'iced';
       else if (field === 'milk') want.milk = (value === 'milk') !== off ? 'milk' : 'black';
-      else if (field === 'sweet') want.sweet = off ? 'plain' : 'sweet';
+      else if (field === 'sweet') want.sweet = off !== (value === 'plain') ? 'plain' : 'sweet';
       else if (field === 'strength') want.strength = off ? (['mild', 'medium', 'strong'] as const).filter((s) => s !== value && !(value === 'medium')) : [value as 'mild'];
       else if (field === 'alcohol') want.alcohol = !off;
       else if (field === 'has') add(off ? want.without : want.has, value);
       else if (field === 'from') { if (!off) want.from = value; }
+      // “Not weird” and “nothing fancy” want one that people know.
+      else if (field === 'moment') { if (!off) want.moment = value; else if (value === 'rare') want.moment = 'famous'; }
+      else if (field === 'child') { if (!off) want.child = true; }
       else if (field === 'diet') { if (value === 'allergy') want.allergy = true; else { want.dairyFree = true; if (value === 'vegan') want.vegan = true; } }
       else if (field === 'decaf') want.decaf = true;
       else add(off ? want.avoid : want.likes, value as Like);
@@ -202,6 +220,9 @@ function reach(m: Item, w: Wants) {
   return can(m.drink.id, new Set(all.filter((t) => t !== 'instant' && (w.tool ? !tools.includes(t) || t === w.tool || t === 'blender' : t !== 'machine')))) || (!w.tool && can(m.drink.id, new Set(all.filter((t) => t !== 'machine'))));
 }
 
+/** 0 to 4, different for each coffee and each seed. */
+const shuffle = (id: string, seed = 0) => { let n = seed; for (const c of id) n = (n * 31 + c.charCodeAt(0)) % 9973; return (n % 100) / 25; };
+
 /** Every coffee, the best match first. `points` says what fits and, honestly, what doesn't. */
 export function rank(w: Wants, skip: Set<string> = new Set()): Pick[] {
   const base = w.same ? menu.find((m) => m.drink.id === w.same) : undefined;
@@ -219,6 +240,12 @@ export function rank(w: Wants, skip: Set<string> = new Set()): Pick[] {
     if (w.milk) judge((milky(item) || !!plant) === (w.milk === 'milk'), 12, w.milk === 'milk' ? `With ${plant?.toLowerCase() ?? 'milk'}` : 'No milk', plant ? `Has ${plant.toLowerCase()}` : milky(item) ? 'Has milk or cream' : 'No milk in it');
     if (w.strength) { const s = STRENGTH[strength], ok = (w.strength as string[]).includes(s), off = Math.min(...w.strength.map((x) => Math.abs(STRENGTH.indexOf(x) - strength))); judge(ok, 7, cap(s), cap(s)); if (off > 1) score -= 5; }
     if (w.sweet) { const ok = w.sweet === 'sweet' ? sweet === 2 : sweet < 2; judge(ok, 9, w.sweet === 'sweet' ? 'Sweet' : 'Not sweet', w.sweet === 'sweet' ? 'Not very sweet, but you can add sugar' : 'Sweet'); if (w.sweet === 'plain' && !sweet) score += 1; if (w.sweet === 'sweet' && sweet) score += 1; }
+    if (w.moment) {
+      const { id, yes, no, coffees } = moments.find((x) => x.id === w.moment)!;
+      judge(coffees ? coffees.split(' ').includes(drink.id) : fame(drink.id) < 0.5, 14, yes, no);
+      if (id === 'rare') score += shuffle(drink.id, w.seed);
+    }
+    if (w.child && strength > 1) score -= 9;
     for (const l of w.likes) judge(likes.includes(l), 8, WORD[l], `Not ${WORD[l].toLowerCase()}`);
     for (const l of w.avoid) judge(!likes.includes(l), 8, `Not ${WORD[l].toLowerCase()}`, WORD[l]);
     // Juice, bubbles and salt surprise people who didn't ask for them.

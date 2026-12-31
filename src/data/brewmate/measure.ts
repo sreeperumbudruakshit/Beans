@@ -3,7 +3,7 @@
 //     https://sca.coffee/s/SCA_Standard_310-2021.pdf (55 g), and most home guides say 60 to 65 g
 //   Moka pots: the size sets everything. Water for each size, and about 1 g of coffee for 10 ml of water:
 //     https://www.homegrounds.co/moka-pot-sizes/ and https://honestcoffeeguide.com/coffee-to-water-ratio-calculator/
-export type Way = 'french-press' | 'pour-over' | 'drip' | 'aeropress' | 'moka-pot' | 'cold-brew' | 'turkish';
+export type Way = 'french-press' | 'pour-over' | 'drip' | 'aeropress' | 'moka-pot' | 'cold-brew' | 'turkish' | 'south-indian' | 'vietnamese' | 'siphon' | 'cowboy-coffee';
 export interface Method {
   /** Also the id of its coffee page. */
   id: Way;
@@ -13,6 +13,8 @@ export interface Method {
   keeps: number;
   /** The most water it can take in one go, in ml. */
   most?: number;
+  /** It makes one cup at a time, whatever the size. */
+  single?: true;
   /** What to call one, and the sizes to choose from in ml. With one size there is nothing to choose. */
   cup: [one: string, many: string];
   sizes: { name: string; ml: number }[];
@@ -26,9 +28,14 @@ export const methods: Method[] = [
   { id: 'french-press', name: 'French press', dose: 60, keeps: 7 / 3, most: 1000, cup: MUG, sizes: MUGS, heat: '93 to 96 °C', grind: 'Coarse, like sea salt', time: () => '4 minutes', tip: 'Pour it all out once it’s pressed. Coffee left inside goes on brewing.' },
   { id: 'pour-over', name: 'Pour-over', dose: 62.5, keeps: 2, most: 600, cup: MUG, sizes: MUGS, heat: 'About 95 °C', grind: 'Medium-fine, like table salt', time: (w) => (w <= 300 ? '2½ to 3 minutes' : '3 to 4 minutes'), tip: 'Wet all of the coffee with a little of the water first, and wait 30 seconds.' },
   { id: 'drip', name: 'Filter machine', dose: 60, keeps: 7 / 3, most: 1250, cup: MUG, sizes: MUGS, heat: 'Cold, into the tank', grind: 'Medium, like sand', time: () => 'The machine decides', tip: 'Take the jug off the hot plate as soon as it’s done.' },
-  { id: 'aeropress', name: 'AeroPress', dose: 18 / 0.21, keeps: 25 / 18, most: 210, cup: MUG, sizes: [{ name: 'Cup', ml: 185 }], heat: '85 to 95 °C', grind: 'Medium-fine', time: () => '2 minutes a cup', tip: 'Press slowly, and stop when it hisses.' },
+  { id: 'aeropress', name: 'AeroPress', dose: 18 / 0.21, keeps: 25 / 18, most: 210, cup: MUG, sizes: [{ name: 'Cup', ml: 185 }], single: true, heat: '85 to 95 °C', grind: 'Medium-fine', time: () => '2 minutes a cup', tip: 'Press slowly, and stop when it hisses.' },
   { id: 'cold-brew', name: 'Cold brew', dose: 20 / 0.22, keeps: 2, cup: ['glass', 'glasses'], sizes: [{ name: 'Small glass', ml: 120 }, { name: 'Tall glass', ml: 180 }, { name: 'Big glass', ml: 260 }], heat: 'Cold', grind: 'Coarse, like raw sugar', time: () => '18 hours, or 24 in the fridge', tip: 'This leaves room for ice in the glass. It keeps for a few days in the fridge.' },
   { id: 'turkish', name: 'Turkish pot', dose: 100, keeps: 5 / 7, most: 280, cup: ['small cup', 'small cups'], sizes: [{ name: 'Small cup', ml: 65 }], heat: 'Cold, heated slowly', grind: 'As fine as cocoa powder', time: () => 'Slowly, until it foams', tip: 'Take it off the heat when the foam rises, before it boils.' },
+  // 30 g and 120 ml give about 60 ml of decoction, because each gram keeps about 2 ml. The iced one's recipe says the same.
+  { id: 'south-indian', name: 'South Indian filter', dose: 250, keeps: 2, cup: ['tumbler', 'tumblers'], sizes: [{ name: 'Decoction', ml: 30 }], heat: 'Just off the boil', grind: 'Fine, sold as filter coffee powder', time: () => '15 to 20 minutes to drip', tip: 'That’s 30 ml of decoction each. Add about 90 ml of hot milk to every one, and sugar if you like.' },
+  { id: 'vietnamese', name: 'Vietnamese phin', dose: 14 / 0.12, keeps: 15 / 7, single: true, cup: ['phin', 'phins'], sizes: [{ name: 'Cup', ml: 90 }], heat: 'Just off the boil', grind: 'Fairly coarse', time: () => '4 to 5 minutes to drip', tip: 'Wet the coffee with a splash first, and wait 30 seconds. Each cup takes 2 tablespoons of condensed milk.' },
+  { id: 'siphon', name: 'Siphon', dose: 17 / 0.24, keeps: 30 / 17, most: 600, cup: MUG, sizes: MUGS, heat: 'Hot, from the kettle', grind: 'Medium, a little finer than sand', time: () => '60 to 90 seconds, then it drains', tip: 'Wipe the glass dry before you heat it, and check the size of yours. Many hold 3 small cups.' },
+  { id: 'cowboy-coffee', name: 'Just a pan', dose: 20 / 0.235, keeps: 1.75, cup: MUG, sizes: MUGS, heat: 'Boiled, then rested for 30 seconds', grind: 'Medium-coarse', time: () => '4 minutes', tip: 'Sprinkle a splash of cold water on top so the grounds sink, then pour slowly.' },
   { id: 'moka-pot', name: 'Moka pot', dose: 100, keeps: 0, cup: ['pot', 'pots'], sizes: [], heat: 'Hot, up to just below the valve', grind: 'Medium-fine, like table salt', time: () => 'Until it starts to hiss', tip: 'Fill the basket level, and don’t press it down. These are close, but your pot decides.' },
 ];
 /** Moka pots are sold by "cups", which are small espresso cups. */
@@ -45,7 +52,7 @@ const near = (water: number) => round(water, water < 100 ? 5 : 10);
 export function amounts(m: Method, cups: number, ml: number, by: number): Amounts {
   const perMl = (m.dose * by) / 1000, water = (cups * ml) / (1 - perMl * m.keeps);
   // Rounding a full brewer up a few ml shouldn't ask for a second go.
-  const goes = m.id === 'aeropress' ? cups : m.most ? Math.ceil((water - 15) / m.most) : 1, each = { coffee: Math.round((water * perMl) / goes), water: near(water / goes) };
+  const goes = m.single ? cups : m.most ? Math.ceil((water - 15) / m.most) : 1, each = { coffee: Math.round((water * perMl) / goes), water: near(water / goes) };
   return { coffee: each.coffee * goes, water: each.water * goes, spoons: spoons(each.coffee * goes), goes, each };
 }
 export function pot(cups: number): Amounts { const p = pots.find((x) => x.cups === cups)!, coffee = Math.round(p.water / 10); return { coffee, water: p.water, spoons: spoons(coffee), goes: 1, each: { coffee, water: p.water } }; }

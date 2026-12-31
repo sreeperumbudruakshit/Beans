@@ -3,13 +3,15 @@
 import type { Gear } from '../care';
 import { finder } from './find';
 import { more } from './problems-more';
+import { treats } from './problems-treats';
 import type { Source } from './sources';
 import type { Taste } from './espresso';
 
-export type Area = 'taste' | 'espresso' | 'milk' | 'filter' | 'press' | 'aeropress' | 'moka' | 'cold' | 'grinder' | 'machine' | 'beans' | 'cup' | 'more' | 'you';
+export type Area = 'taste' | 'espresso' | 'milk' | 'filter' | 'press' | 'aeropress' | 'moka' | 'cold' | 'treats' | 'fruity' | 'grinder' | 'machine' | 'beans' | 'cup' | 'more' | 'you';
 export const areas: { id: Area; name: string }[] = [
   { id: 'taste', name: 'Taste' }, { id: 'espresso', name: 'Espresso' }, { id: 'milk', name: 'Milk' }, { id: 'filter', name: 'Pour-over and filter' }, { id: 'press', name: 'French press' },
-  { id: 'aeropress', name: 'AeroPress' }, { id: 'moka', name: 'Moka pot' }, { id: 'cold', name: 'Cold coffee' }, { id: 'grinder', name: 'Grinder' }, { id: 'machine', name: 'Espresso machine' }, { id: 'beans', name: 'Beans' },
+  { id: 'aeropress', name: 'AeroPress' }, { id: 'moka', name: 'Moka pot' }, { id: 'cold', name: 'Cold coffee' }, { id: 'fruity', name: 'Fruity, fizzy and blended' }, { id: 'treats', name: 'Syrups, cream and toppings' },
+  { id: 'grinder', name: 'Grinder' }, { id: 'machine', name: 'Espresso machine' }, { id: 'beans', name: 'Beans' },
   { id: 'cup', name: 'In the cup' }, { id: 'more', name: 'Instant, pods and small pots' }, { id: 'you', name: 'How it makes you feel' },
 ];
 
@@ -409,7 +411,7 @@ const main: Problem[] = [
   },
 ];
 /** In the order of the areas, so each area reads from its commonest problem to its rarest. */
-export const problems: Problem[] = areas.flatMap((a) => [...main, ...more].filter((p) => p.area === a.id));
+export const problems: Problem[] = areas.flatMap((a) => [...main, ...more, ...treats].filter((p) => p.area === a.id));
 export const problem = (id: string) => problems.find((p) => p.id === id);
 
 // ---------- finding one ----------

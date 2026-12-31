@@ -10,7 +10,7 @@ and fills with the right amounts.
 - **Pour any coffee.** Each one has its own cup, recipe, taste and history.
 - **Make it your way.** Stronger, milkier, foamier or bigger. The cup and the recipe change with you.
 - **Use the coffee machine.** Grind, press, set the pressure and pull a shot. See why it turned out sour or bitter.
-- **Ask Brewmate.** 98 coffee problems, 170 questions, and a search that forgives spelling. No AI, so it's fast.
+- **Ask Brewmate.** 98 coffee problems, 323 questions, and a search that forgives spelling. No AI, so it's fast.
 - **Make your own** from an empty cup, and find out what you made.
 - **Read the guides**: why coffee tastes sour, how to foam milk, which grind to use, and more.
 - **Compare** two coffees, or see the **family tree** of all of them.

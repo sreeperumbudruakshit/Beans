@@ -137,6 +137,7 @@
 .advice .from { opacity: 0.85; }
 .points { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 16px; }
 .points li { display: flex; gap: 7px; font-weight: 600; }
+.points + p { margin-top: 14px; }
 .points i { font-style: normal; color: var(--card); }
 
 /* Choices to tap */
@@ -149,6 +150,9 @@
 .suggest .note, .kitchen .note, .amounts .note { margin-top: 10px; font-size: 16px; }
 .wants { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 18px 0 14px; }
 .shelf-name { margin: 24px 0 10px; font-size: 18px; }
+.kitchen .shelf .chips { padding: 2px 0 18px; }
+.kitchen .shelf-name + .chips + .shelf { margin-top: 18px; }
+.kitchen .ticked { font-size: 15.5px; }
 .kitchen .count { margin-top: 34px; font-size: 25px; }
 .away { display: grid; gap: 8px; }
 .away li { padding: 13px 18px 5px; border-radius: 18px; background: color-mix(in srgb, var(--ink) 9%, transparent); line-height: 1.4; }

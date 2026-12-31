@@ -37,7 +37,7 @@ export const hasMilk = (d: Drink) => d.layers.some((l) => /condensed milk|irish 
 /** Text for searching: small letters, no accents. */
 export const plain = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 /** Other words people look for. These aren't shown anywhere. */
-const ALSO: Record<string, string> = {
+export const ALSO: Record<string, string> = {
   espresso: 'short black', americano: 'black coffee', cortado: 'gibraltar', drip: 'filter black coffee', 'pour-over': 'v60 hario chemex filter black coffee', 'french-press': 'cafetiere plunger press pot',
   'moka-pot': 'stovetop espresso bialetti percolator', siphon: 'syphon vacuum pot', turkish: 'greek coffee cezve ibrik', 'south-indian': 'filter kaapi madras kumbakonam', vietnamese: 'ca phe sua da phin',
   qahwa: 'gahwa', frappe: 'cold coffee', 'iced-latte': 'cold coffee', dalgona: 'whipped', 'cafe-cubano': 'cuban', 'cold-brew': 'black coffee',

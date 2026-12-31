@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { vessels } from '../src/data/coffees/vessels';
 import { fitCup, liftOf, project } from '../src/engine/view';
@@ -15,5 +16,14 @@ describe('Cups on phones', () => {
   it('keep their size when there’s room', () => {
     expect(fitCup(vessels['espresso-glass'], 0, 400, 380).size).toBe(380);
     expect(fitCup(vessels['latte-glass'], 0, 300, 380).size).toBeLessThan(380);
+  });
+});
+
+describe('The sheet on phones', () => {
+  it('is never hidden by the fade that’s meant for wide screens', () => {
+    // It once opened unseen near the end of the homepage's menu, and blocked every tap.
+    const faded = readFileSync('src/styles/menu.css', 'utf8').split('\n').filter((line) => /\.side\b[^{]*\{[^}]*opacity: 0/.test(line));
+    expect(faded.length).toBeGreaterThan(0);
+    for (const line of faded) expect(line).toMatch(/^@media \(min-width: 900px\)/);
   });
 });

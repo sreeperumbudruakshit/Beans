@@ -210,8 +210,8 @@ the coffee machine, and:
 - **Brewmate** (`/brewmate/`), with six modes, all on fixed rules:
   - **Problems:** 98 things that go wrong, with the first thing to do, and similar problems. The search forgives spelling.
   - **Questions:** short answers with sources, one for every coffee, and the difference between any two.
-  - **Suggest a coffee:** from words or taps. It says what doesn't fit.
-  - **What can I make?** and **Measure for me.**
+  - **Suggest a coffee:** from words or taps, out of all 188 coffees. It knows ingredients, countries, nicknames, allergies and vegan drinks, and says what doesn't fit. Alcohol only comes up when someone asks for it.
+  - **What can I make?** 107 things to tick, and what one more thing would add. And **Measure for me.**
   - **Fix my espresso** (version 1). Asks about a real espresso, one question at a time, and gives the one
   thing to change. There's no typing. It uses fixed rules, not an AI model, so it's free to run and can't make
   things up. It remembers the last shot in the visitor's own browser and compares the next one with it. It can

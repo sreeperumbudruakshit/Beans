@@ -1,7 +1,8 @@
 // Suggesting a coffee. What someone types lights up the same choices they could have tapped.
 import { instead } from '../../data/brewmate/kitchen';
 import { menu } from '../../data/coffees/menu';
-import { none, nothing, rank, understand, type Like, type Pick, type Wants } from '../../data/brewmate/suggest';
+import { none, nothing, rank, RISKY, sayStuff, understand, WORD, type Like, type Pick, type Wants } from '../../data/brewmate/suggest';
+import { places } from '../../data/brewmate/tastes';
 import { $, fill, html, reveal, said, showCup, smallCup, type Mode } from './shared';
 
 /** Taps win over words, until new words say something about the same thing. */
@@ -14,7 +15,7 @@ const choices: { field: Field; name: string; options: [string, string][] }[] = [
   { field: 'strength', name: 'Strength', options: [['mild', 'Mild'], ['medium', 'Medium'], ['strong', 'Strong']] },
   { field: 'sweet', name: 'Sweetness', options: [['sweet', 'Sweet'], ['plain', 'Not sweet']] },
 ];
-const tastes: [Like, string][] = [['chocolate', 'Chocolate'], ['caramel', 'Caramel'], ['vanilla', 'Vanilla'], ['creamy', 'Creamy'], ['foamy', 'Foamy'], ['smooth', 'Smooth'], ['light', 'Light'], ['rich', 'Rich'], ['spiced', 'Spiced'], ['fizzy', 'Fizzy'], ['dessert', 'Like a dessert']];
+const tastes: [Like, string][] = [['chocolate', 'Chocolate'], ['caramel', 'Caramel'], ['vanilla', 'Vanilla'], ['nutty', 'Nutty'], ['fruity', 'Fruity'], ['creamy', 'Creamy'], ['foamy', 'Foamy'], ['smooth', 'Smooth'], ['light', 'Light'], ['rich', 'Rich'], ['spiced', 'Spiced'], ['fizzy', 'Fizzy'], ['dessert', 'Like a dessert']];
 const about = JSON.parse($('#tastes-of').textContent!) as Record<string, string>;
 
 const value = (field: Field) => (field in taps ? taps[field] : field === 'strength' ? words.strength?.length === 1 ? words.strength[0] : undefined : words[field]);
@@ -28,8 +29,10 @@ function wants(): Wants {
 /** The things it understood that have no button to light up. */
 function heard(w: Wants) {
   const like = w.same && menu.find((m) => m.drink.id === w.same)!.drink.name, strong = w.strength && w.strength.length > 1 && !('strength' in taps);
-  const parts = [like && `like ${/^[aeiou]/i.test(like) ? 'an' : 'a'} ${like}`, w.noMachine && 'no espresso machine', w.tool && 'only with what you have', w.alcohol && 'with alcohol', strong && `${w.strength!.join(' or ')}`, ...w.avoid.map((l) => `not ${l === 'dessert' ? 'like a dessert' : l}`)].filter(Boolean);
-  return parts.length ? `Got it: ${parts.join(', ')}.` : '';
+  const unlit = w.likes.filter((l) => !tastes.some(([id]) => id === l)).map((l) => WORD[l].toLowerCase());
+  const parts = [like && `like ${/^[aeiou]/i.test(like) ? 'an' : 'a'} ${like}`, ...w.has.map((h) => (h === 'blended' ? h : `with ${sayStuff(h)}`)), w.from && `from ${places.find((p) => p.id === w.from)!.name}`, ...w.hints.map((h) => `“${h}”`), ...unlit, w.vegan ? 'vegan' : w.dairyFree && 'no dairy', ...w.without.map((h) => `no ${sayStuff(h).replace(/^a /, '')}`), w.noMachine && 'no espresso machine', w.tool && 'only with what you have', w.alcohol && 'with alcohol', strong && `${w.strength!.join(' or ')}`, ...w.avoid.map((l) => `not ${l === 'dessert' ? 'like a dessert' : l}`)].filter(Boolean);
+  const none = w.missing.length ? `No coffee here has ${w.missing.join(' or ')} in it.` : '';
+  return [parts.length ? `Got it: ${parts.join(', ')}.` : '', none].filter(Boolean).join(' ');
 }
 
 const line = ({ item, points }: Pick) => { const miss = points.find((p) => !p.good); return miss ? miss.text : item.drink.tagline; };
@@ -40,6 +43,8 @@ function answer(moved: boolean) {
   let found = rank(w, skip);
   // Every coffee has been turned down, so it starts again.
   if (!found.length) { skip.clear(); found = rank(w); }
+  // Allergies are never bent to find something.
+  if (!found.length) { clear(); shown = true; $('.pick', page!).replaceChildren(html('<p class="status" role="status">Nothing on the menu fits all of that safely. Take something away and try again.</p>')); return; }
   const [best] = found, { drink } = best.item, spot = $('.pick', page!), missed = best.points.some((p) => !p.good);
   shown = true;
   const surprise = nothing(w);
@@ -49,6 +54,8 @@ function answer(moved: boolean) {
     <p class="why">${about[drink.id]}</p>
     ${best.points.length ? `<ul class="points">${best.points.map((p) => `<li class="${p.good ? 'yes' : 'no'}"><i aria-hidden="true">${p.good ? '✓' : '✗'}</i>${p.text}</li>`).join('')}</ul>` : ''}
     ${w.noMachine && instead(drink.id, new Set(['moka'])) ? '<p>Without an espresso machine, use strong coffee from a moka pot. It’s a little lighter.</p>' : ''}
+    ${w.allergy || w.without.some((h) => RISKY.has(h)) ? '<p>If you have an allergy, read every label. Syrups, sauces and chocolate can hide things.</p>' : ''}
+    ${w.vegan || w.dairyFree || w.has.includes('plantmilk') || w.has.includes('oatmilk') ? '<p>Most milky coffees work with oat milk too. One made for coffee foams best.</p>' : ''}
     ${w.decaf ? '<p>Any coffee can be made with decaf beans. Nothing else changes.</p>' : ''}
     <div class="spot"></div>
     <p class="actions"><a class="button" href="/${drink.id}/">How to make it</a><button type="button" class="link">Not this one</button></p></section>`);
@@ -66,7 +73,7 @@ function light() {
   for (const b of page!.querySelectorAll<HTMLElement>('[data-field]')) b.setAttribute('aria-pressed', String(value(b.dataset.field as Field) === b.dataset.value));
   for (const b of page!.querySelectorAll<HTMLElement>('[data-like]')) b.setAttribute('aria-pressed', String(liked(b.dataset.like as Like)));
   const w = wants(), known = heard(w);
-  $('.status', page!).textContent = typed && nothing(words) ? 'I don’t know those words yet. Tap what you like instead.' : known;
+  $('.status', page!).textContent = typed && nothing(words) && !words.missing.length ? 'I don’t know those words yet. Tap what you like instead.' : known;
   $('.go', page!).textContent = nothing(w) ? 'Surprise me' : 'Suggest a coffee';
   $('.clear', page!).hidden = nothing(w) && !typed;
 }
@@ -104,7 +111,7 @@ function build() {
       if (typed) return light();
       // A surprise is a different one each time.
       skip = new Set(menu.map((m) => m.drink.id));
-      const open = menu.filter((m) => m.drink.id !== 'irish-coffee' && m.drink.id !== last);
+      const open = menu.filter((m) => m.group !== 'alcohol' && m.drink.id !== last);
       last = open[Math.floor(Math.random() * open.length)].drink.id;
       skip.delete(last);
     }
@@ -119,6 +126,8 @@ export const suggest: Mode = {
   open() {
     if (!page) build();
     fill(page!);
-    if (shown) { const name = $('#card').textContent; showCup(menu.find((m) => m.drink.name === name)!.drink); } else showCup(menu.find((m) => m.drink.id === 'latte')!.drink);
+    const name = document.querySelector('#card')?.textContent;
+    if (shown && name) showCup(menu.find((m) => m.drink.name === name)!.drink);
+    else showCup(menu.find((m) => m.drink.id === 'latte')!.drink);
   },
 };

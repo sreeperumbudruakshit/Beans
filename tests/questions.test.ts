@@ -8,7 +8,7 @@ describe('Questions', () => {
   it('are complete, and every link goes somewhere', () => {
     expect(new Set(questions.map((q) => q.id)).size).toBe(questions.length);
     expect(questions.filter((q) => q.topic !== 'drinks').length).toBeGreaterThanOrEqual(100);
-    const pages = new Set([...menu.map((i) => `/${i.drink.id}/`), '/machine/', '/care/', '/compare/']);
+    const pages = new Set([...menu.map((i) => `/${i.drink.id}/`), '/machine/', '/care/', '/compare/', '/menu/']);
     for (const q of questions) {
       expect(q.name, q.id).toMatch(/[?.]$/);
       expect(q.answer.length, q.id).toBeGreaterThan(30);
@@ -35,6 +35,7 @@ describe('Questions', () => {
     ['is coffee healthy', 'healthy'], ['coffee while pregnant', 'pregnant'], ['pregnent', 'pregnant'], ['how to store beans', 'store'], ['what is a cortado', 'about-cortado'], ['capuccino recipe', 'about-cappuccino'], ['how do i make a flat white', 'about-flat-white'],
     ['what is chickory', 'chicory'], ['portafiltr', 'portafilter'], ['porta filter', 'portafilter'], ['why is my coffee bitter', 'bitter-why'], ['micro foam', 'microfoam'], ['how is instant coffee made', 'instant-made'], ['decaf', 'decaf-made'],
     ['which country drinks most coffee', 'most-drunk'], ['burr grinder', 'burr-blade'], ['how much coffee per cup', 'ratio'], ['can kids drink coffee', 'children'], ['best milk for latte', 'best-milk'], ['cold brew vs iced coffee', 'cold-iced'], ['late nite coffee', 'before-bed'],
+    ['which coffees are vegan', 'which-vegan'], ['nut allergy', 'which-nuts'], ['which coffees have alcohol', 'which-alcohol'], ['will lemon curdle milk', 'juice-milk'], ['what is jaggery', 'jaggery'], ['what is boba', 'pearls'], ['how to make syrup at home', 'home-syrup'], ['is raw egg in coffee safe', 'raw-egg'], ['what is decoction', 'decoction'], ['evaporated milk', 'evaporated'], ['cold foam', 'cold-foam'], ['what is oat milk best', 'plant-milk'], ['bubble tea coffee', 'about-coffee-boba'], ['mont blanc', 'about-mont-blanc'],
   ])('“%s”', (typed, id) => { expect(ask(typed).found.slice(0, 2).map((q) => q.id)).toContain(id); });
   it('answers the difference between any two coffees', () => {
     expect(ask('latte vs cappuccino').found[0].id).toBe('vs-latte-cappuccino');

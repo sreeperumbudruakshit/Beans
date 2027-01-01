@@ -2,11 +2,12 @@
 // work and every answer linkable. Each mode is in mate/, and its rules are in data/.
 import { espresso } from './brewmate/espresso';
 import { kitchen } from './brewmate/kitchen';
+import { reply, type Section } from '../data/brewmate/start';
 import { rows, searchBox, understood } from './brewmate/library';
 import { problemList, problemsMode, questionList, questionsMode } from './brewmate/lookup';
 import { measure } from './brewmate/measure';
-import { $, fill, html, narrow, place, said, showCup, type Mode } from './brewmate/shared';
-import { suggest } from './brewmate/suggest';
+import { $, fill, html, narrow, place, said, showCup, smallCup, type Mode } from './brewmate/shared';
+import { cupRow, suggest } from './brewmate/suggest';
 import { drinks } from '../data/coffees/drinks';
 
 const modes: Mode[] = [espresso, problemsMode, questionsMode, suggest, kitchen, measure];
@@ -14,6 +15,13 @@ const nav = $('#modes'), lead = $('.lead'), START = { title: document.title, lea
 let open: Mode | undefined;
 
 // ---------- the start ----------
+/** One part of an answer. A way into another mode is a row too, so Enter can open it. */
+function part(s: Section): HTMLElement[] {
+  if (s.kind === 'go') { const ul = html('<ul class="hits only"><li><a><b></b><span></span></a></li></ul>'), a = $<HTMLAnchorElement>('a', ul); a.href = s.to; $('b', a).textContent = s.name; $('span', a).textContent = s.line; return [ul]; }
+  const over = html(`<h2 class="over">In ${s.kind}</h2>`);
+  if (s.kind === 'coffees') return [over, html(`<ul class="hits">${s.list.map(({ drink }) => cupRow(drink.id, drink.name, drink.tagline, smallCup(drink))).join('')}</ul>`)];
+  return [over, s.kind === 'problems' ? rows(problemList, s.list) : rows(questionList, s.list)];
+}
 let start: HTMLElement | undefined;
 function home() {
   if (!start) {
@@ -24,14 +32,14 @@ function home() {
       cards.hidden = !!typed;
       results.hidden = !typed;
       if (!typed) { status.textContent = ''; return; }
-      const lists = [{ list: questionList, ...questionList.find(typed) }, { list: problemList, ...problemList.find(typed) }], n = lists[0].found.length + lists[1].found.length;
-      // A question starts like one. Anything else is more likely a problem.
-      if (!/^(what|whats|how|who|where|when|which|can|is|are|does|do|should)\b/i.test(typed) && lists[1].found.length && !/ (vs|or) /i.test(typed)) lists.reverse();
-      status.textContent = n ? understood(lists[0].read ?? lists[1].read, '') : 'I don’t know that one yet. Try one or two plain words, or pick something below.';
+      const { sections, say, read, unsure } = reply(typed), n = sections.length;
+      status.textContent = say ?? (!n ? 'I don’t know that one yet. Try one or two plain words, or pick something below.' : unsure ? 'I’m not sure about that one. These are the closest I have.' : understood(read, ''));
       cards.hidden = n > 0;
-      results.replaceChildren(...lists.flatMap(({ list, found }) => (found.length ? [html(`<h2 class="over">In ${list.many}</h2>`), rows<any>(list as any, found.slice(0, 4))] : [])));
+      results.replaceChildren(...sections.flatMap(part));
+      results.classList.toggle('unsure', !!unsure);
     });
-    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); results.querySelector<HTMLAnchorElement>('.hits a')?.click(); } });
+    // Enter opens the first answer. When it's only a guess, it goes to the list instead, so a wrong one never just opens.
+    input.addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; e.preventDefault(); const first = results.querySelector<HTMLAnchorElement>('.hits a'); if (results.classList.contains('unsure')) first?.focus(); else first?.click(); });
     start.append(said('Hi, I’m Brewmate. What can I help with?'), box, status, results, cards);
   }
   fill(start);
@@ -58,9 +66,13 @@ function route(moved: boolean) {
   const heading = document.querySelector<HTMLElement>('#card');
   document.title = mode ? `${rest && id !== 'espresso' && heading ? heading.textContent : link!.textContent} · Brewmate · Pour Beans` : START.title;
   if (link && narrow.matches) nav.scrollTo({ left: link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2, behavior: 'instant' });
-  if (!moved) return;
+  // A suggestion and an amount come after everything you can choose, so a link to one goes down to the answer.
+  const reply = rest && (id === 'suggest' || id === 'measure') ? document.querySelector<HTMLElement>('#talk .advice') : null;
+  const toReply = () => { if (reply && reply.getBoundingClientRect().bottom > innerHeight) scrollTo({ top: reply.getBoundingClientRect().top + scrollY - $('header').offsetHeight - 14, behavior: 'instant' }); };
+  if (!moved) return toReply();
   // On a phone the card would start halfway down the screen, under the title.
   if (rest && narrow.matches) scrollTo({ top: nav.getBoundingClientRect().top + scrollY - $('header').offsetHeight - 6, behavior: 'instant' });
+  toReply();
   (rest && heading ? heading : $('#talk').querySelector<HTMLElement>('.said p'))?.focus({ preventScroll: true });
 }
 

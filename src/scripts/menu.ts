@@ -1,6 +1,7 @@
 // The menu page: search, filters, groups that open, and one cup that becomes whichever coffee is tapped.
+import type { Drawn } from './drawn';
 import { hasMilk, menu } from '../data/coffees/menu';
-import { search as look } from '../data/search';
+import { instead, search as look } from '../data/search';
 import type { Stage } from '../engine/cup/stage';
 import { inkFor } from '../engine/view';
 import { arrived, paced } from './arrive';
@@ -11,7 +12,7 @@ const $ = <T extends HTMLElement>(selector: string, from: ParentNode = document)
 const $$ = <T extends HTMLElement>(selector: string, from: ParentNode = document) => [...from.querySelectorAll<T>(selector)];
 const root = document.documentElement, body = document.body, host = $('#stage'), space = $('[data-slot=menu]');
 const narrow = matchMedia('(max-width: 899px)');
-let stage: Stage | undefined, current = menu[0];
+let stage: Stage | undefined, flat: Drawn | undefined, current = menu[0];
 
 // ---------- the cup ----------
 /** Behind the page on wide screens, and inside the sheet on phones. */
@@ -22,11 +23,12 @@ function dock() {
   stage?.fit();
 }
 function placeCup(snap: boolean) {
-  if (!stage) return;
+  const shown = stage ?? flat;
+  if (!shown) return;
   const box = host.getBoundingClientRect();
-  stage.labelTop = narrow.matches ? 40 : 96;
+  if (stage) stage.labelTop = narrow.matches ? 40 : 96;
   const { x, y, size } = narrow.matches ? inSheet(space, current.drink) : besideWords(box, rimOf(current.drink.vessel));
-  stage.place(narrow.matches ? x - box.left : x, narrow.matches ? y - box.top : y, size, snap);
+  shown.place(narrow.matches ? x - box.left : x, narrow.matches ? y - box.top : y, size, snap);
 }
 const sheet = makeSheet((open) => { if (open) placeCup(true); });
 narrow.addEventListener('change', () => { sheet.set(false); dock(); placeCup(true); stage?.pause(false); });
@@ -48,7 +50,7 @@ function choose(id: string, open = true) {
   if (!open) return;
   fetchAhead(`/${id}/`);
   if (narrow.matches && !sheet.open) sheet.set(true); else placeCup(false);
-  if (stage) { if (again) stage.replay(); else stage.show(current.drink); } else paint();
+  if (stage) { if (again) stage.replay(); else stage.show(current.drink); } else { paint(); flat?.show(current.drink); }
 }
 /** The page's colour, for until the cup is ready to take it over. */
 function paint() { root.style.setProperty('--stage', current.drink.background); root.style.setProperty('--ink', inkFor(current.drink.background)); }
@@ -80,6 +82,12 @@ function sift(follow = true) {
     left += here;
   }
   $('#none').hidden = left > 0;
+  if (!left) {
+    const { say, ask } = instead(search.value), link = $<HTMLAnchorElement>('#none a');
+    $('#none span').textContent = search.value.trim() ? say : 'No coffee matches that.';
+    link.hidden = !ask;
+    if (ask) link.href = `/brewmate/#suggest/${encodeURIComponent(ask)}`;
+  }
   $('#near').hidden = !close || !left;
   if (close) $('#near').textContent = `Nothing is called “${search.value.trim()}”, so here’s the closest.`;
   for (const chip of chips) chip.setAttribute('aria-pressed', String(chip.dataset.filter === filter));
@@ -124,6 +132,9 @@ try {
   stage.show(current.drink);
   host.classList.remove('waiting');
 } catch (error) {
-  // Without 3D, the list and the recipes are enough.
   console.error(error);
+  flat = (await import('./drawn')).drawn(host);
+  flat.show(current.drink);
+  placeCup(true);
+  addEventListener('resize', () => placeCup(true));
 }

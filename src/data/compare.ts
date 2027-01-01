@@ -3,15 +3,15 @@ import type { Item } from './coffees/menu';
 import { kindOf, small } from './coffees/kinds';
 import type { Layer } from './types';
 
-type Kind = 'espresso' | 'coffee' | 'milk' | 'cream' | 'other';
+type Kind = 'espresso' | 'coffee' | 'milk' | 'foam' | 'cream' | 'other';
 const kind = (l: Layer): Kind => {
   const k = kindOf(l);
   // Coconut and oat milk have no milk in them, and egg cream has no cream.
   if (/^(coconut|oat|almond) milk|^egg|coconut oil/i.test(l.name)) return 'other';
-  return k === 'foam' ? 'milk' : k === 'espresso' || k === 'coffee' || k === 'milk' || k === 'cream' ? k : 'other';
+  return k === 'espresso' || k === 'coffee' || k === 'foam' || k === 'milk' || k === 'cream' ? k : 'other';
 };
 export const contents = (layers: Layer[]) => {
-  const sum: Record<Kind, number> = { espresso: 0, coffee: 0, milk: 0, cream: 0, other: 0 };
+  const sum: Record<Kind, number> = { espresso: 0, coffee: 0, milk: 0, foam: 0, cream: 0, other: 0 };
   for (const l of layers) if (!l.rises) {
     // Half milk, half cream.
     if (/^half and half/i.test(l.name)) { sum.milk += l.ml / 2; sum.cream += l.ml / 2; } else sum[kind(l)] += l.ml;
@@ -30,9 +30,11 @@ export function differences(a: Item, b: Item): string[] {
   if (x.espresso && y.espresso && !x.coffee && !y.coffee) out.push(x.espresso === y.espresso ? `Both have the same ${x.espresso} ml of espresso.` : `${A} has ${x.espresso} ml of espresso, and ${B} has ${y.espresso} ml.`);
   else if (!!x.espresso !== !!y.espresso) out.push(`Only ${x.espresso ? A : B} uses a shot of espresso.`);
 
-  // Milk and cream. Up to 5 ml apart is the same for anyone drinking it.
-  if (x.milk && y.milk) out.push(Math.abs(x.milk - y.milk) <= 5 ? 'They have about the same amount of milk.' : `${x.milk > y.milk ? A : B} has ${Math.round(Math.abs(x.milk - y.milk))} ml more milk.`);
-  else if (x.milk || y.milk) out.push(`Only ${x.milk ? A : B} has ${[...a.drink.layers, ...b.drink.layers].some((l) => l.ingredient === 'condensed-milk') ? 'fresh ' : ''}milk.`);
+  // Milk, foam and cream, the same numbers as in the table. Up to 5 ml apart is the same for anyone drinking it.
+  const milky = x.milk + x.foam > 0, other = y.milk + y.foam > 0;
+  if (milky && other && (x.milk || y.milk)) out.push(Math.abs(x.milk - y.milk) <= 5 ? 'They have about the same amount of milk.' : `${x.milk > y.milk ? A : B} has ${Math.round(Math.abs(x.milk - y.milk))} ml more milk.`);
+  else if (milky !== other) out.push(`Only ${milky ? A : B} has ${[...a.drink.layers, ...b.drink.layers].some((l) => l.ingredient === 'condensed-milk') ? 'fresh ' : ''}milk.`);
+  if (milky && other && Math.abs(x.foam - y.foam) > 5) out.push(x.foam && y.foam ? `${x.foam > y.foam ? A : B} has ${Math.round(Math.abs(x.foam - y.foam))} ml more foam.` : `Only ${x.foam ? A : B} has foam.`);
   if (!!x.cream !== !!y.cream) out.push(`Only ${x.cream ? A : B} has cream.`);
 
   // Anything else that one has and the other doesn't.

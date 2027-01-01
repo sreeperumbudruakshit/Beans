@@ -10,11 +10,11 @@ export const cold: Recipe[] = [
     id: 'cold-coffee',
     time: 'About 5 minutes',
     needs: [
-      { amount: '{4|0} g', what: 'instant coffee', why: 'Half a tablespoon. Go up to a whole one if you like it strong.' },
+      { amount: '{4|0} g', what: 'instant coffee', why: '{Half a tablespoon|0}. Go up to a whole one for each glass if you like it strong.' },
       { amount: '{30|0} ml', what: 'warm water' },
-      { amount: '{20} g', what: 'sugar', why: 'About 1½ tablespoons. The recipes we checked go from that to 2 for each glass.' },
+      { amount: '{20} g', what: 'sugar', why: 'About {1½ tablespoons}. The recipes we checked go from that to 2 for each glass.' },
       { amount: '{240|1} ml', what: 'cold milk', why: 'Whole milk froths best here. Put it in the freezer for ten minutes first if you can.' },
-      { amount: '{60|2} g', what: 'ice', why: 'Three cubes. They’re crushed into the drink, so they add about [60|2] ml.' },
+      { amount: '{60|2} g', what: 'ice', why: '{Three cubes|2}. They’re crushed into the drink, so they add about {60|2} ml.' },
     ],
     steps: [
       { do: 'Put the coffee and sugar in a blender with [30|0] ml of warm water, and blend for a minute.', two: 'Put the coffee and sugar in a blender with {30|0} ml of warm water, and blend for a minute.', why: 'It turns pale and foamy. That’s where the froth comes from.', fill: 1 },
@@ -33,12 +33,12 @@ export const cold: Recipe[] = [
     id: 'cold-coffee-ice-cream',
     time: 'About 5 minutes',
     needs: [
-      { amount: '{3|0} g', what: 'instant coffee', why: 'About half a tablespoon.' },
+      { amount: '{3|0} g', what: 'instant coffee', why: 'About {half a tablespoon|0}.' },
       { amount: '{20|0} ml', what: 'warm water' },
-      { amount: '{20} g', what: 'sugar', why: 'About 1½ tablespoons. Ice cream is sweet too, so taste it before you add more.' },
+      { amount: '{20} g', what: 'sugar', why: 'About {1½ tablespoons}. Ice cream is sweet too, so taste it before you add more.' },
       { amount: '{200|1} ml', what: 'cold milk' },
-      { amount: '{50|2} ml', what: 'vanilla ice cream, to blend in', why: 'One scoop.' },
-      { amount: '{50|3} ml', what: 'vanilla ice cream, for the top', why: 'One more scoop.' },
+      { amount: '{50|2} ml', what: 'vanilla ice cream, to blend in', why: '{One scoop|2}.' },
+      { amount: '{50|3} ml', what: 'vanilla ice cream, for the top', why: '{One scoop|3} more.' },
     ],
     steps: [
       { do: 'Stir the coffee and sugar into [20|0] ml of warm water until they’ve gone.', two: 'Stir the coffee and sugar into {20|0} ml of warm water until they’ve gone.', fill: 1 },
@@ -61,8 +61,8 @@ export const cold: Recipe[] = [
       { amount: '{180|0} ml', what: 'cold milk' },
       { amount: '{1} tbsp', what: 'instant espresso powder', why: 'It’s finer and stronger than ordinary instant coffee.' },
       { amount: '{1} tbsp', what: 'unsweetened cocoa', why: 'Plus a pinch for the top.' },
-      { amount: '{20} g', what: 'sugar', why: 'About 1½ tablespoons.' },
-      { amount: '{120|1} g', what: 'ice', why: 'About a cup. It’s crushed into the drink, so it adds about [120|1] ml.' },
+      { amount: '{20} g', what: 'sugar', why: 'About {1½ tablespoons}.' },
+      { amount: '{120|1} g', what: 'ice', why: 'About {one cup|1}. It’s crushed into the drink, so it adds about {120|1} ml.' },
       { amount: '{30|2} ml', what: 'whipped cream' },
     ],
     steps: [
@@ -85,7 +85,7 @@ export const cold: Recipe[] = [
       { amount: '{145|1} ml', what: 'cold milk' },
       { amount: '{45|2} ml', what: 'sweetened condensed milk', why: 'It’s what makes this one thick and creamy.' },
       { amount: '{12|3} ml', what: 'caramel sauce', why: 'Plus a little more for the lines on top.' },
-      { amount: '{110|4} g', what: 'ice', why: 'It’s crushed into the drink, so it adds about [110|4] ml.' },
+      { amount: '{110|4} g', what: 'ice', why: 'It’s crushed into the drink, so it adds about {110|4} ml.' },
     ],
     steps: [
       { do: 'Put the chilled coffee in a blender.', why: 'Hot coffee would melt the ice, and the drink would be thin.', fill: 1 },
@@ -104,7 +104,7 @@ export const cold: Recipe[] = [
   {
     id: 'iced-cappuccino',
     time: 'About 6 minutes',
-    needs: [coffee, { amount: '{30|0} ml', what: 'cold milk' }, { amount: '{50} ml', what: 'cold milk, for the foam', why: 'Semi-skimmed or skimmed milk holds cold foam best. You’ll get about [70|2] ml.' }, { amount: '{1} tsp', what: 'sugar syrup', why: 'Optional.' }, ice(80)],
+    needs: [coffee, { amount: '{30|0} ml', what: 'cold milk' }, { amount: '{50} ml', what: 'cold milk, for the foam', why: 'Semi-skimmed or skimmed milk holds cold foam best. You’ll get about {70|2} ml.' }, { amount: '{1} tsp', what: 'sugar syrup', why: 'Optional.' }, ice(80)],
     steps: [
       { do: 'Froth the milk for the foam until it’s thick and holds its shape.', why: 'A small hand frother does it in under a minute. So does shaking it hard in a closed jar.' },
       { do: 'Put the ice in a tall glass, and pour in [30|0] ml of cold milk.', two: 'Put ice in two tall glasses, and pour [30|0] ml of cold milk into each.', fill: 1 },
@@ -122,7 +122,7 @@ export const cold: Recipe[] = [
   {
     id: 'iced-spanish-latte',
     time: 'About 5 minutes',
-    needs: [coffee, { amount: '{10|0} ml', what: 'sweetened condensed milk', why: 'Two teaspoons. Some recipes use up to 30 ml, so add more if you like it sweet.' }, { amount: '{120|1} ml', what: 'cold milk' }, ice(120)],
+    needs: [coffee, { amount: '{10|0} ml', what: 'sweetened condensed milk', why: '{Two teaspoons|0}. Some recipes use up to 30 ml for each glass, so add more if you like it sweet.' }, { amount: '{120|1} ml', what: 'cold milk' }, ice(120)],
     steps: [
       sweetenIced(10, 'condensed milk'),
       coldMilk(120, 1),
@@ -140,7 +140,7 @@ export const cold: Recipe[] = [
   {
     id: 'iced-hazelnut-latte',
     time: 'About 5 minutes',
-    needs: [coffee, { amount: '{22|0} ml', what: 'hazelnut syrup', why: 'About 1½ tablespoons. Check the label if you’re allergic to nuts: some syrups contain them and some don’t.' }, { amount: '{145|1} ml', what: 'cold milk' }, ice(120)],
+    needs: [coffee, { amount: '{22|0} ml', what: 'hazelnut syrup', why: 'About {1½ tablespoons|0}. Check the label if you’re allergic to nuts: some syrups contain them and some don’t.' }, { amount: '{145|1} ml', what: 'cold milk' }, ice(120)],
     steps: [
       sweetenIced(22, 'hazelnut syrup'),
       coldMilk(145, 1),
@@ -158,7 +158,7 @@ export const cold: Recipe[] = [
   {
     id: 'brown-sugar-shaken',
     time: 'About 5 minutes, plus 5 for the syrup',
-    needs: [coffee, { amount: '{22|0} ml', what: 'brown sugar syrup', why: 'About 1½ tablespoons. Heat equal amounts of brown sugar and water until the sugar has gone, then let it cool.' }, { amount: 'A pinch', what: 'ground cinnamon' }, { amount: '{120|2} ml', what: 'oat milk, cold', why: 'The kind sold for coffee is creamier.' }, ice(120)],
+    needs: [coffee, { amount: '{22|0} ml', what: 'brown sugar syrup', why: 'About {1½ tablespoons|0}. Heat equal amounts of brown sugar and water until the sugar has gone, then let it cool.' }, { amount: 'A pinch', what: 'ground cinnamon' }, { amount: '{120|2} ml', what: 'oat milk, cold', why: 'The kind sold for coffee is creamier.' }, ice(120)],
     steps: [
       { do: 'Put the ice, [22|0] ml of syrup and the cinnamon in a jar with a tight lid, or a shaker.', two: 'Put {120|ice} g of ice, {22|0} ml of syrup and two pinches of cinnamon in a big jar with a tight lid, or a shaker.', fill: 1 },
       { ...pullOver(2), do: 'Pull a double espresso and pour it onto the ice: 18 g of coffee in, [36|e] g out, in about [25 to 30|time] seconds.', two: 'Pull two double espressos and pour them onto the ice: 18 g of coffee in, [36|e] g out, in about [25 to 30|time] seconds for each.' },
@@ -193,7 +193,7 @@ export const cold: Recipe[] = [
   {
     id: 'iced-coffee',
     time: '10 minutes, plus time to cool',
-    needs: [{ amount: '{20|0g} g', what: 'ground coffee', why: 'That’s much more than for a hot cup, because the ice waters it down.' }, { amount: '{240|0} ml', what: 'hot water, about 93 °C', why: 'The grounds hold on to some, so you’ll get about [200|0] ml.' }, ice(120), { amount: 'If you like', what: 'sugar', why: 'Stir it in while the coffee is hot. It hardly dissolves in cold coffee.' }],
+    needs: [{ amount: '{20|0g} g', what: 'ground coffee', why: 'That’s much more than for a hot cup, because the ice waters it down.' }, { amount: '{240|0} ml', what: 'hot water, about 93 °C', why: 'The grounds hold on to some, so you’ll get about {200|0} ml.' }, ice(120), { amount: 'If you like', what: 'sugar', why: 'Stir it in while the coffee is hot. It hardly dissolves in cold coffee.' }],
     steps: [
       { do: 'Brew the coffee strong: [20|0g] g of coffee and [240|0] ml of hot water, in whatever you usually use.', two: 'Brew the coffee strong: {20|0g} g of coffee and {240|0} ml of hot water, in whatever you usually use.', why: 'A French press for 4 minutes works well.' },
       { do: 'Let it cool. About 30 minutes in the freezer is enough, or a few hours in the fridge.', why: 'Hot coffee melts the ice at once, and that’s what makes iced coffee watery.' },
@@ -210,7 +210,7 @@ export const cold: Recipe[] = [
   {
     id: 'iced-flat-white',
     time: 'About 5 minutes',
-    needs: [coffee, { amount: '{115|0} ml', what: 'cold milk', why: 'About half a cup. Whole milk is best, because there isn’t much of it.' }, ice(100)],
+    needs: [coffee, { amount: '{115|0} ml', what: 'cold milk', why: 'About {half a cup|0}. Whole milk is best, because there isn’t much of it.' }, ice(100)],
     steps: [
       { do: 'Put the ice in a tall glass.', two: 'Put the ice in two tall glasses.', why: 'A handful is enough. Too much and the small drink gets lost.', fill: 0 },
       coldMilk(115, 0),
@@ -228,7 +228,7 @@ export const cold: Recipe[] = [
   {
     id: 'iced-vanilla-latte',
     time: 'About 5 minutes',
-    needs: [coffee, { amount: '{20|0} ml', what: 'vanilla syrup', why: 'Recipes go from 2 teaspoons to 2 tablespoons, which is 10 to 30 ml.' }, { amount: '{140|1} ml', what: 'cold milk' }, ice(120)],
+    needs: [coffee, { amount: '{20|0} ml', what: 'vanilla syrup', why: 'Recipes go from 2 teaspoons to 2 tablespoons, which is 10 to 30 ml, for each glass.' }, { amount: '{140|1} ml', what: 'cold milk' }, ice(120)],
     steps: [
       sweetenIced(20, 'vanilla syrup'),
       coldMilk(140, 1),
@@ -263,7 +263,7 @@ export const cold: Recipe[] = [
   {
     id: 'iced-white-mocha',
     time: 'About 6 minutes',
-    needs: [coffee, { amount: '{30|0} ml', what: 'white chocolate sauce', why: 'Or melt 2 tablespoons of white chocolate with a splash of hot milk.' }, { amount: '{140|1} ml', what: 'cold milk' }, ice(120)],
+    needs: [coffee, { amount: '{30|0} ml', what: 'white chocolate sauce', why: 'Or melt {2|0} tablespoons of white chocolate with a splash of hot milk.' }, { amount: '{140|1} ml', what: 'cold milk' }, ice(120)],
     steps: [
       sweetenIced(30, 'white chocolate sauce', 'It’s shown unstirred, so you can see how much goes in. For a smoother drink, stir it into the hot espresso instead.'),
       coldMilk(140, 1),
@@ -281,7 +281,7 @@ export const cold: Recipe[] = [
   {
     id: 'iced-filter-coffee',
     time: '5 minutes, once the decoction is ready',
-    needs: [{ amount: '{60|1} ml', what: 'decoction, chilled', why: 'That’s the strong coffee from a South Indian metal filter. Put about [15|1] g of coffee in it, add [90|1] ml of water just off the boil, and let it drip.' }, { amount: '{180|0} ml', what: 'cold milk' }, { amount: '{2} tsp', what: 'sugar', why: 'Dissolve it in the decoction while that’s still warm.' }, ice(80)],
+    needs: [{ amount: '{60|1} ml', what: 'decoction, chilled', why: 'That’s the strong coffee from a South Indian metal filter. Put about {15|1} g of coffee in it, add {90|1} ml of water just off the boil, and let it drip.' }, { amount: '{180|0} ml', what: 'cold milk' }, { amount: '{2} tsp', what: 'sugar', why: 'Dissolve it in the decoction while that’s still warm.' }, ice(80)],
     steps: [
       { do: 'Make the decoction, stir in the sugar, and let it cool.', why: 'It keeps in the fridge for a day, so you can make it in the morning.' },
       { do: 'Put the ice in a tall glass, and pour in [180|0] ml of cold milk.', two: 'Put ice in two tall glasses, and pour [180|0] ml of cold milk into each.', fill: 1 },
@@ -314,7 +314,7 @@ export const cold: Recipe[] = [
   {
     id: 'sweet-cream-cold-brew',
     time: '5 minutes, once the cold brew is ready',
-    needs: [{ amount: '{180|0} ml', what: 'cold brew', why: 'If yours is a concentrate, that’s half cold brew and half water.' }, { amount: '{25|1} ml', what: 'cream' }, { amount: '{10|1} ml', what: 'vanilla syrup', why: 'Two teaspoons. Mixed with the cream, that’s [35|1] ml of sweet cream.' }, ice(120)],
+    needs: [{ amount: '{180|0} ml', what: 'cold brew', why: 'If yours is a concentrate, that’s half cold brew and half water.' }, { amount: '{25|1} ml', what: 'cream' }, { amount: '{10|1} ml', what: 'vanilla syrup', why: '{Two teaspoons|1}. Mixed with the cream, that’s {35|1} ml of sweet cream.' }, ice(120)],
     steps: [
       { do: 'Stir the cream and vanilla syrup together. If it’s very thick, thin it with a splash of milk.', why: 'It should pour. This is sweet cream, not whipped cream.' },
       fillWithIce,
@@ -331,7 +331,7 @@ export const cold: Recipe[] = [
   {
     id: 'salted-caramel-cold-brew',
     time: '5 minutes, once the cold brew is ready',
-    needs: [{ amount: '{8|0} ml', what: 'caramel syrup, for the coffee', why: 'About 1½ teaspoons.' }, { amount: '{180|1} ml', what: 'cold brew' }, { amount: '{15|2} ml', what: 'double cream' }, { amount: '{8|2} ml', what: 'cold milk' }, { amount: '{8|2} ml', what: 'caramel syrup, for the cream' }, { amount: 'A pinch', what: 'fine sea salt', why: 'A small one. You want to notice it, not taste it.' }, ice(100)],
+    needs: [{ amount: '{8|0} ml', what: 'caramel syrup, for the coffee', why: 'About {1½ teaspoons|0}.' }, { amount: '{180|1} ml', what: 'cold brew' }, { amount: '{15|2} ml', what: 'double cream' }, { amount: '{8|2} ml', what: 'cold milk' }, { amount: '{8|2} ml', what: 'caramel syrup, for the cream' }, { amount: 'A pinch', what: 'fine sea salt', why: 'A small one. You want to notice it, not taste it.' }, ice(100)],
     steps: [
       { do: 'Whisk the cream, milk, salt and the caramel for the cream until it’s thick but still pours.', why: 'Too stiff and it sits there like a lid.' },
       { do: 'Put [8|0] ml of caramel syrup in a tall glass, and fill it with ice.', two: 'Put [8|0] ml of caramel syrup in each tall glass, and fill them with ice.', fill: 1 },

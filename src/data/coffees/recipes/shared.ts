@@ -26,7 +26,7 @@ export interface Recipe {
   storySources: string[];
 }
 
-export const coffee: Need = { amount: '{18} g', what: 'ground coffee', why: 'About 3 level tablespoons, but a scale is far more reliable.' };
+export const coffee: Need = { amount: '{18} g', what: 'ground coffee', why: 'About {3} level tablespoons, but a scale is far more reliable.' };
 export const pull = (fill: number): Step => ({
   do: 'Pull a double espresso: 18 g of coffee in, [36|e] g out, in about [25 to 30|time] seconds.',
   two: 'Pull two double espressos, one for each cup: 18 g of coffee in, [36|e] g out, in about [25 to 30|time] seconds.',

@@ -51,7 +51,7 @@ export const world: Recipe[] = [
   {
     id: 'vietnamese',
     time: 'About 8 minutes',
-    needs: [{ amount: '{14|1} g', what: 'dark, fairly coarse ground coffee', why: 'A rounded tablespoon holds about 7 g.' }, { amount: '{120|1} ml', what: 'water, just off the boil', why: 'You’ll get about [90|1] ml of strong coffee.' }, { amount: '{30|0} ml', what: 'sweetened condensed milk', why: 'Two tablespoons.' }, { amount: '{120|ice} g', what: 'ice' }],
+    needs: [{ amount: '{14|1} g', what: 'dark, fairly coarse ground coffee', why: 'A rounded tablespoon holds about 7 g.' }, { amount: '{120|1} ml', what: 'water, just off the boil', why: 'You’ll get about {90|1} ml of strong coffee.' }, { amount: '{30|0} ml', what: 'sweetened condensed milk', why: '{Two tablespoons|0}.' }, { amount: '{120|ice} g', what: 'ice' }],
     steps: [
       { do: 'Put [14|1] g of coffee in a phin, a small metal filter, and rest it on a cup. Set the press on top.', two: 'Use two phins, or make one after the other. Put [14|1] g of coffee in each, rest it on a cup, and set the press on top.' },
       { do: 'Pour in a splash of hot water and wait 30 seconds. Then fill it, up to [120|1] ml in all, and put the lid on.', why: 'The splash lets the coffee swell, so the rest drips slowly and evenly.' },
@@ -71,7 +71,7 @@ export const world: Recipe[] = [
   {
     id: 'cafe-bombon',
     time: 'About 5 minutes',
-    needs: [{ amount: '{7|e} g', what: 'ground coffee', why: 'This is a single shot. For two, use a double basket and split the shot.' }, { amount: '{25|0} ml', what: 'sweetened condensed milk', why: 'The same amount as the coffee.' }],
+    needs: [{ amount: '{7|e} g', what: 'ground coffee', why: 'A single shot for each cup. For two, use a double basket and split the shot.' }, { amount: '{25|0} ml', what: 'sweetened condensed milk', why: 'The same amount as the coffee.' }],
     steps: [
       { do: 'Put [25|0] ml of condensed milk in a small clear glass.', two: 'Put [25|0] ml of condensed milk in each small clear glass.', fill: 1 },
       { do: 'Pull a single espresso: [7|e] g of coffee in, [25|e] ml out, in about 25 seconds.', two: 'Pull a double espresso: [14|e] g of coffee in, [50|e] ml out, in about 25 seconds.', why: 'Too fast tastes sour. Too slow tastes bitter.' },
@@ -126,7 +126,7 @@ export const world: Recipe[] = [
     id: 'bicerin',
     time: 'About 10 minutes',
     needs: [
-      { amount: '{7|e} g', what: 'ground coffee', why: 'This is a single shot. For two, use a double basket and split the shot.' },
+      { amount: '{7|e} g', what: 'ground coffee', why: 'A single shot for each cup. For two, use a double basket and split the shot.' },
       { amount: '{20|0} g', what: 'dark chocolate, chopped' }, { amount: '{30|0} ml', what: 'milk', why: 'Just enough to melt the chocolate into a thick drink.' },
       { amount: '{30|2} ml', what: 'cold cream' },
     ],
@@ -148,7 +148,7 @@ export const world: Recipe[] = [
   {
     id: 'einspanner',
     time: 'About 7 minutes',
-    needs: [coffee, { amount: '{25|1} ml', what: 'hot water', why: 'Leave it out if you want it stronger.' }, { amount: '{50|2} ml', what: 'whipped cream', why: 'About [3|2] tablespoons, once whipped. A little sugar in it is traditional.' }],
+    needs: [coffee, { amount: '{25|1} ml', what: 'hot water', why: 'Leave it out if you want it stronger.' }, { amount: '{50|2} ml', what: 'whipped cream', why: 'About {3|2} tablespoons, once whipped. A little sugar in it is traditional.' }],
     steps: [
       { do: 'Whip cold cream until it’s a little firmer than soft peaks.', why: 'It has to float in a thick layer, but still be soft enough to drink through.' },
       { ...pull(1), do: 'Warm the glass, then pull a double espresso into it: 18 g of coffee in, [36|e] g out, in about [25 to 30|time] seconds.', two: 'Warm the glasses, then pull a double espresso into each: 18 g of coffee in, [36|e] g out, in about [25 to 30|time] seconds.' },

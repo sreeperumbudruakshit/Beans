@@ -5,7 +5,7 @@ const brewed = { grind: 'Medium for a filter, coarse for a French press.', grind
 const ADULTS = 'This drink contains alcohol, so it’s for adults.';
 const FLAME = 'People set fire to this one in restaurants. Don’t try that at home: warm alcohol catches easily, and the flame is hard to see. Leave it to the bar.';
 /** Black coffee for a mug: `layer` is where it sits in the cup. */
-const black = (ml: number, layer: number, beans: number, water: number): Need => ({ amount: `{${ml}|${layer}} ml`, what: 'hot, strong black coffee', why: `Use about [${beans}|${layer}] g of coffee and [${water}|${layer}] ml of water.` });
+const black = (ml: number, layer: number, beans: number, water: number): Need => ({ amount: `{${ml}|${layer}} ml`, what: 'hot, strong black coffee', why: `Use about {${beans}|${layer}} g of coffee and {${water}|${layer}} ml of water.` });
 const pourBlack = (layer: number): Step => ({ do: 'Pour in the hot coffee, and leave room for the cream.', two: 'Pour in the hot coffee, and leave room for the cream in each.', fill: layer + 1 });
 const float = (ml: number, layer: number, what: string, more = ''): Step => ({ do: `Spoon about [${ml}|${layer}] ml of ${what} on top${more}.`, two: `Spoon about [${ml}|${layer}] ml of ${what} onto each${more}.`, why: 'Pour it over the back of a spoon, and it stays on the surface.', fill: layer + 1 });
 

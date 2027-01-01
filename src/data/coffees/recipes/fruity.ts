@@ -12,8 +12,8 @@ export const fruity: Recipe[] = [
     needs: [
       { amount: '{120|0} ml', what: 'cold brew', why: 'Any chilled black coffee works, as long as it isn’t bitter.' },
       { amount: '{45|1} ml', what: 'whipping cream, cold' },
-      { amount: '{10|1} ml', what: 'orange syrup', why: 'Two teaspoons. Heat equal amounts of sugar and orange juice with some peel until the sugar has gone, then cool it.' },
-      { amount: '{5|1} ml', what: 'orange juice', why: 'One teaspoon. With the cream and syrup, that’s about [60|1] ml.' },
+      { amount: '{10|1} ml', what: 'orange syrup', why: '{Two teaspoons|1}. Heat equal amounts of sugar and orange juice with some peel until the sugar has gone, then cool it.' },
+      { amount: '{5|1} ml', what: 'orange juice', why: '{One teaspoon|1}. With the cream and syrup, that’s about {60|1} ml.' },
       ice(120),
       { amount: 'A little', what: 'orange zest and nutmeg, for the top', why: 'Grate both fresh. Most of what you taste here is smell.' },
     ],
@@ -35,7 +35,7 @@ export const fruity: Recipe[] = [
   {
     id: 'orange-cold-brew',
     time: '3 minutes, once the cold brew is ready',
-    needs: [{ amount: '{130|1} ml', what: 'orange juice, cold', why: 'Fresh is best, with the bits strained out.' }, { amount: '{90|2} ml', what: 'cold brew' }, { amount: '{15|0} ml', what: 'vanilla syrup', why: 'One tablespoon.' }, ice(100)],
+    needs: [{ amount: '{130|1} ml', what: 'orange juice, cold', why: 'Fresh is best, with the bits strained out.' }, { amount: '{90|2} ml', what: 'cold brew' }, { amount: '{15|0} ml', what: 'vanilla syrup', why: '{One tablespoon|0}.' }, ice(100)],
     steps: [
       { do: 'Put [15|0] ml of vanilla syrup in a jar with a tight lid, or a shaker.', two: 'Put {15|0} ml of vanilla syrup in a big jar with a tight lid, or a shaker.', fill: 1 },
       { do: 'Add [130|1] ml of orange juice.', two: 'Add {130|1} ml of orange juice.', fill: 2 },
@@ -53,7 +53,7 @@ export const fruity: Recipe[] = [
   {
     id: 'bumble',
     time: 'About 5 minutes',
-    needs: [coffee, { amount: '{100|1} ml', what: 'orange juice, cold', why: 'Fresh is best, with the bits strained out.' }, { amount: '{15|0} ml', what: 'caramel syrup', why: 'One tablespoon. Leave it out for a sharper drink, as some recipes do.' }, ice(120)],
+    needs: [coffee, { amount: '{100|1} ml', what: 'orange juice, cold', why: 'Fresh is best, with the bits strained out.' }, { amount: '{15|0} ml', what: 'caramel syrup', why: '{One tablespoon|0}. Leave it out for a sharper drink, as some recipes do.' }, ice(120)],
     steps: [
       sweetenIced(15, 'caramel syrup'),
       { do: 'Pour in [100|1] ml of orange juice.', two: 'Pour [100|1] ml of orange juice into each.', why: 'Slowly, so the caramel stays at the bottom.', fill: 2 },
@@ -125,7 +125,7 @@ export const fruity: Recipe[] = [
   {
     id: 'shakerato',
     time: 'About 5 minutes',
-    needs: [coffee, { amount: '{10|0} ml', what: 'sugar syrup', why: 'Two teaspoons. Syrup, because sugar doesn’t dissolve once it’s cold.' }, { amount: 'About {100} g', what: 'ice, for shaking', why: 'It stays behind in the shaker.' }],
+    needs: [coffee, { amount: '{10|0} ml', what: 'sugar syrup', why: '{Two teaspoons|0}. Syrup, because sugar doesn’t dissolve once it’s cold.' }, { amount: 'About {100} g', what: 'ice, for shaking', why: 'It stays behind in the shaker.' }],
     steps: [
       { do: 'Put the ice and [10|0] ml of sugar syrup in a shaker, or a jar with a tight lid.', two: 'Put the ice and {10|0} ml of sugar syrup in a shaker, or a jar with a tight lid.', fill: 1 },
       { ...pullOver(2), do: 'Pull a double espresso and pour it straight onto the ice: 18 g of coffee in, [36|e] g out, in about [25 to 30|time] seconds.', two: 'Pull two double espressos and pour them straight onto the ice: 18 g of coffee in, [36|e] g out, in about [25 to 30|time] seconds for each.' },
@@ -183,7 +183,7 @@ export const fruity: Recipe[] = [
   {
     id: 'freddo-cappuccino',
     time: 'About 6 minutes',
-    needs: [coffee, { amount: 'About {60|1} ml', what: 'cold skimmed or semi-skimmed milk', why: 'Skimmed milk makes the thickest cold foam. You want about [80|1] ml of it.' }, { amount: '{2}', what: 'ice cubes, for whipping' }, { amount: '{60|ice} g', what: 'more ice, for the glass' }, { amount: 'To taste', what: 'sugar' }],
+    needs: [coffee, { amount: 'About {60|1} ml', what: 'cold skimmed or semi-skimmed milk', why: 'Skimmed milk makes the thickest cold foam. You want about {80|1} ml of it.' }, { amount: '{2}', what: 'ice cubes, for whipping' }, { amount: '{60|ice} g', what: 'more ice, for the glass' }, { amount: 'To taste', what: 'sugar' }],
     steps: [
       { do: 'Whip the cold milk until it’s thick and glossy, but still pours.', why: 'In Greece this is called afrógala. It should slide off a spoon slowly.' },
       { do: 'Pull a double espresso into a metal cup: 18 g of coffee in, [36|e] g out, in about [25 to 30|time] seconds.', two: 'Pull two double espressos into a metal cup: 18 g of coffee in, [36|e] g out, in about [25 to 30|time] seconds for each.' },
@@ -202,7 +202,7 @@ export const fruity: Recipe[] = [
   {
     id: 'dirty-matcha',
     time: 'About 6 minutes',
-    needs: [coffee, { amount: '{2|0} g', what: 'matcha', why: 'One teaspoon. It’s powdered green tea, and it should be bright green.' }, { amount: '{30|0} ml', what: 'water, about 80 °C', why: 'Boiling water makes matcha bitter.' }, { amount: '{100|1} ml', what: 'cold milk' }, { amount: 'If you like', what: 'sugar syrup' }, ice(120)],
+    needs: [coffee, { amount: '{2|0} g', what: 'matcha', why: '{One teaspoon|0}. It’s powdered green tea, and it should be bright green.' }, { amount: '{30|0} ml', what: 'water, about 80 °C', why: 'Boiling water makes matcha bitter.' }, { amount: '{100|1} ml', what: 'cold milk' }, { amount: 'If you like', what: 'sugar syrup' }, ice(120)],
     steps: [
       { do: 'Sift the matcha into a bowl, add [30|0] ml of hot water, and whisk fast until it’s frothy.', two: 'Sift the matcha into a bowl, add {30|0} ml of hot water, and whisk fast until it’s frothy.', why: 'Sifting stops the lumps. A small milk frother works as well as a bamboo whisk.' },
       { do: 'Fill a tall glass with ice, and pour in the matcha.', two: 'Fill two tall glasses with ice, and share the matcha between them.', fill: 1 },

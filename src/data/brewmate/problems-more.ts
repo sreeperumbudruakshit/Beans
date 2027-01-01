@@ -190,7 +190,7 @@ export const more: Problem[] = [
   },
   // ---------- in the cup ----------
   {
-    id: 'goes-cold', area: 'cup', name: 'Coffee goes cold too fast', also: 'cools down quickly stay warm keep hot lukewarm mug flask thermos',
+    id: 'goes-cold', area: 'cup', name: 'Coffee goes cold too fast', also: 'is cold gets cold cools down quickly stay warm keep hot lukewarm mug flask thermos',
     why: 'A thin, cold or wide mug pulls the heat straight out.',
     first: 'Fill the mug with hot water for a minute before you use it.',
     then: ['Use a thick or double-walled mug, with a lid.', 'Keep the rest in a flask, not on a hot plate.', 'Make less, more often.'],

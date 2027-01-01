@@ -383,8 +383,19 @@ export function strengthOf(drink: Drink, mine: Mine, usually: 1 | 2 | 3) {
 /** How long a double shot runs before it reaches this many ml. */
 const pace = (ml: number) => (ml <= 27 ? '20 to 25' : ml <= 40 ? '25 to 30' : ml <= 46 ? '30 to 35' : ml <= 52 ? '35 to 45' : ml <= 56 ? '45' : '45 to 50');
 const written = (n: number) => { const half = Math.max(1, Math.round(n * 2)); return `${half > 1 ? Math.floor(half / 2) : ''}${half % 2 ? '½' : ''}`; };
+const COUNT = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'], PART: Record<string, number> = { 'a quarter of a': 0.25, 'half a': 0.5, 'three quarters of a': 0.75, a: 1 };
+/** "One tablespoon" for another amount: "Two tablespoons", "1½ tablespoons", "Half a tablespoon". */
+export function inWords(text: string, times: number) {
+  const [, first, rest] = /^(a quarter of a|half a|three quarters of a|a|[a-z]+|\d*½?) (.+)$/i.exec(text)!, word = first.toLowerCase();
+  const was = PART[word] ?? (COUNT.includes(word) ? COUNT.indexOf(word) : (parseInt(word) || 0) + (word.endsWith('½') ? 0.5 : 0)), exact = was * times;
+  const now = exact < 0.9 ? Math.max(0.25, Math.round(exact * 4) / 4) : Math.round(exact * 2) / 2, one = rest.replace(/s$/, '');
+  const said = now < 1 ? Object.keys(PART).find((k) => PART[k] === now)! : now % 1 ? `${Math.floor(now)}½` : COUNT[now] ?? String(now);
+  return `${/^[A-Z]/.test(text) ? said[0].toUpperCase() + said.slice(1) : said} ${one}${now > 1 ? 's' : ''}`;
+}
 /** An amount in the recipe's text, with the visitor's own amounts. The rules are explained in coffees/recipes.ts. */
-export function told(drink: Drink, mine: Mine, text: string, rule?: string, cups = 1) {
+export function told(drink: Drink, mine: Mine, text: string, rule?: string, cups = 1): string {
+  // "Two tablespoons" follows the same rules as a number. It's worked out for 1000, so nothing is rounded twice.
+  if (/[a-z]/i.test(text) && rule !== 'time') { const times = +told(drink, mine, '1000', rule, cups) / 1000; return times === 1 ? text : inWords(text, times); }
   if (!rule) return String(+text * cups);
   const now = (i: number) => mine[keyOf(i)] ?? drink.layers[i].ml, shot = drink.layers.findIndex((l) => l.ingredient === 'espresso');
   if (rule === 'time') return now(shot) === drink.layers[shot].ml ? text : pace(now(shot));

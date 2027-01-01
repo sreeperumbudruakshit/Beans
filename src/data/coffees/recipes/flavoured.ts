@@ -51,7 +51,7 @@ export const flavoured: Recipe[] = [
   {
     id: 'peppermint-mocha',
     time: 'About 8 minutes',
-    needs: [coffee, choc(20, 'About 1½ tablespoons of chocolate chips and 2 teaspoons of cocoa, or a chocolate sauce.'), { amount: '{20|1} ml', what: 'peppermint syrup' }, milk(125, '3'), { amount: '{30|4} ml', what: 'whipped cream' }, { amount: '1', what: 'small candy cane, crushed', why: 'The striped peppermint sweet from Christmas.' }],
+    needs: [coffee, choc(20, 'About {1½ tablespoons|0} of chocolate chips and {2|0} teaspoons of cocoa, or a chocolate sauce.'), { amount: '{20|1} ml', what: 'peppermint syrup' }, milk(125, '3'), { amount: '{30|4} ml', what: 'whipped cream' }, { amount: '1', what: 'small candy cane, crushed', why: 'The striped peppermint sweet from Christmas.' }],
     steps: [both(20, 20, 'peppermint syrup'), onto3, melt, { ...steam, do: 'Steam the milk to 60 to 65 °C, then pour it in.', two: 'Steam the milk to 60 to 65 °C, then pour it into both glasses.', why: undefined, fill: 4 }, cream(30, 4, ' and the crushed candy cane')],
     roast: 'dark', beans: 'A dark roast, strong enough for mint and chocolate.',
     ...ground,
@@ -64,7 +64,7 @@ export const flavoured: Recipe[] = [
   {
     id: 'cherry-mocha',
     time: 'About 7 minutes',
-    needs: [coffee, choc(15, 'About a tablespoon of chocolate chips and 2 teaspoons of cocoa, or a chocolate sauce.'), { amount: '{25|1} ml', what: 'cherry syrup' }, milk(155, '3+4')],
+    needs: [coffee, choc(15, 'About {one tablespoon|0} of chocolate chips and {2|0} teaspoons of cocoa, or a chocolate sauce.'), { amount: '{25|1} ml', what: 'cherry syrup' }, milk(155, '3+4')],
     steps: [both(15, 25, 'cherry syrup'), onto3, melt, steam, pour(5)],
     roast: 'dark', beans: 'A dark roast with chocolate in its taste.',
     ...ground,
@@ -77,7 +77,7 @@ export const flavoured: Recipe[] = [
   {
     id: 'raspberry-mocha',
     time: 'About 7 minutes',
-    needs: [coffee, choc(15, 'One tablespoon of chocolate sauce.'), { amount: '{15|1} ml', what: 'raspberry syrup', why: 'One tablespoon. Other recipes go up to three.' }, milk(150, '3+4')],
+    needs: [coffee, choc(15, '{One tablespoon|0} of chocolate sauce.'), { amount: '{15|1} ml', what: 'raspberry syrup', why: '{One tablespoon|1}. Other recipes go up to three for each glass.' }, milk(150, '3+4')],
     steps: [both(15, 15, 'raspberry syrup'), onto3, melt, steam, pour(5)],
     roast: 'dark', beans: 'A dark roast with chocolate in its taste.',
     ...ground,
@@ -90,7 +90,7 @@ export const flavoured: Recipe[] = [
   {
     id: 'mexican-mocha',
     time: 'About 7 minutes',
-    needs: [coffee, choc(30, 'Two tablespoons of chocolate sauce, with 2 teaspoons of cocoa stirred in.'), { amount: '{0.25} tsp', what: 'cinnamon' }, { amount: 'A pinch', what: 'nutmeg' }, { amount: 'A tiny pinch', what: 'cayenne pepper', why: 'You want warmth at the back of your throat, not heat.' }, milk(160, '2+3')],
+    needs: [coffee, choc(30, '{Two tablespoons|0} of chocolate sauce, with {2|0} teaspoons of cocoa stirred in.'), { amount: '{0.25} tsp', what: 'cinnamon' }, { amount: 'A pinch', what: 'nutmeg' }, { amount: 'A tiny pinch', what: 'cayenne pepper', why: 'You want warmth at the back of your throat, not heat.' }, milk(160, '2+3')],
     steps: [
       { do: 'Stir the spices into [30|0] ml of chocolate in the glass.', two: 'Stir half of the spices into [30|0] ml of chocolate in each glass.', why: 'Spices mix into something thick. In milk they float.', fill: 1 },
       onto, melt, steam, pour(4),
@@ -106,7 +106,7 @@ export const flavoured: Recipe[] = [
   {
     id: 'chocolate-hazelnut-latte',
     time: 'About 6 minutes',
-    needs: [coffee, { amount: '{15|0} ml', what: 'chocolate hazelnut spread', why: 'A heaped tablespoon, about [18|0] g. It contains nuts, and usually milk and soya.' }, milk(150, '2+3'), { amount: 'A little', what: 'cocoa, for the top' }],
+    needs: [coffee, { amount: '{15|0} ml', what: 'chocolate hazelnut spread', why: '{One heaped tablespoon|0}, about {18|0} g. It contains nuts, and usually milk and soya.' }, milk(150, '2+3'), { amount: 'A little', what: 'cocoa, for the top' }],
     steps: [
       { do: 'Put [15|0] ml of chocolate hazelnut spread in the glass.', two: 'Put [15|0] ml of chocolate hazelnut spread in each glass.', fill: 1 },
       onto, { do: 'Stir until the spread has melted.', why: 'It’s shown in layers so you can see how much goes in.' }, steam, pour(4, ', then dust it with cocoa'),
@@ -121,7 +121,7 @@ export const flavoured: Recipe[] = [
   {
     id: 'biscuit-latte',
     time: 'About 6 minutes',
-    needs: [coffee, { amount: '{15|0} ml', what: 'biscuit spread', why: 'One tablespoon of the caramel-coloured spread made from speculoos biscuits. It contains wheat and often soya.' }, { amount: '{180|2} ml', what: 'almond milk, unsweetened', why: 'It’s made from nuts. Any milk works.' }, { amount: '1', what: 'speculoos biscuit, crushed, for the top' }],
+    needs: [coffee, { amount: '{15|0} ml', what: 'biscuit spread', why: '{One tablespoon|0} of the caramel-coloured spread made from speculoos biscuits. It contains wheat and often soya.' }, { amount: '{180|2} ml', what: 'almond milk, unsweetened', why: 'It’s made from nuts. Any milk works.' }, { amount: '1', what: 'speculoos biscuit, crushed, for the top' }],
     steps: [
       { do: 'Put [15|0] ml of biscuit spread in the glass.', two: 'Put [15|0] ml of biscuit spread in each glass.', fill: 1 },
       onto, { do: 'Stir until the spread has melted.', why: 'You can also melt it in the milk, over a low heat. Keep stirring, because it burns easily.' },
@@ -139,8 +139,8 @@ export const flavoured: Recipe[] = [
     id: 'peanut-butter-latte',
     time: 'About 6 minutes',
     needs: [
-      { amount: '{135|0} ml', what: 'hot, strong coffee', why: 'Use about [13|0] g of coffee and [160|0] ml of water. Or a double espresso and hot water.' },
-      { amount: '{90|1} ml', what: 'milk, warmed' }, { amount: '{12|2} ml', what: 'maple syrup', why: 'A little less than a tablespoon.' }, { amount: '{12|3} ml', what: 'smooth peanut butter', why: 'Plain, with nothing but peanuts and salt in it. This drink isn’t safe for anyone allergic to peanuts.' },
+      { amount: '{135|0} ml', what: 'hot, strong coffee', why: 'Use about {13|0} g of coffee and {160|0} ml of water. Or a double espresso and hot water.' },
+      { amount: '{90|1} ml', what: 'milk, warmed' }, { amount: '{12|2} ml', what: 'maple syrup', why: 'A little less than {one tablespoon|2}.' }, { amount: '{12|3} ml', what: 'smooth peanut butter', why: 'Plain, with nothing but peanuts and salt in it. This drink isn’t safe for anyone allergic to peanuts.' },
     ],
     steps: [
       { do: 'Put everything in a blender.' },
@@ -158,7 +158,7 @@ export const flavoured: Recipe[] = [
   {
     id: 'maple-macchiato',
     time: 'About 6 minutes',
-    needs: [coffee, { amount: '{15|0} ml', what: 'maple syrup', why: 'One tablespoon. Real maple syrup, not pancake syrup.' }, { amount: 'About {120|2} ml', what: 'cold oat milk', why: 'One made for coffee foams best. Part of it becomes about [25|3] ml of foam.' }, { amount: '{0.5} tsp', what: 'cinnamon' }],
+    needs: [coffee, { amount: '{15|0} ml', what: 'maple syrup', why: '{One tablespoon|0}. Real maple syrup, not pancake syrup.' }, { amount: 'About {120|2} ml', what: 'cold oat milk', why: 'One made for coffee foams best. Part of it becomes about {25|3} ml of foam.' }, { amount: '{0.5} tsp', what: 'cinnamon' }],
     steps: [
       { do: 'Put [15|0] ml of maple syrup in the glass.', two: 'Put [15|0] ml of maple syrup in each glass.', fill: 1 },
       { do: 'Pull a long shot onto it: 18 g of coffee in, [54|e] g out, in about [45|time] seconds.', two: 'Pull a long shot onto each: 18 g of coffee in, [54|e] g out, in about [45|time] seconds.', why: 'Grind a little coarser than for espresso, so it doesn’t turn bitter.', fill: 2 },
@@ -225,8 +225,8 @@ export const flavoured: Recipe[] = [
     id: 'tiramisu-latte',
     time: 'About 10 minutes',
     needs: [
-      coffee, { amount: '{120|1} ml', what: 'milk' }, { amount: '{10|1} ml', what: 'vanilla syrup' }, { amount: '{1.5|1} tsp', what: 'cocoa powder', why: 'With the milk and syrup, that’s about [135|1] ml.' },
-      { amount: '{10|2} g', what: 'mascarpone', why: 'Two teaspoons. Let it soften first.' }, { amount: '{20|2} ml', what: 'whipping cream' }, { amount: '{10|2} ml', what: 'vanilla syrup, for the cream' }, { amount: '{10|2} ml', what: 'milk, for the cream', why: 'All together, that’s about [50|2] ml.' },
+      coffee, { amount: '{120|1} ml', what: 'milk' }, { amount: '{10|1} ml', what: 'vanilla syrup' }, { amount: '{1.5|1} tsp', what: 'cocoa powder', why: 'With the milk and syrup, that’s about {135|1} ml.' },
+      { amount: '{10|2} g', what: 'mascarpone', why: '{Two teaspoons|2}. Let it soften first.' }, { amount: '{20|2} ml', what: 'whipping cream' }, { amount: '{10|2} ml', what: 'vanilla syrup, for the cream' }, { amount: '{10|2} ml', what: 'milk, for the cream', why: 'All together, that’s about {50|2} ml.' },
       { amount: 'A little', what: 'cocoa, for the top' },
     ],
     steps: [
@@ -249,7 +249,7 @@ export const flavoured: Recipe[] = [
     time: 'About 7 minutes',
     needs: [
       coffee, { amount: '{130|2} ml', what: 'eggnog', why: 'From a shop, or home-made with pasteurised eggs. Some eggnog contains alcohol, so check the label.' },
-      { amount: '{6|0} ml', what: 'vanilla syrup', why: 'One teaspoon. Eggnog is already sweet, so you can leave it out.' }, milk(47, '3+4', 'It loosens the eggnog, and helps it foam.'), { amount: 'A little', what: 'freshly grated nutmeg' },
+      { amount: '{6|0} ml', what: 'vanilla syrup', why: '{One teaspoon|0}. Eggnog is already sweet, so you can leave it out.' }, milk(47, '3+4', 'It loosens the eggnog, and helps it foam.'), { amount: 'A little', what: 'freshly grated nutmeg' },
     ],
     steps: [
       sweeten(6, 'vanilla syrup'), onto,

@@ -12,7 +12,7 @@ export const alcohol: Recipe[] = [
       coffee,
       { amount: '{50|0} ml', what: 'vodka', why: `${ADULTS} It’s also strong, and the coffee hides it.` },
       { amount: '{30|1} ml', what: 'coffee liqueur' },
-      { amount: '{10|2} ml', what: 'sugar syrup', why: 'Two teaspoons.' },
+      { amount: '{10|2} ml', what: 'sugar syrup', why: '{Two teaspoons|2}.' },
       { amount: 'Plenty of', what: 'ice, for shaking', why: 'It stays behind in the shaker.' },
       { amount: '{3}', what: 'coffee beans, for the top' },
     ],
@@ -51,7 +51,7 @@ export const alcohol: Recipe[] = [
   {
     id: 'caffe-corretto',
     time: 'About 3 minutes',
-    needs: [coffee, { amount: '{10|1} ml', what: 'grappa', why: `Two teaspoons. It’s an Italian spirit made from grapes. Sambuca and brandy are common too. ${ADULTS}` }],
+    needs: [coffee, { amount: '{10|1} ml', what: 'grappa', why: `{Two teaspoons|1}. It’s an Italian spirit made from grapes. Sambuca and brandy are common too. ${ADULTS}` }],
     steps: [
       pull(1),
       { do: 'Pour in [10|1] ml of grappa.', two: 'Pour [10|1] ml of grappa into each.', why: 'Only a splash. It should still taste like coffee.', fill: 2 },
@@ -94,7 +94,7 @@ export const alcohol: Recipe[] = [
     id: 'spanish-coffee',
     time: 'About 8 minutes',
     needs: [
-      { amount: '{90|3} ml', what: 'hot, strong black coffee', why: 'Use about [7|3] g of coffee and [110|3] ml of water.' },
+      { amount: '{90|3} ml', what: 'hot, strong black coffee', why: 'Use about {7|3} g of coffee and {110|3} ml of water.' },
       { amount: '{60|2} ml', what: 'coffee liqueur' },
       { amount: '{15|0} ml', what: 'rum', why: `${ADULTS} There are three kinds in it, so it’s a strong one.` },
       { amount: '{15|1} ml', what: 'orange liqueur', why: 'Such as triple sec.' },
@@ -119,8 +119,8 @@ export const alcohol: Recipe[] = [
     id: 'baileys-coffee',
     time: 'About 5 minutes',
     needs: [
-      { amount: '{180|0} ml', what: 'hot black coffee', why: 'Use about [13|0] g of coffee and [210|0] ml of water.' },
-      { amount: '{45|1} ml', what: 'Irish cream liqueur', why: `Three tablespoons. It’s whiskey, cream and cocoa, about 17% alcohol. ${ADULTS}` },
+      { amount: '{180|0} ml', what: 'hot black coffee', why: 'Use about {13|0} g of coffee and {210|0} ml of water.' },
+      { amount: '{45|1} ml', what: 'Irish cream liqueur', why: `{Three tablespoons|1}. It’s whiskey, cream and cocoa, about 17% alcohol. ${ADULTS}` },
       { amount: '{20|2} ml', what: 'whipped cream', why: 'Optional, but nice.' },
     ],
     steps: [

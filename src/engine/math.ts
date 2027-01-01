@@ -5,6 +5,9 @@ export const easeInOut = (x: number) => { const t = clamp(x); return t < 0.5 ? 4
 /** Frame-rate independent smoothing: how far to move towards a target this frame. */
 export const approach = (rate: number, dt: number) => 1 - Math.exp(-rate * dt);
 
+/** One even step towards a target. It stops exactly there, so things at rest really are at rest. */
+export const toward = (from: number, to: number, step: number) => from + clamp(to - from, -step, step);
+
 /** A curve through points that never overshoots them, so cups have no unwanted bulges. */
 export function monotoneCurve(points: [number, number][]) {
   const n = points.length;

@@ -1,4 +1,6 @@
 // The homepage: one cup that moves between sections, a few coffees, the roast choice and Make your own.
+import type { Drawn } from './drawn';
+import { joined } from '../data/units';
 import { menu } from '../data/coffees/menu';
 import { amount, amountOf, emptyMix, forecast, isEmpty, limit, moveTo, nameOf, partOf, setAmount, setTop, shortOf, suggest, taste, toDrink, usable, verdict, warning, toppings, type Mix, type Taste } from '../data/mix';
 import { due, KEY, read } from '../data/care';
@@ -17,7 +19,7 @@ const $$ = <T extends HTMLElement>(selector: string, from: ParentNode = document
 const root = document.documentElement, body = document.body, host = $('#stage');
 const narrow = matchMedia('(max-width: 899px)');
 
-let stage: Stage | undefined;
+let stage: Stage | undefined, flat: Drawn | undefined;
 const pick = coffeeFor(new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone);
 let current = menu[0], mix: Mix = emptyMix(), history: Mix[] = [], roast = roasts[1], scene = 'hero', opening = false;
 
@@ -28,16 +30,17 @@ const slot = (name: string) => $(`[data-slot=${name}]`);
 const peeking = () => root.classList.contains('peek');
 
 function placeCup(snap: boolean) {
-  if (!stage) return;
+  const shown = stage ?? flat;
+  if (!shown) return;
   const box = host.getBoundingClientRect();
   // Amounts stay under the header, or under the top of the cup's own space on phones.
-  stage.labelTop = narrow.matches ? Math.max(24, (host.parentElement === body ? 64 : host.parentElement!.getBoundingClientRect().top - box.top) + 40) : 96;
+  if (stage) stage.labelTop = narrow.matches ? Math.max(24, (host.parentElement === body ? 64 : host.parentElement!.getBoundingClientRect().top - box.top) + 40) : 96;
   if (!narrow.matches) {
     const { x, y, size } = besideWords(box, scene === 'machine' ? 0.62 : rimOf(scene === 'mix' ? mix.vessel : current.drink.vessel), scene !== 'menu');
-    return stage.place(x, y, size, snap);
+    return shown.place(x, y, size, snap);
   }
   const { x, y, size } = phoneSpot(peeking() ? 'menu' : scene);
-  stage.place(x - box.left, y - box.top, size, snap);
+  shown.place(x - box.left, y - box.top, size, snap);
 }
 function phoneSpot(name: string): Spot {
   if (name === 'menu' && peeking()) return inSheet(slot('menu'), current.drink);
@@ -85,15 +88,20 @@ async function pose() {
   stage!.pause(true);
 }
 
+/** Without 3D, a drawing of the coffee, or of the visitor's own. */
+function sketch() { flat?.show(scene === 'mix' ? toDrink(mix) : current.drink); placeCup(true); }
+
 let onStage = '';
 function enter(name: string) {
   unpose();
   scene = body.dataset.scene = name;
   dock();
-  if (!stage) return;
+  if (!stage) return sketch();
   stage.showLabels = name !== 'hero';
   markNext();
   if (!narrow.matches) placeCup(false);
+  // The page can open right here, before anything has been poured. The stage needs a cup, even behind the bean.
+  if (!onStage) { onStage = current.drink.id; stage.show(current.drink); }
   if (name === 'machine') {
     stage.showRoast(roast);
     // Ready before it scrolls into view, so there's nothing left to move by then.
@@ -163,7 +171,7 @@ function choose(id: string, open = true, slides = open) {
   if (!narrow.matches) placeCup(false);
   if (narrow.matches && slides) { if (sheet.open) placeCup(false); else sheet.set(true); }
   if (stage) { onStage = id; if (again) stage.replay(); else stage.show(drink); if (scene === 'machine') stage.showRoast(); }
-  else { root.style.setProperty('--stage', drink.background); root.style.setProperty('--ink', inkFor(drink.background)); }
+  else { root.style.setProperty('--stage', drink.background); root.style.setProperty('--ink', inkFor(drink.background)); sketch(); }
 }
 for (const row of rows) row.addEventListener('click', () => choose(row.dataset.drink!));
 
@@ -219,7 +227,7 @@ function setMix(next: Mix, say?: string) {
   $<HTMLButtonElement>('#undo').hidden = !history.length;
   $<HTMLButtonElement>('#empty').hidden = isEmpty(mix);
   showDose(say);
-  if (scene === 'mix' && stage) { onStage = 'mix'; stage.mix(toDrink(mix)); placeCup(false); }
+  if (scene === 'mix' && stage) { onStage = 'mix'; stage.mix(toDrink(mix)); placeCup(false); } else if (scene === 'mix') sketch();
   markNext();
 }
 const change = (next: Mix, say?: string) => { history.push(mix); setMix(next, say); };
@@ -227,9 +235,9 @@ const change = (next: Mix, say?: string) => { history.push(mix); setMix(next, sa
 /** The amount of one ingredient, what's usual, and what adding more would do. */
 function showDose(say?: string) {
   $('#dose-set').hidden = !chosen;
-  if (!chosen) { about.textContent = say ?? START; return; }
+  if (!chosen) { about.textContent = joined(say ?? START); return; }
   const id = chosen, part = partOf(id), ml = amountOf(mix, id), usual = suggest(mix, id), next = forecast(mix, id), units = (n: number) => `${n} ${part.unit}`;
-  about.textContent = say ?? warning(mix, id) ?? part.about;
+  about.textContent = joined(say ?? warning(mix, id) ?? part.about);
   $('#dose-name').textContent = nameOf(mix, id);
   $('#dose-ml').textContent = units(ml);
 
@@ -375,7 +383,9 @@ try {
 } catch (error) {
   console.error(error);
   document.getElementById('flat')?.remove();
+  flat = (await import('./drawn')).drawn(host);
   reveal();
+  addEventListener('resize', () => placeCup(true));
 }
 $('#again').addEventListener('click', () => {
   try { sessionStorage.removeItem('beans-opened'); } catch { /* private browsing */ }

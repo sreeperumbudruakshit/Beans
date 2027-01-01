@@ -1,6 +1,7 @@
 // Everything that goes wrong with coffee at home: why it happens, what to do first, and what to try after that.
 // `near` is chosen by hand: other problems that feel the same, or have the same cause. A test checks they all exist.
 import type { Gear } from '../care';
+import { split } from '../search';
 import { finder } from './find';
 import { more } from './problems-more';
 import { treats } from './problems-treats';
@@ -40,14 +41,14 @@ export interface Problem {
 const main: Problem[] = [
   // ---------- taste ----------
   {
-    id: 'sour', area: 'taste', name: 'Tastes sour', also: 'acidic acid sharp lemon lemony tart vinegar tangy under extracted', ask: 'sour',
+    id: 'sour', area: 'taste', name: 'Tastes sour', also: 'bad acidic acid sharp lemon lemony tart vinegar tangy under extracted', ask: 'sour',
     why: 'The water didn’t take enough out of the coffee. The sharp flavours come out first, and the sweet ones later.',
     first: 'Grind one step finer.',
     then: ['Use hotter water: about 93 to 96 °C for most brewing.', 'Give it longer, if your method lets you.', 'Light roasts are naturally brighter. Try a medium roast if you don’t like that.'],
     near: ['weak', 'sour-and-bitter', 'shot-fast', 'drains-fast'], show: { drink: 'espresso' }, from: ['taste', 'filterTaste'],
   },
   {
-    id: 'bitter', area: 'taste', name: 'Tastes bitter', also: 'harsh dry astringent over extracted horrible aftertaste too bitter', ask: 'bitter',
+    id: 'bitter', area: 'taste', name: 'Tastes bitter', also: 'bad awful nasty harsh dry astringent over extracted horrible aftertaste too bitter', ask: 'bitter',
     why: 'The water took too much out of the coffee. The harsh flavours come out last.',
     first: 'Grind one step coarser.',
     then: ['Stop sooner, so the water has less time.', 'Let boiling water cool for about a minute before you pour.', 'Clean your equipment. Old coffee oil tastes bitter too.', 'Dark roasts are naturally more bitter. Try a medium roast.'],
@@ -415,9 +416,28 @@ export const problems: Problem[] = areas.flatMap((a) => [...main, ...more, ...tr
 export const problem = (id: string) => problems.find((p) => p.id === id);
 
 // ---------- finding one ----------
-const find = finder(problems, (p) => ({ name: p.name, also: p.also, group: areas.find((a) => a.id === p.area)!.name, text: `${p.why} ${p.first}` }));
+const find = finder(problems, (p) => ({ name: p.name, also: p.also, group: areas.find((a) => a.id === p.area)!.name, text: `${p.why} ${p.first}` }), true);
+/** Everyday sentences whose words say little alone, and the problem they nearly always mean. */
+const PLAINLY: [RegExp, string[]][] = [
+  [/\b(anxious|anxiety|shaky|shaking|jittery|jitters)\b/, ['jitters']],
+  [/\bcant sleep\b|\b(keeps|kept) me (awake|up)\b/, ['cant-sleep']],
+  [/\b(gives?|gave|causes?|get|getting|have) (me )?(acidity|gas|acid reflux|reflux|heartburn)\b/, ['stomach']],
+  [/\bcoffee (is|gets|got|goes|went|turns)( always| too| already)* cold\b/, ['goes-cold']],
+  [/\b(weak|watery)\b/, ['weak']],
+  [/\b(tastes?|tasted|tasting|is|taste is) (so |really |very |just )?(bad|awful|horrible|terrible|nasty|disgusting|gross|weird|off)\b/, ['bitter', 'sour', 'flat']],
+  [/\b(no|without any) (foam|froth)\b/, ['no-foam']],
+  [/\bmachine (is |has )?(broken|dead|not working|stopped( working)?|broke)\b|\bmachine (wont|doesnt|isnt) (work|start|turn on|working)\b/, ['machine-dead']],
+];
+/** Ways of making it that have their own weak, sour and flat problems. */
+const WAY = /\b(cold ?brew|iced?|moka|aero ?press|french|press|pods?|nespresso|capsules?|filter|drip|instant|turkish|kaapi|decoction|phin|dalgona|martini|shaken|tonic|milk|machine coffee|reheated|microwaved?)\b/;
 /** Problems that fit what was typed, the closest first. It doesn't need every word, so whole sentences work. */
-export const lookUp = (typed: string, area?: Area) => find(typed, (p) => !area || p.area === area);
+export function lookUp(typed: string, area?: Area) {
+  const result = find(typed, (p) => !area || p.area === area), text = split(typed.replace(/[’']/g, '')).join(' ');
+  const plainly = area || WAY.test(text) ? undefined : PLAINLY.find(([words]) => words.test(text));
+  if (!plainly) return result;
+  const first = plainly[1].map((id) => problem(id)!);
+  return { ...result, fit: 2, found: [...first, ...result.found.filter((p) => !first.includes(p))].slice(0, 8) };
+}
 export const findProblems = (typed: string, area?: Area) => lookUp(typed, area).found;
 /** Problems like these ones that aren't already in the list, the most often mentioned first. */
 export function similar(list: Problem[], most = 4): Problem[] {

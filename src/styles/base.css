@@ -2,6 +2,17 @@
 :root { --stage: #bd4d2a; --ink: #fffaf2; --night: #1c0f0a; --cream: #fffaf2; --safe: env(safe-area-inset-top, 0px); --under: env(safe-area-inset-bottom, 0px); --edge: max(20px, 4.5vw, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); --bar: calc(64px + var(--safe)); --cup: 42vw; --fade: background-color 0.55s ease; }
 * { box-sizing: border-box; }
 html { background-color: var(--stage); transition: var(--fade); scrollbar-gutter: stable; scrollbar-color: color-mix(in srgb, var(--ink) 55%, transparent) transparent; scroll-behavior: smooth; scroll-padding-top: var(--bar); -webkit-text-size-adjust: 100%; }
+/* The strip for the scrollbar is dark beside the dark end of a page, from where it starts. See scripts/edge.ts. */
+/* Chrome only swaps its own scrollbar for this one when the overflow changes. */
+.strip { scrollbar-color: auto; overflow-y: scroll; }
+.strip::-webkit-scrollbar { width: var(--strip); }
+.strip::-webkit-scrollbar-track { background: linear-gradient(transparent var(--dark-from, 100vh), var(--night) 0); }
+.strip::-webkit-scrollbar-thumb { border: 4px solid transparent; border-radius: 9px; background: color-mix(in srgb, var(--ink) 55%, var(--stage)) padding-box; }
+.strip::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--ink) 70%, var(--stage)); }
+@supports not selector(::-webkit-scrollbar) {
+  .strip { scrollbar-color: color-mix(in srgb, var(--ink) 55%, var(--stage)) transparent; }
+  .strip.mostly-dark { scrollbar-color: color-mix(in srgb, var(--ink) 55%, var(--stage)) var(--night); }
+}
 body { margin: 0; color: var(--ink); font: 450 17px/1.45 'Onest Variable', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
 h2, h3, p, ul, dl, dd, figure, blockquote, fieldset { margin: 0; padding: 0; border: 0; }
 ul { list-style: none; }

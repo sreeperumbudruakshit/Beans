@@ -59,7 +59,7 @@ export const espresso: Recipe[] = [
   {
     id: 'macchiato',
     time: 'About 6 minutes',
-    needs: [coffee, { amount: 'About {10|1} ml', what: 'cold whole milk', why: 'Two teaspoons. Nobody can steam that little, so steam a small jug and use the rest for something else.' }],
+    needs: [coffee, { amount: 'About {10|1} ml', what: 'cold whole milk', why: '{Two teaspoons|1}. Nobody can steam that little, so steam a small jug and use the rest for something else.' }],
     steps: [
       pull(1),
       { do: 'Steam the milk to 60 to 65 °C, with plenty of air so it’s thick and foamy.', why: 'You want a spoonful that holds its shape.' },
@@ -76,7 +76,7 @@ export const espresso: Recipe[] = [
   {
     id: 'con-panna',
     time: 'About 6 minutes',
-    needs: [coffee, { amount: '{20|1} ml', what: 'whipped cream', why: 'About [4|1] teaspoons, once whipped. Add more if you like it as a dessert.' }],
+    needs: [coffee, { amount: '{20|1} ml', what: 'whipped cream', why: 'About {4|1} teaspoons, once whipped. Add more if you like it as a dessert.' }],
     steps: [
       { do: 'Whip cold cream until it just holds its shape.', why: 'Stiff cream sits on top like a lid. Soft cream melts slowly into the coffee.' },
       pull(1),
@@ -93,7 +93,7 @@ export const espresso: Recipe[] = [
   {
     id: 'americano',
     time: 'About 5 minutes',
-    needs: [coffee, { amount: '{140|1} ml', what: 'hot water', why: 'Anything from 120 to 180 ml is normal. Use less for a stronger cup.' }],
+    needs: [coffee, { amount: '{140|1} ml', what: 'hot water', why: 'Anything from 120 to 180 ml for each cup is normal. Use less to make it stronger.' }],
     steps: [
       { do: 'Warm the cup with hot water, then empty it.' },
       pull(1),
@@ -110,7 +110,7 @@ export const espresso: Recipe[] = [
   {
     id: 'long-black',
     time: 'About 5 minutes',
-    needs: [coffee, { amount: '{110|0} ml', what: 'hot water', why: 'Anything from 100 to 120 ml is normal. That’s less than in an americano.' }],
+    needs: [coffee, { amount: '{110|0} ml', what: 'hot water', why: 'Anything from 100 to 120 ml for each cup is normal. That’s less than in an americano.' }],
     steps: [
       { do: 'Pour [110|0] ml of hot water into the cup.', two: 'Pour [110|0] ml of hot water into each cup.', why: 'Let it cool for a minute after boiling. Very hot water makes the crema fade faster.', fill: 1 },
       { ...pull(3), do: 'Pull a double espresso and pour it gently over the water: 18 g of coffee in, [36|e] g out, in about [25 to 30|time] seconds.', two: 'Pull two double espressos and pour one gently over each cup: 18 g of coffee in, [36|e] g out, in about [25 to 30|time] seconds.' },
@@ -127,7 +127,7 @@ export const espresso: Recipe[] = [
   {
     id: 'red-eye',
     time: 'About 10 minutes',
-    needs: [coffee, { amount: '{15|0} g', what: 'more coffee, ground medium', why: 'For the filter coffee.' }, { amount: '{250|0} ml', what: 'water at about 93 °C', why: 'You’ll get about [210|0] ml, because wet coffee holds on to some water.' }],
+    needs: [coffee, { amount: '{15|0} g', what: 'more coffee, ground medium', why: 'For the filter coffee.' }, { amount: '{250|0} ml', what: 'water at about 93 °C', why: 'You’ll get about {210|0} ml, because wet coffee holds on to some water.' }],
     steps: [
       { do: 'Brew the filter coffee with {15|0} g of coffee and {250|0} ml of water, and pour it into the glass.', two: 'Brew the filter coffee with {15|0} g of coffee and {250|0} ml of water, and share it between the glasses.', why: 'Use any method you like: a filter machine, a cone or a French press.', fill: 1 },
       pullOnto(2),

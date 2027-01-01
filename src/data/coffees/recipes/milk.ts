@@ -6,7 +6,7 @@ export const milk: Recipe[] = [
     id: 'cappuccino',
     time: 'About 6 minutes',
     needs: [
-      { amount: '{7|e} g', what: 'ground coffee', why: 'This is a single shot, as the Italian standard asks. For two cups, use a double basket and split the shot.' },
+      { amount: '{7|e} g', what: 'ground coffee', why: 'A single shot for each cup, as the Italian standard asks. For two, use a double basket and split the shot.' },
       { amount: '{100|1+2} ml', what: 'cold whole milk', why: 'Cold milk gives you more time to make smooth foam before it gets hot.' },
     ],
     steps: [
@@ -93,7 +93,7 @@ export const milk: Recipe[] = [
   {
     id: 'mocha',
     time: 'About 7 minutes',
-    needs: [coffee, { amount: '{20|0} ml', what: 'chocolate sauce', why: 'About [4|0] teaspoons. Use up to 30 ml if you like it sweeter.' }, { amount: 'About {155|2+3} ml', what: 'cold whole milk', why: 'It grows as you steam it.' }],
+    needs: [coffee, { amount: '{20|0} ml', what: 'chocolate sauce', why: 'About {4|0} teaspoons. Use up to 30 ml for each glass if you like it sweeter.' }, { amount: 'About {155|2+3} ml', what: 'cold whole milk', why: 'It grows as you steam it.' }],
     steps: [
       { do: 'Put [20|0] ml of chocolate sauce in the glass.', two: 'Put [20|0] ml of chocolate sauce in each glass.', fill: 1 },
       { ...pull(2), do: 'Pull a double espresso onto it: 18 g of coffee in, [36|e] g out, in about [25 to 30|time] seconds.', two: 'Pull a double espresso onto each: 18 g of coffee in, [36|e] g out, in about [25 to 30|time] seconds.' },
@@ -128,7 +128,7 @@ export const milk: Recipe[] = [
   {
     id: 'cafe-au-lait',
     time: 'About 8 minutes',
-    needs: [{ amount: '{9|0} g', what: 'ground coffee', why: 'A level tablespoon holds about 6 g. Make it a little stronger if you like, because half the cup is milk.' }, { amount: '{125|0} ml', what: 'water at about 93 °C', why: 'You’ll get about [105|0] ml.' }, { amount: 'About {100|1} ml', what: 'cold whole milk' }],
+    needs: [{ amount: '{9|0} g', what: 'ground coffee', why: 'A level tablespoon holds about 6 g. Make it a little stronger if you like, because half the cup is milk.' }, { amount: '{125|0} ml', what: 'water at about 93 °C', why: 'You’ll get about {105|0} ml.' }, { amount: 'About {100|1} ml', what: 'cold whole milk' }],
     steps: [
       { do: 'Brew the coffee in a French press or a filter.', why: 'This is one of the few milky coffees that doesn’t need an espresso machine.', fill: 1 },
       { do: 'Heat the milk until it steams, and stop before it boils.', why: 'Boiled milk tastes cooked and grows a skin.' },
@@ -161,7 +161,7 @@ export const milk: Recipe[] = [
   {
     id: 'caramel-latte',
     time: 'About 7 minutes',
-    needs: [coffee, { amount: '{20|0} ml', what: 'caramel sauce', why: 'About [4|0] teaspoons. Anything from 15 to 30 ml is normal.' }, { amount: 'About {165|2+3} ml', what: 'cold whole milk', why: 'It grows as you steam it.' }],
+    needs: [coffee, { amount: '{20|0} ml', what: 'caramel sauce', why: 'About {4|0} teaspoons. Anything from 15 to 30 ml for each glass is normal.' }, { amount: 'About {165|2+3} ml', what: 'cold whole milk', why: 'It grows as you steam it.' }],
     steps: [
       { do: 'Put [20|0] ml of caramel in the glass.', two: 'Put [20|0] ml of caramel in each glass.', fill: 1 },
       pullOnto(2),
@@ -179,7 +179,7 @@ export const milk: Recipe[] = [
   {
     id: 'vanilla-latte',
     time: 'About 7 minutes',
-    needs: [coffee, { amount: '{15|0} ml', what: 'vanilla syrup', why: 'Recipes go from 1 teaspoon to 2 tablespoons, which is 5 to 30 ml.' }, { amount: 'About {170|2+3} ml', what: 'cold whole milk', why: 'It grows as you steam it.' }],
+    needs: [coffee, { amount: '{15|0} ml', what: 'vanilla syrup', why: 'Recipes go from 1 teaspoon to 2 tablespoons, which is 5 to 30 ml, for each glass.' }, { amount: 'About {170|2+3} ml', what: 'cold whole milk', why: 'It grows as you steam it.' }],
     steps: [
       { do: 'Put [15|0] ml of vanilla syrup in the glass.', two: 'Put [15|0] ml of vanilla syrup in each glass.', fill: 1 },
       pullOnto(2),

@@ -1,4 +1,5 @@
 // Compare: pick a coffee on either side, and everything about it changes. The address keeps the pair, so it can be shared.
+import { joined } from '../data/units';
 import { differences } from '../data/compare';
 import { menu } from '../data/coffees/menu';
 import { search as look } from '../data/search';
@@ -33,7 +34,7 @@ function draw(changed: number[]) {
   });
 }
 function explain() {
-  const [a, b] = shown.map(find), lines = differences(a, b), how = info[shown[0]].near[shown[1]];
+  const [a, b] = shown.map(find), lines = differences(a, b).map(joined), how = info[shown[0]].near[shown[1]];
   // Where the recipe already says how the second one differs, that is worth more than another number.
   if (how && lines.length < 4) lines.push(`${b.drink.name}, compared with ${a.drink.name}: ${how[0].toLowerCase()}${how.slice(1)}`);
   $('#diff').replaceChildren(...lines.map((text) => Object.assign(document.createElement('li'), { textContent: text })));

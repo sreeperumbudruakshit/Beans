@@ -23,7 +23,7 @@ export const iced: Recipe[] = [
   {
     id: 'iced-americano',
     time: 'About 5 minutes',
-    needs: [coffee, { amount: '{130|1} ml', what: 'cold water', why: 'Anything from 90 ml for a strong one to 150 ml for a light one.' }, { amount: '{100|ice} g', what: 'ice', why: 'It melts a little when the hot espresso lands, so count that as water too.' }],
+    needs: [coffee, { amount: '{130|1} ml', what: 'cold water', why: 'For each glass, anything from 90 ml for a strong one to 150 ml for a light one.' }, { amount: '{100|ice} g', what: 'ice', why: 'It melts a little when the hot espresso lands, so count that as water too.' }],
     steps: [
       { do: 'Fill a tall glass with ice.', two: 'Fill two tall glasses with ice.', fill: 0 },
       { ...pull(1), do: 'Pull a double espresso and pour it over the ice: 18 g of coffee in, [36|e] g out, in about [25 to 30|time] seconds.', two: 'Pull two double espressos and pour one over each glass: 18 g of coffee in, [36|e] g out, in about [25 to 30|time] seconds.' },
@@ -40,7 +40,7 @@ export const iced: Recipe[] = [
   {
     id: 'cold-brew',
     time: '5 minutes of work, then 18 hours of waiting',
-    needs: [{ amount: '{20|0g} g', what: 'coarse ground coffee', why: 'It’s easier to make a lot: 90 g with 1 litre of water fills about four glasses.' }, { amount: '{220|0} ml', what: 'cold water', why: 'Filtered if you can. The grounds hold on to some, so you’ll get about [180|0] ml.' }, { amount: '{120|ice} g', what: 'ice' }],
+    needs: [{ amount: '{20|0g} g', what: 'coarse ground coffee', why: 'It’s easier to make a lot: 90 g with 1 litre of water fills about four glasses.' }, { amount: '{220|0} ml', what: 'cold water', why: 'Filtered if you can. The grounds hold on to some, so you’ll get about {180|0} ml.' }, { amount: '{120|ice} g', what: 'ice' }],
     steps: [
       { do: 'Put the coffee in a jar, pour the cold water over it, and stir so it’s all wet.' },
       { do: 'Cover it and wait: 18 hours at room temperature, or 24 hours in the fridge.', why: 'Cold water works slowly. Much longer than a day and it starts to taste woody.' },
@@ -77,7 +77,7 @@ export const iced: Recipe[] = [
   {
     id: 'iced-mocha',
     time: 'About 5 minutes',
-    needs: [coffee, { amount: '{25|0} ml', what: 'chocolate sauce', why: 'About [5|0] teaspoons. Use 15 ml if you like it less sweet.' }, { amount: '{125|1} ml', what: 'cold milk' }, { amount: '{120|ice} g', what: 'ice' }],
+    needs: [coffee, { amount: '{25|0} ml', what: 'chocolate sauce', why: 'About {5|0} teaspoons. Use 15 ml for each glass if you like it less sweet.' }, { amount: '{125|1} ml', what: 'cold milk' }, { amount: '{120|ice} g', what: 'ice' }],
     steps: [
       { do: 'Put [25|0] ml of chocolate sauce in a tall glass, and fill it with ice.', two: 'Put [25|0] ml of chocolate sauce in each tall glass, and fill them with ice.', why: 'Cold makes chocolate stiff. For a smoother drink, stir the sauce into the hot espresso instead.', fill: 1 },
       { do: 'Pour in [125|1] ml of cold milk.', two: 'Pour [125|1] ml of cold milk into each.', fill: 2 },
@@ -95,7 +95,7 @@ export const iced: Recipe[] = [
   {
     id: 'iced-caramel',
     time: 'About 5 minutes',
-    needs: [coffee, { amount: '{15|0} ml', what: 'caramel sauce', why: 'One tablespoon. Cold dulls sweetness, so you may want a little more.' }, { amount: '{125|1} ml', what: 'cold milk' }, { amount: '{120|ice} g', what: 'ice' }],
+    needs: [coffee, { amount: '{15|0} ml', what: 'caramel sauce', why: '{One tablespoon|0}. Cold dulls sweetness, so you may want a little more.' }, { amount: '{125|1} ml', what: 'cold milk' }, { amount: '{120|ice} g', what: 'ice' }],
     steps: [
       { do: 'Put [15|0] ml of caramel in a tall glass, and fill it with ice.', two: 'Put [15|0] ml of caramel in each tall glass, and fill them with ice.', why: 'Run it down the inside of the glass if you like the stripes.', fill: 1 },
       { do: 'Pour in [125|1] ml of cold milk.', two: 'Pour [125|1] ml of cold milk into each.', fill: 2 },

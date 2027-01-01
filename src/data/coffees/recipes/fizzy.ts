@@ -12,7 +12,7 @@ export const fizzy: Recipe[] = [
   {
     id: 'espresso-lemonade',
     time: 'About 5 minutes',
-    needs: [coffee, { amount: '{180|0} ml', what: 'cold lemonade', why: 'Still, and not too sweet. For your own, mix the juice of a lemon, 2 tablespoons of sugar and about [150|0] ml of water.' }, ice(110), { amount: 'If you like', what: 'a slice of lemon and a few mint leaves' }],
+    needs: [coffee, { amount: '{180|0} ml', what: 'cold lemonade', why: 'Still, and not too sweet. For your own, for each glass, mix the juice of a lemon, 2 tablespoons of sugar and about {150|0} ml of water.' }, ice(110), { amount: 'If you like', what: 'a slice of lemon and a few mint leaves' }],
     steps: [fillWithIce, add(180, 0, 'cold lemonade'), { ...pullOver(2, 'slowly over the ice', 'slowly over each glass'), why: 'Slowly, and it floats on the lemonade.' }, { do: 'Add the lemon and mint, and stir before you drink.' }],
     roast: 'light', beans: 'A light or medium roast with citrus in its taste. Dark, smoky coffee fights with the lemon.',
     ...ground,
@@ -25,7 +25,7 @@ export const fizzy: Recipe[] = [
   {
     id: 'mazagran',
     time: 'About 8 minutes',
-    needs: [{ amount: '{120|2} ml', what: 'hot, strong coffee', why: 'From a moka pot, an AeroPress or a filter. A double espresso with [60|2] ml of water works too.' }, { amount: '{30|0} ml', what: 'honey', why: 'Two tablespoons. Start with one if you like it sharp.' }, { amount: '{60|1} ml', what: 'fresh lemon juice', why: 'About one big lemon.' }, ice(110)],
+    needs: [{ amount: '{120|2} ml', what: 'hot, strong coffee', why: 'From a moka pot, an AeroPress or a filter. A double espresso with [60|2] ml of water works too.' }, { amount: '{30|0} ml', what: 'honey', why: '{Two tablespoons|0}. Start with one if you like it sharp.' }, { amount: '{60|1} ml', what: 'fresh lemon juice', why: 'About {one big lemon|1}.' }, ice(110)],
     steps: [
       { do: 'Squeeze the lemon, and put [60|1] ml of juice in a jug with [30|0] ml of honey.', two: 'Squeeze the lemons, and put {60|1} ml of juice in a jug with {30|0} ml of honey.' },
       { do: 'Add the hot coffee, and stir until the honey has melted.', why: 'Honey won’t melt in a cold drink. The picture shows it before stirring, so you can see how much goes in.' },
@@ -114,7 +114,7 @@ export const fizzy: Recipe[] = [
   {
     id: 'coffee-soda',
     time: '2 minutes, once the coffee is cold',
-    needs: [{ amount: '{5|0} ml', what: 'maple syrup or sugar syrup', why: 'One teaspoon.' }, { amount: '{90|1} ml', what: 'cold brew, or chilled strong coffee' }, { amount: '{90|2} ml', what: 'cold soda water' }, ice(120)],
+    needs: [{ amount: '{5|0} ml', what: 'maple syrup or sugar syrup', why: '{One teaspoon|0}.' }, { amount: '{90|1} ml', what: 'cold brew, or chilled strong coffee' }, { amount: '{90|2} ml', what: 'cold soda water' }, ice(120)],
     steps: [
       { do: 'Fill a tall glass with ice, and add [5|0] ml of maple syrup.', two: 'Fill two tall glasses with ice, and add [5|0] ml of maple syrup to each.', fill: 1 },
       add(90, 1, 'cold brew', '', 'Stir now, so you don’t have to stir out the bubbles later.'),
@@ -148,7 +148,7 @@ export const fizzy: Recipe[] = [
   {
     id: 'grapefruit-cold-brew',
     time: '3 minutes, once the cold brew is ready',
-    needs: [{ amount: '{8|0} ml', what: 'grapefruit basil syrup', why: 'Half a tablespoon. Warm equal amounts of sugar and grapefruit juice with a few basil leaves until the sugar has gone, then strain and cool it.' }, brewed(60, 1), { amount: '{60|2} ml', what: 'cold tonic water' }, ice(80), { amount: 'A slice', what: 'grapefruit, and a few basil leaves', why: 'Grapefruit doesn’t mix with some medicines. If you take any, check the leaflet.' }],
+    needs: [{ amount: '{8|0} ml', what: 'grapefruit basil syrup', why: '{Half a tablespoon|0}. Warm equal amounts of sugar and grapefruit juice with a few basil leaves until the sugar has gone, then strain and cool it.' }, brewed(60, 1), { amount: '{60|2} ml', what: 'cold tonic water' }, ice(80), { amount: 'A slice', what: 'grapefruit, and a few basil leaves', why: 'Grapefruit doesn’t mix with some medicines. If you take any, check the leaflet.' }],
     steps: [
       { do: 'Put the ice in a short glass with [8|0] ml of syrup.', two: 'Put the ice in two short glasses with [8|0] ml of syrup each.', fill: 1 },
       add(60, 1, 'strong cold brew', ' and stir'),
@@ -166,7 +166,7 @@ export const fizzy: Recipe[] = [
   {
     id: 'pomegranate-coffee',
     time: '5 minutes, once the coffee is cold',
-    needs: [{ amount: '{30|0} ml', what: 'pomegranate juice', why: 'Or a quarter of a cup of seeds, crushed in the glass.' }, { amount: '{45|1} ml', what: 'vanilla syrup', why: 'It’s a sweet drink. Start with half if you’re not sure.' }, { amount: '{60|2} ml', what: 'lemon-lime soda' }, { amount: '{120|3} ml', what: 'brewed coffee, chilled' }, { amount: '{80|ice} g', what: 'crushed ice' }, { amount: 'If you like', what: 'coarse sugar for the rim, and a sprig of rosemary' }],
+    needs: [{ amount: '{30|0} ml', what: 'pomegranate juice', why: 'Or {a quarter of a cup|0} of seeds, crushed in the glass.' }, { amount: '{45|1} ml', what: 'vanilla syrup', why: 'It’s a sweet drink. Start with half if you’re not sure.' }, { amount: '{60|2} ml', what: 'lemon-lime soda' }, { amount: '{120|3} ml', what: 'brewed coffee, chilled' }, { amount: '{80|ice} g', what: 'crushed ice' }, { amount: 'If you like', what: 'coarse sugar for the rim, and a sprig of rosemary' }],
     steps: [
       { do: 'For a sugared rim, wet it with a little vanilla syrup and dip it in the sugar.' },
       { do: 'Stir [30|0] ml of pomegranate juice and [45|1] ml of vanilla syrup together in a tall glass.', two: 'Stir [30|0] ml of pomegranate juice and [45|1] ml of vanilla syrup together in each tall glass.', fill: 2 },
@@ -184,7 +184,7 @@ export const fizzy: Recipe[] = [
   {
     id: 'passion-fruit-coffee',
     time: 'About 6 minutes',
-    needs: [coffee, { amount: '{30|0} ml', what: 'passion fruit pulp', why: 'From about 2 fruits. Strain it if you don’t like the seeds.' }, { amount: '{8|1} ml', what: 'sugar syrup', why: 'One or two teaspoons, depending on how sour the fruit is.' }, { amount: '{120|2} ml', what: 'very cold milk' }, ice(110)],
+    needs: [coffee, { amount: '{30|0} ml', what: 'passion fruit pulp', why: 'From about {2|0} fruits. Strain it if you don’t like the seeds.' }, { amount: '{8|1} ml', what: 'sugar syrup', why: 'About {1½ teaspoons|1}, depending on how sour the fruit is.' }, { amount: '{120|2} ml', what: 'very cold milk' }, ice(110)],
     steps: [
       { do: 'Pull the shot first, and let it cool.', two: 'Pull the shots first, and let them cool.', why: 'Heat and acid together would curdle the milk.' },
       { do: 'Mix [30|0] ml of pulp and [8|1] ml of syrup in a tall glass, and fill it with ice.', two: 'Mix [30|0] ml of pulp and [8|1] ml of syrup in each tall glass, and fill them with ice.', fill: 2 },
@@ -216,7 +216,7 @@ export const fizzy: Recipe[] = [
   {
     id: 'cloud-coffee',
     time: 'About 5 minutes',
-    needs: [{ amount: '{170|0} ml', what: 'cold coconut water' }, { amount: '{15|1} ml', what: 'espresso, cooled', why: 'Half a single shot, or very strong moka pot coffee.' }, { amount: '{45|1} ml', what: 'whipping cream, cold' }, { amount: '{15|1} ml', what: 'agave syrup', why: 'One tablespoon. Honey or sugar syrup work too.' }, ice(90)],
+    needs: [{ amount: '{170|0} ml', what: 'cold coconut water' }, { amount: '{15|1} ml', what: 'espresso, cooled', why: '{Half a single shot|1}, or very strong moka pot coffee.' }, { amount: '{45|1} ml', what: 'whipping cream, cold' }, { amount: '{15|1} ml', what: 'agave syrup', why: '{One tablespoon|1}. Honey or sugar syrup work too.' }, ice(90)],
     steps: [
       { do: 'Froth the espresso, cream and agave for 30 to 45 seconds, until it’s thick but still pours. That makes about [75|1] ml.', two: 'Froth the espresso, cream and agave for 30 to 45 seconds, until it’s thick but still pours. That makes about {75|1} ml.', why: 'Stop while it still moves, or it turns to butter.' },
       fillWithIce,

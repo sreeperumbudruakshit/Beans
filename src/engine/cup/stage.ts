@@ -11,14 +11,14 @@ import { CUBES, cubesFor, cubeSide, iceTop, restingCubes, type CubeRest } from '
 import { Labels, type Tuner } from './labels';
 import { LivePour } from './live';
 import { Machine, type Make } from '../machine/machine';
-import { approach, clamp, easeInOut, lerp, smooth } from '../math';
+import { approach, clamp, easeInOut, lerp, smooth, toward } from '../math';
 import { emptyState, FALL, ICE_TIME, pourAt, timeOf, type PourState } from './pour';
 import * as glsl from './shaders';
+import { Sharpness } from '../sharpness';
 import { angleFor, distanceFor, inkFor, PITCH, SAUCER_LIFT, type Spot } from '../view';
 import { CupShape, IcePile } from './volume';
 
 const DRAIN = 0.55, RESHAPE = 0.8;
-const PIXEL_RATIOS = [2, 1.6, 1.3, 1]; // stepped down if the device can't keep up
 // Beans on the table: [angle, distance from the cup, turn].
 const BEANS: [number, number, number][] = [[2.42, 1.5, 0.4], [2.62, 3.1, 2.2], [2.86, 2.3, 1.1], [2.74, 1.0, 4.0], [3.1, 1.7, 5.3], [0.36, 2.0, 0.9], [0.62, 1.4, 3.6], [0.5, 3.4, 2.4]];
 
@@ -50,8 +50,6 @@ const random = (seed: number) => { const x = Math.sin(seed * 127.1 + 311.7) * 43
 
 export class Stage {
   readonly canvas: HTMLCanvasElement;
-  /** Average milliseconds per frame, for the frame-rate readout. */
-  frameMs = 16.7;
   pixelRatio = 1;
 
   private renderer: THREE.WebGLRenderer;
@@ -86,7 +84,7 @@ export class Stage {
   private pose = new Pose();
   private fromPose = new Pose();
   private still = matchMedia('(prefers-reduced-motion: reduce)');
-  private width = 0; private height = 0; private quality = 0; private slowFor = 0; private goodFor = 0; private awakeFor = 0; private retries = 1;
+  private width = 0; private height = 0; private sharp = new Sharpness();
   private time = 0; private last = 0;
   private spin = 0; private spinSpeed = 0; private dragging = false;
   private lastSpin = 0; private drinkSpin = 0; private drinkSpeed = 0;
@@ -289,7 +287,7 @@ export class Stage {
   }
 
   /** Jump to a moment of the pour. For tests and screenshots. */
-  jump(seconds: number) { this.phaseTime = seconds; for (let i = 0; i < CUBES; i++) this.iceAge[i] = seconds - 0.3 - i * 0.13; this.awakeFor = 0; this.surfaceColor.copy(this.u.uSkinColor.value); }
+  jump(seconds: number) { this.phaseTime = seconds; for (let i = 0; i < CUBES; i++) this.iceAge[i] = seconds - 0.3 - i * 0.13; this.sharp.settle(); this.surfaceColor.copy(this.u.uSkinColor.value); }
   get busy() { return this.phase !== 'pour' || (this.now?.state.since ?? -1) < 0; }
 
   private prepare(drink: Drink) {
@@ -341,8 +339,8 @@ export class Stage {
     this.last = ms;
     // On phones the picture scrolls with the page. If nothing is happening in it, it holds still until the scrolling
     // stops, so the phone only has to move it, and a finger on its way past can't make it shake.
-    if (this.inPage.matches && ms - this.scrolled < 160 && this.idle) { this.awakeFor = 0; return; }
-    if (raw > 0 && raw < 400) { this.frameMs += (raw - this.frameMs) * 0.05; this.adapt(raw / 1000); }
+    if (this.inPage.matches && ms - this.scrolled < 160 && this.idle) { this.sharp.settle(); return; }
+    if (raw > 0 && raw < 400) { if (this.sharp.frame(raw)) this.resize(); }
     if (this.now && this.width) this.update(Math.min(raw / 1000, 0.05));
   };
 
@@ -351,22 +349,6 @@ export class Stage {
     const s = this.spot, to = this.spotTo;
     return (this.roasting || (!this.busy && !this.next)) && !this.dragging && this.swap === (this.roasting ? 1 : 0) && Math.abs(this.spinSpeed) < 0.02
       && Math.abs(s.x - to.x) + Math.abs(s.y - to.y) + Math.abs(s.size - to.size) < 0.5;
-  }
-
-  /** Lowers the drawing resolution if frames stay slow, and tries raising it again up to twice. */
-  private adapt(dt: number) {
-    this.awakeFor += dt;
-    if (this.awakeFor < 1.5) return;
-    const slow = this.frameMs > 20;
-    this.slowFor = slow ? this.slowFor + dt : 0;
-    this.goodFor = slow ? 0 : this.goodFor + dt;
-    if (this.slowFor > 0.8 && this.quality < PIXEL_RATIOS.length - 1) this.setQuality(this.quality + 1);
-    else if (this.goodFor > 12 && this.quality > 0 && this.retries > 0) { this.retries--; this.setQuality(this.quality - 1); }
-  }
-  private setQuality(level: number) {
-    this.quality = level;
-    this.slowFor = this.goodFor = this.awakeFor = 0;
-    this.resize();
   }
 
   private update(dt: number) {
@@ -404,7 +386,7 @@ export class Stage {
   /** The cup shrinks away, then the bean and portafilter pop up, and the other way round. */
   private swapMachine(dt: number) {
     const to = this.roasting ? 1 : 0, step = this.still.matches ? 1 : dt / 0.5;
-    this.swap = to > this.swap ? Math.min(1, this.swap + step) : Math.max(0, this.swap - step);
+    this.swap = toward(this.swap, to, step);
     const cup = 1 - smooth(this.swap * 2), machine = smooth(this.swap * 2 - 1);
     this.cup.visible = cup > 0.001;
     this.cup.scale.setScalar(Math.max(cup, 0.001));
@@ -686,7 +668,7 @@ export class Stage {
   private resize() {
     this.width = this.host.clientWidth; this.height = this.host.clientHeight;
     if (!this.width || !this.height) return;
-    this.pixelRatio = Math.min(devicePixelRatio || 1, PIXEL_RATIOS[this.quality]);
+    this.pixelRatio = Math.min(devicePixelRatio || 1, this.sharp.ratio);
     this.renderer.setPixelRatio(this.pixelRatio);
     this.renderer.setSize(this.width, this.height, false);
     this.u.uEdge.value = this.canvas.width;
@@ -820,11 +802,11 @@ export class Stage {
   }
 
   private listen() {
-    new ResizeObserver(() => { this.awakeFor = 0; if (this.host.clientWidth !== this.width || this.host.clientHeight !== this.height) this.fit(); }).observe(this.host);
+    new ResizeObserver(() => { this.sharp.settle(); if (this.host.clientWidth !== this.width || this.host.clientHeight !== this.height) this.fit(); }).observe(this.host);
     this.resize();
     const run = () => {
       const on = this.onScreen && !document.hidden && !this.paused;
-      this.last = performance.now(); this.awakeFor = 0;
+      this.last = performance.now(); this.sharp.settle();
       this.renderer.setAnimationLoop(on ? this.tick : null);
     };
     new IntersectionObserver(([e]) => { this.onScreen = e.isIntersecting; run(); }).observe(this.host);

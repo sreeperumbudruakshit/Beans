@@ -166,7 +166,8 @@ const asked: Question[] = [
   { id: 'v60', topic: 'gear', name: 'What is a V60?', also: 'hario dripper cone chemex pour over', answer: 'A cone for pour-over coffee, made by Hario. The V is its shape, and 60 is the angle of its sides. A Chemex is a glass jug that does the same job with thicker paper.', drink: 'pour-over', from: [] },
   { id: 'phin', topic: 'gear', name: 'What is a phin?', also: 'vietnamese filter metal dripper', answer: 'A small metal filter from Vietnam that sits on top of the glass. Coffee drips through it slowly, with no paper.', drink: 'vietnamese', from: [] },
   { id: 'cezve', topic: 'gear', name: 'What is a cezve?', also: 'ibrik turkish coffee pot small long handle briki', answer: 'A small pot with a long handle, used for Turkish coffee. It’s also called an ibrik.', drink: 'turkish', from: [] },
-  { id: 'descale', topic: 'gear', name: 'What is descaling?', also: 'limescale scale remove clean machine vinegar citric acid how often', answer: 'Removing the white chalk that hard water leaves inside a machine. Do it every one to six months. Use a descaler your machine’s maker allows.', link: ['Cleaning steps', '/care/'], from: ['problems'] },
+  { id: 'clean-machine', topic: 'gear', name: 'How do I clean my espresso machine?', also: 'cleaning wash coffee machine maintenance maintain how often deep clean', answer: 'Rinse the basket and wipe the steam wand every time. Wash the loose parts every week, and deep clean the coffee side every month. Remove the limescale every 3 to 6 months.', link: ['How to do each one', '/care/'], from: ['problems'] },
+  { id: 'descale', topic: 'gear', name: 'What is descaling?', also: 'limescale scale remove vinegar citric acid how often', answer: 'Removing the white chalk that hard water leaves inside a machine. Do it every one to six months. Use a descaler your machine’s maker allows.', link: ['Cleaning steps', '/care/'], from: ['problems'] },
   { id: 'soap', topic: 'gear', name: 'Can I wash a moka pot with soap?', also: 'dishwasher moka wash clean aluminium soap french press', answer: 'Hot water is enough, and then dry it. A little mild soap does no harm if you rinse it well. Never put an aluminium one in the dishwasher.', link: ['Cleaning steps', '/care/'], drink: 'moka-pot', from: ['moka'] },
   { id: 'pods', topic: 'gear', name: 'Are coffee pods any good?', also: 'capsules nespresso keurig worth it pods vs beans expensive', answer: 'They’re quick, clean and the same every time. Fresh beans taste better and cost less for each cup. Pods also make more waste, so recycle them if you can.', from: [] },
 
@@ -210,7 +211,7 @@ export const popular = ['foam', 'foam-made', 'how-much', 'arabica-robusta', 'cre
 // ---------- "latte vs cappuccino" ----------
 /** The coffee named here, if it's nothing but its name. */
 function named(text: string): Item | undefined {
-  const words = split(text).filter((w) => !/^(a|an|the|and|coffee|between|difference|is|whats|what)$/.test(w)).join('');
+  const words = split(text).filter((w) => !/^(a|an|the|and|coffee|between|difference|is|are|whats|what|which|does)$/.test(w)).join('');
   return words ? byName.get(words) : undefined;
 }
 /** Every name of every coffee, run together. The first coffee with a name keeps it. */
@@ -230,12 +231,14 @@ function pair(id: string): Question | undefined {
 }
 /** Answers any two coffees, so there's no need to write thousands of answers. */
 export function versus(typed: string): Question | undefined {
-  const t = ` ${plain(typed).replace(/[?.!“”"']/g, '')} `, asks = /differen|compare| vs | versus | or /.test(t);
+  const t = ` ${plain(typed).replace(/[?.!“”"']/g, '')} `, asks = /differen|compare| vs | versus | or | than /.test(t);
   if (!asks) return;
-  const rest = t.replace(/^.*(between|compare)/, '');
+  const rest = t.replace(/^.*(between|compare|differen(ce|t))/, '');
+  /** "Is a latte stronger than a cappuccino", with only the names left. */
+  const bare = rest.replace(/ (does|has|have|taste|tastes|more|less|much|stronger|weaker|milder|milkier|creamier|foamier|sweeter|bigger|smaller|better|healthier|milk|foam|caffeine)(?= )/g, '');
   // Some names have “with” in them, so that only splits when nothing else does.
-  for (const words of [/ (?:vs|versus|and|or|from|to) /, / with /]) {
-    const [a, b] = rest.split(words).map(named);
+  for (const said of [rest, bare]) for (const words of [/ (?:vs|versus|and|or|from|to|than) /, / with /]) {
+    const [a, b] = said.split(words).map(named);
     if (a && b && a !== b) return between(a, b);
   }
 }
@@ -243,8 +246,8 @@ export function versus(typed: string): Question | undefined {
 // ---------- finding one ----------
 const find = finder(questions, (q) => ({ name: q.name, also: q.also, group: topics.find((t) => t.id === q.topic)!.name, text: q.answer }));
 export function ask(typed: string, topic?: Topic) {
-  const both = versus(typed), result = find(typed, (q) => !topic || q.topic === topic);
-  return both ? { found: [both, ...result.found.filter((q) => q.id !== both.id)].slice(0, 6), read: undefined } : result;
+  const both = versus(typed) ?? (/\bhow (much|many)( cups( of)?)?( coffees?)? (should|can|could) (i|you|we|a person) (drink|have)\b/i.test(typed) ? question('how-much') : undefined), result = find(typed, (q) => !topic || q.topic === topic);
+  return both ? { found: [both, ...result.found.filter((q) => q.id !== both.id)].slice(0, 6), read: undefined, fit: 1 } : result;
 }
 /** Questions close to this one: the ones that share its words, then its own topic. */
 export function related(q: Question, most = 4) {

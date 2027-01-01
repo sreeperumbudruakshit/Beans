@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { drinks } from '../src/data/coffees/drinks';
 import { findable } from '../src/data/coffees/menu';
-import { meant, search } from '../src/data/search';
+import { instead, meant, search } from '../src/data/search';
 
 const entries = drinks.map((d) => ({ id: d.id, name: d.name, text: findable(d) }));
 const ids = (typed: string, names = false) => search(entries, typed, names).found.map((f) => f.id);
@@ -28,5 +28,30 @@ describe('Search', () => {
   it('knows what a wrong address meant', () => {
     for (const [path, id] of [['/capuccino/', 'cappuccino'], ['/lattee/', 'latte'], ['/flatwhite', 'flat-white'], ['/coffee/expresso/', 'espresso'], ['/iced-late/', 'iced-latte'], ['/caf%C3%A9-au-lait/', 'cafe-au-lait']]) expect(meant(entries, path)?.id, path).toBe(id);
     for (const path of ['/', '/about/', '/wp-admin/', '/index.php']) expect(meant(entries, path), path).toBeUndefined();
+  });
+});
+
+describe('Searching for what a coffee is like', () => {
+  const ids = (typed: string) => search(entries, typed).found.map((e) => e.id);
+  const has = (id: string, kind: RegExp) => drinks.find((d) => d.id === id)!.layers.some((l) => kind.test(l.ingredient));
+  it('leaves out what someone doesn’t want', () => {
+    expect(ids('no milk').length).toBeGreaterThan(20);
+    for (const q of ['no milk', 'without milk', 'iced no milk']) for (const id of ids(q)) expect(has(id, /milk|cream/), `${q}: ${id}`).toBe(false);
+    for (const id of ids('iced no milk')) expect(drinks.find((d) => d.id === id)!.hot, id).toBe(false);
+    expect(ids('without sugar')).not.toContain('mocha');
+  });
+  it('finds sweet coffees for “sweet”, not ones that only mention it', () => {
+    expect(ids('sweet')).toContain('mocha');
+    expect(ids('sweet')).not.toContain('ristretto');
+    expect(ids('something sweet')).toEqual(ids('sweet'));
+  });
+  it('finds nothing for nonsense, and still forgives a typo', () => {
+    for (const q of ['xyzzy', 'qwerty', 'asdf']) expect(ids(q), q).toEqual([]);
+    expect(ids('capuchino')[0]).toBe('cappuccino');
+  });
+  it('says what to do about decaf and vegan', () => {
+    expect(instead('decaf').say).toMatch(/decaf beans/);
+    expect(instead('vegan').ask).toBe('vegan');
+    expect(instead('qwerty').ask).toBeUndefined();
   });
 });

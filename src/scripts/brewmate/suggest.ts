@@ -97,13 +97,15 @@ function build() {
     <p class="actions"><button type="submit" class="button go"></button><button type="button" class="link clear">Clear</button></p></form><div class="pick"></div></div>`);
   page.prepend(said('What do you feel like?'));
   const input = $<HTMLInputElement>('input', page);
-  input.addEventListener('input', () => {
+  const hear = () => {
     typed = input.value.trim();
     words = understand(typed);
     for (const { field } of all) if (words[field]) delete taps[field];
     for (const l of [...words.likes, ...words.avoid]) likes.delete(l);
     changed();
-  });
+  };
+  input.addEventListener('input', hear);
+  fromStart = (text) => { taps = {}; likes = new Map(); input.value = text; hear(); answer(false); };
   page.addEventListener('click', (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-field], [data-like]');
     if (!b) return;
@@ -126,11 +128,16 @@ function build() {
   $('.clear', page).addEventListener('click', () => { input.value = typed = ''; words = none(); taps = {}; likes = new Map(); skip.clear(); light(); clear(); input.focus(); });
   light();
 }
-let last = '';
+let last = '', came = '';
+/** Fills in what they typed on Brewmate's first page, and answers it. */
+let fromStart: (text: string) => void;
 export const suggest: Mode = {
   id: 'suggest',
-  open() {
+  open(rest) {
     if (!page) build();
+    // Only once, so coming back to it doesn't undo what they've changed since.
+    if (rest && rest !== came) { let text = ''; try { text = decodeURIComponent(rest); } catch { /* not a real address */ } const w = understand(text); if (!nothing(w)) fromStart(text.slice(0, 160)); }
+    came = rest;
     fill(page!);
     const name = document.querySelector('#card')?.textContent;
     if (shown && name) showCup(menu.find((m) => m.drink.name === name)!.drink);

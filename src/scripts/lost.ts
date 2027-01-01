@@ -30,6 +30,7 @@ try {
   host.classList.remove('waiting');
   new IntersectionObserver(([e]) => document.body.classList.toggle('ending', e.isIntersecting), { rootMargin: '0px 0px -92% 0px' }).observe($('.end'));
 } catch (error) {
-  // Without 3D, the words are enough.
+  // Without 3D, the words are enough, and the space for the cup isn't needed.
   console.error(error);
+  if (narrow.matches) $('.slot').hidden = true;
 }

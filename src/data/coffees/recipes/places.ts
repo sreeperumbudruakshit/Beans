@@ -41,8 +41,8 @@ export const places: Recipe[] = [
     id: 'bellada-kaapi',
     time: 'About 10 minutes, plus time for the coffee to drip',
     needs: [
-      { amount: '{6|0} ml', what: 'melted jaggery', why: 'A heaped teaspoon, grated. Jaggery is unrefined cane sugar, and tastes a little like toffee.' },
-      { amount: '{40|1} ml', what: 'decoction', why: 'The strong coffee from a South Indian metal filter. For this much, use about [10|1] g of coffee and [60|1] ml of water just off the boil.' },
+      { amount: '{6|0} ml', what: 'melted jaggery', why: '{One heaped teaspoon|0}, grated. Jaggery is unrefined cane sugar, and tastes a little like toffee.' },
+      { amount: '{40|1} ml', what: 'decoction', why: 'The strong coffee from a South Indian metal filter. For this much, use about {10|1} g of coffee and {60|1} ml of water just off the boil.' },
       milk(75, '2', 'It grows a little as you heat it.'),
     ],
     steps: [
@@ -112,8 +112,8 @@ export const places: Recipe[] = [
     needs: [
       ...phin('{20|3g} g', '{120|3} ml', 'About [80|3] ml ends up in the drink.'),
       { amount: '{80|1} ml', what: 'coconut milk', why: 'The thick kind for cooking, chilled. Shake it first.' },
-      { amount: '{15|0} ml', what: 'sweetened condensed milk', why: 'One tablespoon.' },
-      { amount: '{120|2} g', what: 'ice', why: 'About a cup. It’s crushed into the drink, so it adds about [120|2] ml.' },
+      { amount: '{15|0} ml', what: 'sweetened condensed milk', why: '{One tablespoon|0}.' },
+      { amount: '{120|2} g', what: 'ice', why: 'About {one cup|2}. It’s crushed into the drink, so it adds about {120|2} ml.' },
     ],
     steps: [
       { do: 'Brew the coffee, and let it cool a little.', why: 'Hot coffee would melt the slush at once.' },
@@ -135,7 +135,7 @@ export const places: Recipe[] = [
     time: 'About 8 minutes',
     needs: [
       ...phin('{20|1g} g', '{120|1} ml', 'The grounds hold on to some, and you stop while it’s still strong. About [70|1] ml ends up in the glass.'),
-      { amount: '{22|0} ml', what: 'sweetened condensed milk', why: 'About 1½ tablespoons.' },
+      { amount: '{22|0} ml', what: 'sweetened condensed milk', why: 'About {1½ tablespoons|0}.' },
     ],
     steps: [
       { do: 'Put [22|0] ml of condensed milk in the glass.', two: 'Put [22|0] ml of condensed milk in each glass.', fill: 1 },
@@ -156,10 +156,10 @@ export const places: Recipe[] = [
     id: 'yuenyeung',
     time: 'About 12 minutes',
     needs: [
-      { amount: '{65|1} ml', what: 'strong black coffee', why: 'Use about [6|1] g of coffee and [80|1] ml of water.' },
-      { amount: '{2|0} tsp', what: 'strong black tea leaves', why: 'Ceylon tea, or 2 ordinary tea bags.' },
+      { amount: '{65|1} ml', what: 'strong black coffee', why: 'Use about {6|1} g of coffee and {80|1} ml of water.' },
+      { amount: '{2|0} tsp', what: 'strong black tea leaves', why: 'Ceylon tea, or {2|0} ordinary tea bags.' },
       { amount: '{120|0} ml', what: 'water, for the tea' },
-      { amount: '{45|0} ml', what: 'evaporated milk', why: 'From a tin, unsweetened. With the tea, that’s about [150|0] ml of milk tea.' },
+      { amount: '{45|0} ml', what: 'evaporated milk', why: 'From a tin, unsweetened. With the tea, that’s about {150|0} ml of milk tea.' },
       { amount: 'To taste', what: 'sugar' },
     ],
     steps: [
@@ -180,8 +180,8 @@ export const places: Recipe[] = [
     time: 'About 8 minutes',
     needs: [
       { amount: '{15|1g} g', what: 'ground kopi', why: 'Dark robusta, roasted with sugar and sometimes butter or margarine. Asian shops sell it as Nanyang coffee.' },
-      { amount: '{240|1} ml', what: 'water, just off the boil', why: 'The grounds hold on to some. You’ll get about [190|1] ml.' },
-      { amount: '{30|0} ml', what: 'sweetened condensed milk', why: 'Two tablespoons, or three if you want it as sweet as many stalls make it.' },
+      { amount: '{240|1} ml', what: 'water, just off the boil', why: 'The grounds hold on to some. You’ll get about {190|1} ml.' },
+      { amount: '{30|0} ml', what: 'sweetened condensed milk', why: '{Two tablespoons|0}, or a little more if you want it as sweet as many stalls make it.' },
     ],
     steps: [
       { do: 'Put [30|0] ml of condensed milk in the mug.', two: 'Put [30|0] ml of condensed milk in each mug.', fill: 1 },
@@ -202,8 +202,8 @@ export const places: Recipe[] = [
     needs: [
       { amount: '{2|0} tsp', what: 'instant coffee', why: 'That’s what the recipe we follow uses. The same amount of very strong brewed coffee works too.' },
       { amount: '{150|0} ml', what: 'hot water' },
-      { amount: '{30|1} ml', what: 'sweetened condensed milk', why: 'Two tablespoons.' },
-      { amount: '{30|2} ml', what: 'evaporated milk', why: 'Two tablespoons. It’s unsweetened, and helps the froth.' },
+      { amount: '{30|1} ml', what: 'sweetened condensed milk', why: '{Two tablespoons|1}.' },
+      { amount: '{30|2} ml', what: 'evaporated milk', why: '{Two tablespoons|2}. It’s unsweetened, and helps the froth.' },
     ],
     steps: [
       { do: 'Stir the coffee into [150|0] ml of hot water in a big jug.', two: 'Stir the coffee into {150|0} ml of hot water in a big jug.', fill: 1 },
@@ -224,9 +224,9 @@ export const places: Recipe[] = [
     time: 'About 10 minutes, plus time to cool',
     needs: [
       { amount: '{3|1g} tbsp', what: 'Thai coffee mix', why: 'It’s sold as oliang: dark robusta roasted with grains such as corn, soybeans and sesame. A dark roast on its own works too.' },
-      { amount: '{180|1} ml', what: 'water, just off the boil', why: 'You’ll get about [160|1] ml of coffee.' },
+      { amount: '{180|1} ml', what: 'water, just off the boil', why: 'You’ll get about {160|1} ml of coffee.' },
       { amount: '{30|0} ml', what: 'sweetened condensed milk' },
-      { amount: '{30|2} ml', what: 'evaporated milk', why: 'For the top. Go up to 45 ml if you like it creamy.' },
+      { amount: '{30|2} ml', what: 'evaporated milk', why: 'For the top. Go up to 45 ml for each glass if you like it creamy.' },
       ice(120),
     ],
     steps: [
@@ -326,8 +326,8 @@ export const places: Recipe[] = [
     id: 'eiskaffee',
     time: '5 minutes, plus time to cool the coffee',
     needs: [
-      { amount: '{220|0} ml', what: 'strong coffee, chilled', why: 'Use about [18|0] g of coffee and [260|0] ml of water. Stir in a little sugar while it’s hot, if you like.' },
-      { amount: '{60|1} ml', what: 'vanilla ice cream', why: 'One good scoop, or two small ones.' },
+      { amount: '{220|0} ml', what: 'strong coffee, chilled', why: 'Use about {18|0} g of coffee and {260|0} ml of water. Stir in a little sugar while it’s hot, if you like.' },
+      { amount: '{60|1} ml', what: 'vanilla ice cream', why: '{One good scoop|1}, or twice as many small ones.' },
       { amount: '{40|2} ml', what: 'whipped cream' },
       { amount: 'A little', what: 'grated chocolate' },
     ],

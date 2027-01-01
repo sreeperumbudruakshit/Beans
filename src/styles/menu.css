@@ -59,6 +59,7 @@ main { position: relative; z-index: 1; pointer-events: none; }
 .key { margin-top: 28px; font-size: 15px; }
 .key a { font-weight: 700; text-underline-offset: 3px; }
 #none, #near { margin-top: 34px; font-size: 18px; }
+#none .link { margin-right: 14px; }
 
 .feel { margin-top: 22px; }
 .feel summary { padding-left: 12px; background: color-mix(in srgb, var(--ink) 11%, transparent); }

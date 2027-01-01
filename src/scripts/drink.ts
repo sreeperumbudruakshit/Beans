@@ -1,4 +1,6 @@
 // How the drink pages behave. One cup stays alive as you go from drink to drink.
+import type { Drawn } from './drawn';
+import { joined } from '../data/units';
 import { drinks } from '../data/coffees/drinks';
 import { vessels } from '../data/coffees/vessels';
 import { menu } from '../data/coffees/menu';
@@ -13,7 +15,7 @@ import type { Stage } from '../engine/cup/stage';
 const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
 const $$ = <T extends HTMLElement>(selector: string) => [...document.querySelectorAll<T>(selector)];
 const narrow = matchMedia('(max-width: 899px)');
-let stage: Stage | undefined, loading: Promise<void> | undefined, cups = 1, watchers: IntersectionObserver[] = [];
+let stage: Stage | undefined, flat: Drawn | undefined, loading: Promise<void> | undefined, cups = 1, watchers: IntersectionObserver[] = [];
 
 const here = () => drinks.find((d) => d.id === document.querySelector<HTMLElement>('main')?.dataset.drink);
 
@@ -27,13 +29,13 @@ function place() {
     // The amounts and their buttons need about 230 px to the right of the cup.
     const x = Math.min(box.width * 0.775, box.width - 232 - size * 0.215);
     host.style.setProperty('--cup-x', `${x.toFixed()}px`);
-    return stage?.place(x, box.height * 0.7 + Math.max(0, 640 - box.height) * 0.27, size, true);
+    return (stage ?? flat)?.place(x, box.height * 0.7 + Math.max(0, 640 - box.height) * 0.27, size, true);
   }
   if (stage) stage.labelTop = 134;
   const slot = $('.slot'), r = slot.getBoundingClientRect(), drink = here(), saucer = !!drink && vessels[drink.vessel].saucer;
   // A saucer needs more room, or its beans fall off the edge of the screen.
   const wide = Math.min(r.width * 0.97, r.height * 1.1, 520) * (saucer ? 0.87 : 1), { y, size } = fitCup(vessels[drink?.vessel ?? 'mug'], r.top + 26, r.bottom, wide, 0.2, r.height * 0.2);
-  stage?.place(r.left + r.width * (saucer ? 0.45 : 0.42) - box.left, y - box.top, size, true);
+  (stage ?? flat)?.place(r.left + r.width * (saucer ? 0.45 : 0.42) - box.left, y - box.top, size, true);
 }
 
 async function load() {
@@ -46,8 +48,8 @@ async function load() {
     if (import.meta.env.DEV) Object.assign(window, { stage });
   } catch (error) {
     console.error(error);
-    for (const b of $$('#again, .hint')) b.hidden = true;
-    for (const b of $$<HTMLButtonElement>('[data-fill]')) b.disabled = true;
+    flat = (await import('./drawn')).drawn(host);
+    addEventListener('resize', place);
   }
 }
 
@@ -130,10 +132,11 @@ function amounts(drink: Drink) {
     press();
     show();
     stage?.mix(version(drink, mine), version(drink, {}));
+    flat?.show(cup);
   };
   const say = ({ title, text, to }: Tip) => {
     $('#tip b').textContent = title;
-    $('#tip span').textContent = `${text}${to ? `${text ? ' ' : ''}Now it’s closer to` : ''}`;
+    $('#tip span').textContent = `${joined(text)}${to ? `${text ? ' ' : ''}Now it’s closer to` : ''}`;
     const link = $<HTMLAnchorElement>('#tip a');
     link.hidden = !to;
     if (to) { link.href = `/${to.id}/`; link.textContent = an(to); }
@@ -200,7 +203,15 @@ document.addEventListener('astro:page-load', async () => {
   watch('.end', '0px 0px -92% 0px', (e) => { document.body.classList.toggle('ending', e.isIntersecting); if (!narrow.matches) stage?.pause(e.isIntersecting); });
 
   await (loading ??= load());
-  if (here() !== drink || !stage) return;
+  if (here() !== drink) return;
+  if (flat) {
+    // A drawing can't be poured.
+    for (const b of $$('#again, .hint')) b.hidden = true;
+    for (const b of $$<HTMLButtonElement>('[data-fill]')) b.disabled = true;
+    place();
+    return flat.show(cup ?? drink);
+  }
+  if (!stage) return;
   stage.pause(false);
   if (tune) stage.tuner = tune;
   place();

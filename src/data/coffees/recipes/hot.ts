@@ -31,7 +31,7 @@ export const hot: Recipe[] = [
   {
     id: 'spanish-latte',
     time: 'About 6 minutes',
-    needs: [coffee, { amount: '{30|0} ml', what: 'sweetened condensed milk', why: 'Two tablespoons. Start with half if you don’t have a sweet tooth.' }, milk(120, '2+3')],
+    needs: [coffee, { amount: '{30|0} ml', what: 'sweetened condensed milk', why: '{Two tablespoons|0}. Start with half if you don’t have a sweet tooth.' }, milk(120, '2+3')],
     steps: [sweeten(30, 'condensed milk'), onto, { do: 'Stir until the condensed milk has melted in.', why: 'It’s shown in layers so you can see how much goes in.' }, steam, pour(4)],
     roast: 'dark', beans: 'A medium or dark roast, to stand up to the sweetness.',
     ...ground,
@@ -44,7 +44,7 @@ export const hot: Recipe[] = [
   {
     id: 'hazelnut-latte',
     time: 'About 6 minutes',
-    needs: [coffee, { amount: '{20|0} ml', what: 'hazelnut syrup', why: `A bit more than a tablespoon. ${NUTS}` }, milk(125, '2+3')],
+    needs: [coffee, { amount: '{20|0} ml', what: 'hazelnut syrup', why: `About {4|0} teaspoons. ${NUTS}` }, milk(125, '2+3')],
     steps: [sweeten(20, 'hazelnut syrup'), onto, stir, steam, pour(4)],
     roast: 'medium', beans: 'A medium roast with chocolate or nut flavours. They go with hazelnut naturally.',
     ...ground,
@@ -57,7 +57,7 @@ export const hot: Recipe[] = [
   {
     id: 'caramel-macchiato',
     time: 'About 6 minutes',
-    needs: [coffee, { amount: '{15|0} ml', what: 'vanilla syrup', why: 'One tablespoon. The vanilla goes in the milk, and the caramel only on top.' }, milk(180, '1+3'), { amount: '{1} tsp', what: 'caramel sauce' }],
+    needs: [coffee, { amount: '{15|0} ml', what: 'vanilla syrup', why: '{One tablespoon|0}. The vanilla goes in the milk, and the caramel only on top.' }, milk(180, '1+3'), { amount: '{1} tsp', what: 'caramel sauce' }],
     steps: [
       sweeten(15, 'vanilla syrup'),
       { do: 'Steam the milk to 60 to 65 °C, with enough air for a layer of foam.', why: 'The foam holds the espresso and the caramel up.' },
@@ -76,7 +76,7 @@ export const hot: Recipe[] = [
   {
     id: 'white-mocha',
     time: 'About 7 minutes',
-    needs: [coffee, { amount: '{35|0} ml', what: 'melted white chocolate', why: 'About a quarter of a cup of chips. White chocolate sauce works too.' }, milk(120, '2'), { amount: '{25|3} ml', what: 'whipped cream' }],
+    needs: [coffee, { amount: '{35|0} ml', what: 'melted white chocolate', why: 'About {a quarter of a cup|0} of chips. White chocolate sauce works too.' }, milk(120, '2'), { amount: '{25|3} ml', what: 'whipped cream' }],
     steps: [
       { do: 'Melt the white chocolate gently with a splash of the milk. Put about [35|0] ml in the glass.', two: 'Melt the white chocolate gently with a splash of the milk. Put about [35|0] ml in each glass.', why: 'White chocolate burns easily. Use low heat, and stop as soon as it’s smooth.', fill: 1 },
       onto,
@@ -95,7 +95,7 @@ export const hot: Recipe[] = [
   {
     id: 'pistachio-latte',
     time: 'About 6 minutes',
-    needs: [coffee, { amount: '{25|0} ml', what: 'pistachio syrup', why: 'Between 1½ and 2 tablespoons. It often contains real nuts, so check the label if you’re allergic.' }, milk(165, '2+3'), { amount: '{1} tsp', what: 'buttery biscuit crumbs', why: 'For the top. Crushed pistachios work too.' }],
+    needs: [coffee, { amount: '{25|0} ml', what: 'pistachio syrup', why: 'A little less than {2|0} tablespoons. It often contains real nuts, so check the label if you’re allergic.' }, milk(165, '2+3'), { amount: '{1} tsp', what: 'buttery biscuit crumbs', why: 'For the top. Crushed pistachios work too.' }],
     steps: [sweeten(25, 'pistachio syrup'), onto, stir, steam, pour(4, ', then add the crumbs')],
     roast: 'medium', beans: 'A medium roast. A very dark one hides the pistachio.',
     ...ground,
@@ -126,7 +126,7 @@ export const hot: Recipe[] = [
   {
     id: 'orange-mocha',
     time: 'About 7 minutes',
-    needs: [coffee, { amount: '{30|0} ml', what: 'chocolate sauce', why: 'Two tablespoons.' }, { amount: '{1} tsp', what: 'finely grated orange zest', why: 'Only the orange part. The white part is bitter.' }, milk(150, '2'), { amount: '{25|3} ml', what: 'whipped cream' }],
+    needs: [coffee, { amount: '{30|0} ml', what: 'chocolate sauce', why: '{Two tablespoons|0}.' }, { amount: '{1} tsp', what: 'finely grated orange zest', why: 'Only the orange part. The white part is bitter.' }, milk(150, '2'), { amount: '{25|3} ml', what: 'whipped cream' }],
     steps: [
       { do: 'Put [30|0] ml of chocolate sauce in the glass with most of the zest.', two: 'Put [30|0] ml of chocolate sauce in each glass with most of the zest.', fill: 1 },
       onto,
@@ -159,8 +159,8 @@ export const hot: Recipe[] = [
     time: 'About 8 minutes',
     needs: [
       coffee,
-      { amount: '{15|0} ml', what: 'pumpkin purée', why: 'One tablespoon. Plain purée, not sweetened pie filling.' },
-      { amount: '{15|1} ml', what: 'maple syrup', why: 'One tablespoon.' },
+      { amount: '{15|0} ml', what: 'pumpkin purée', why: '{One tablespoon|0}. Plain purée, not sweetened pie filling.' },
+      { amount: '{15|1} ml', what: 'maple syrup', why: '{One tablespoon|1}.' },
       { amount: 'A big pinch', what: 'pumpkin pie spice', why: 'About a quarter of a teaspoon. It’s cinnamon, ginger, nutmeg and cloves, mostly cinnamon.' },
       milk(120, '3+4'),
     ],
@@ -208,7 +208,7 @@ export const hot: Recipe[] = [
   {
     id: 'cafe-con-miel',
     time: 'About 6 minutes',
-    needs: [coffee, { amount: '{15|0} ml', what: 'honey', why: 'One tablespoon. A mild honey lets the coffee through. Don’t give honey to babies under one.' }, milk(150, '2+3'), { amount: 'A pinch', what: 'cinnamon' }],
+    needs: [coffee, { amount: '{15|0} ml', what: 'honey', why: '{One tablespoon|0}. A mild honey lets the coffee through. Don’t give honey to babies under one.' }, milk(150, '2+3'), { amount: 'A pinch', what: 'cinnamon' }],
     steps: [
       sweeten(15, 'honey'),
       onto,
@@ -227,7 +227,7 @@ export const hot: Recipe[] = [
   {
     id: 'toffee-nut-latte',
     time: 'About 6 minutes',
-    needs: [coffee, { amount: '{15|0} ml', what: 'toffee nut syrup', why: `One tablespoon. ${NUTS}` }, milk(160, '2'), { amount: '{25|3} ml', what: 'whipped cream' }],
+    needs: [coffee, { amount: '{15|0} ml', what: 'toffee nut syrup', why: `{One tablespoon|0}. ${NUTS}` }, milk(160, '2'), { amount: '{25|3} ml', what: 'whipped cream' }],
     steps: [
       sweeten(15, 'toffee nut syrup'),
       onto,

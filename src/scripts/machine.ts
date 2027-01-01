@@ -1,4 +1,5 @@
 // How the coffee machine page behaves. The brewing itself is worked out in engine/machine/brew.ts.
+import { joined } from '../data/units';
 import { drinks } from '../data/coffees/drinks';
 import type { DrinkShot } from '../data/coffees/shots';
 import { ages, brewSteps, roasts } from '../data/words';
@@ -12,7 +13,7 @@ import { inkFor } from '../engine/view';
 const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
 const $$ = <T extends HTMLElement>(selector: string, inside: ParentNode = document) => [...inside.querySelectorAll<T>(selector)];
 const root = document.documentElement, body = document.body, host = $('#stage'), panel = $('#panel');
-const narrow = matchMedia('(max-width: 899px)');
+const narrow = matchMedia('(max-width: 559px), (max-width: 899px) and (min-height: 501px)');
 
 const query = new URLSearchParams(location.search), asked = query.get('roast') as Roast | null;
 /** The drink someone came from. The machine then opens set up for it, ready to pull. */
@@ -53,7 +54,7 @@ function refresh() {
     else { input.value = String(value); input.setAttribute('aria-valuetext', `${value} ${units[input.dataset.set!]}`); }
   }
   for (const out of $$('[data-out]')) out.textContent = show[out.dataset.out!]();
-  for (const note of $$('[data-note]')) { const text = say[note.dataset.note!](); if (note.textContent !== text) note.textContent = text; }
+  for (const note of $$('[data-note]')) { const text = joined(say[note.dataset.note!]()); if (note.textContent !== text) note.textContent = text; }
   const r = roastOf();
   brewer?.set(recipe, r.color, r.oil);
   if (stage) stage.setBackground(r.background);
@@ -171,8 +172,8 @@ function readyToPull() {
   saying.textContent = mate && !past.length ? 'This is set close to your own shot. Start, then stop it yourself.' : drink && !past.length ? `Everything is set for ${/^[aeiou]/.test(drinkName) ? 'an' : 'a'} ${drinkName}. Start, then stop it yourself.` : 'The cup is ready. Start, then stop it yourself.';
   $('#goal').style.left = `${(goal / FULL) * 100}%`;
   const grams = Math.round(goal);
-  $('#goal-note').textContent = recipe.basket === 7 ? `Aim for about ${grams} g, which is about ${grams} ml.` : `Aim for about ${grams} g, double the coffee.`;
-  $('#set-now').textContent = `${roastOf().name} roast, ${recipe.dose} g, grind ${recipe.grind}, ${recipe.heat} °C, ${recipe.pressure} bar.`;
+  $('#goal-note').textContent = joined(recipe.basket === 7 ? `Aim for about ${grams} g, which is about ${grams} ml.` : `Aim for about ${grams} g, double the coffee.`);
+  $('#set-now').textContent = joined(`${roastOf().name} roast, ${recipe.dose} g, grind ${recipe.grind}, ${recipe.heat} °C, ${recipe.pressure} bar.`);
   counters(0, 0);
 }
 function counters(seconds: number, grams: number) {
@@ -223,7 +224,7 @@ function tick() {
     const seconds = Math.min(b.clock, b.stopAt);
     const now = performance.now();
     if (now - shownAt > 70) { shownAt = now; counters(seconds, b.now.grams); }
-    if (b.running) { const text = comment(b, shot); if (saying.textContent !== text) saying.textContent = text; }
+    if (b.running) { const text = joined(comment(b, shot)); if (saying.textContent !== text) saying.textContent = text; }
     else {
       shotButton.disabled = true;
       if (b.clock > b.stopAt + 1.6 * b.rate) finish(judge(shot, b.stopAt));
@@ -244,8 +245,8 @@ function finish(result: Result) {
   $('#numbers').replaceChildren(...numbers.map(([name, value]) => { const row = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = name; dd.textContent = value; if (name === 'Crema' && brewer) { const dot = document.createElement('i'); dot.style.background = brewer.cremaColor; dd.prepend(dot); } row.append(dt, dd); return row; }));
   $('#dots').innerHTML = past.slice(-3).map((p, i, all) => `<circle class="${i < all.length - 1 ? 'was' : ''}" cx="${px(p.taken).toFixed(1)}" cy="${py(p.strength).toFixed(1)}" r="${i < all.length - 1 ? 6 : 9}"/>`).join('');
   next = result.change;
-  $('#change-say').textContent = next?.say ?? 'Nothing to fix. Enjoy it!';
-  $('#change-why').textContent = next?.why ?? (drink ? `It’s ready for your ${drinkName}. The recipe has the next step.` : 'Try a different roast, or change one thing to see what it does.');
+  $('#change-say').textContent = joined(next?.say ?? '') || 'Nothing to fix. Enjoy it!';
+  $('#change-why').textContent = joined(next?.why ?? '') || (drink ? `It’s ready for your ${drinkName}. The recipe has the next step.` : 'Try a different roast, or change one thing to see what it does.');
   $('#again').textContent = next ? 'Try it' : 'Pull another';
   $('#verdict').focus({ preventScroll: true });
 }

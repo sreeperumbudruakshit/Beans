@@ -8,7 +8,7 @@ import { flatCup } from '../engine/cup/flat';
 
 export interface Info { time: string; taste: string; roast: string; near: Record<string, string> }
 /** Both cups use this scale, so a bigger cup looks bigger. */
-const PICTURE = { width: 188, height: 146, scale: 11, steps: 28 };
+export const PICTURE = { width: 188, height: 146, scale: 11, steps: 28 };
 /** Room for the taller of the two cups, so short cups don't leave half the page empty. */
 export const roomFor = (...pair: Drink[]) => Math.ceil(Math.max(...pair.map((d) => flatCup(d, 0, PICTURE).tall))) + 12;
 

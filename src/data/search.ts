@@ -24,7 +24,14 @@ const allowed = (length: number) => (length < 4 ? 0 : length < 7 ? 1 : 2);
 /** Every coffee that fits what was typed. If none does, the closest ones, and `close` is true. With `names`, what's
     inside only counts when no name fits, so "iced m" finds Iced mocha, not everything iced with milk. */
 export function search<T extends Entry>(entries: T[], typed: string, names = false): { found: T[]; close: boolean } {
-  const words = split(typed);
+  // "No milk" and "iced without sugar" leave things out. A name can have a "no" in it too, so those come first.
+  const without = /^(.*?)\b(?:no|not|without)\s+(.+)$/i.exec(typed.trim());
+  if (without && !entries.some((e) => plain(e.name).startsWith(plain(typed.trim())))) {
+    const unwanted = split(without[2]).filter((w) => !/^(any|or|and|a|too|very)$/.test(w)).flatMap((w) => (w === 'sugar' ? ['sugar', 'sweet'] : [w])), rest = search(entries, without[1], names);
+    return { ...rest, found: rest.found.filter((e) => !split(`${e.name} ${e.text}`).some((t) => unwanted.some((w) => t.startsWith(w)))) };
+  }
+  // Words people put around what they want.
+  const all = split(typed), words = all.length > 1 ? all.filter((w) => !/^(with|and|a|an|the|something|i|want|coffees|drinks?)$/.test(w)) : all;
   if (!words.length) return { found: entries, close: false };
   const parts = entries.map((entry) => { const name = split(entry.name); return { entry, name: [...name, name.join('')], text: split(entry.text) }; });
   // The start of a word counts, so "oat" doesn't find a coffee that's "floated" on something.
@@ -34,7 +41,8 @@ export function search<T extends Entry>(entries: T[], typed: string, names = fal
   const scored = parts.map((p) => ({
     entry: p.entry,
     score: words.reduce((sum, w) => {
-      const heard = sound(w), best = (list: string[]) => Math.min(...list.map((t) => mistakes(heard, sound(t), heard.length > 3))), name = best(p.name), text = best(p.text) + 0.5;
+      // People nearly always get the first letter right, so "xyzzy" isn't "fizzy".
+      const heard = sound(w), best = (list: string[]) => Math.min(...list.map((t) => { const s = sound(t); return s[0] === heard[0] ? mistakes(heard, s, heard.length > 3) : Infinity; })), name = best(p.name), text = best(p.text) + 0.5;
       const least = Math.min(name, text);
       return sum + (Math.floor(least) <= allowed(heard.length) ? least : Infinity);
     }, 0),
@@ -42,6 +50,15 @@ export function search<T extends Entry>(entries: T[], typed: string, names = fal
   const least = Math.min(...scored.map((s) => s.score));
   // A coffee with the same word inside it, not in its name, is just as likely to be what they meant.
   return { found: least < Infinity ? scored.filter((s) => s.score <= least + 0.5).map((s) => s.entry) : [], close: true };
+}
+
+/** What to say when the menu has nothing by that name, and what Brewmate could be asked instead. */
+export function instead(typed: string): { say: string; ask?: string } {
+  const t = plain(typed);
+  if (/decaf|caffeine/.test(t)) return { say: 'Any coffee here can be made with decaf beans. Nothing else changes.' };
+  if (/vegan|plant based|dairy|lactose/.test(t)) return { say: 'Brewmate can find the ones without dairy.', ask: /vegan|plant/.test(t) ? 'vegan' : 'no dairy' };
+  if (/healthy|diet|calorie|sugar ?free|keto|low fat/.test(t)) return { say: 'Brewmate can find the plainest ones.', ask: 'healthy' };
+  return { say: 'No coffee matches that. Try its name, or one thing that’s in it.' };
 }
 
 /** The coffee someone probably meant with a wrong address, like /capuccino/. */

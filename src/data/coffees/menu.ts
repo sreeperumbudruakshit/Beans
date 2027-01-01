@@ -1,6 +1,7 @@
 // The menu: which group each drink is in, and how strong it is. The amounts are in drinks.ts.
 import { drinks } from './drinks';
 import { kindOf } from './kinds';
+import { traits } from '../brewmate/tastes';
 import type { Drink } from '../types';
 
 export interface Item { drink: Drink; group: GroupId; strength: 1 | 2 | 3 }
@@ -54,11 +55,14 @@ export const ALSO: Record<string, string> = {
   'espresso-lemonade': 'lemon coffee', mazagran: 'masagran portuguese lemon coffee', 'cold-brew-lemonade': 'lemon coffee', 'espresso-ginger-beer': 'mule moscow', 'mint-espresso-soda': 'mojito sparkling', 'coffee-soda': 'sparkling fizzy cola', 'peach-tonic': 'basil', 'cloud-coffee': 'coconut cloud tiktok',
   aerocano: 'iced americano foam steamed', magic: 'melbourne australian ristretto flat white', 'salted-mocha': 'salt', 'peppermint-mocha': 'christmas candy cane mint', 'cherry-mocha': 'black forest', 'mexican-mocha': 'chilli cayenne spicy hot chocolate',
   'chocolate-hazelnut-latte': 'nutella gianduja', 'biscuit-latte': 'biscoff speculoos lotus cookie butter', 'peanut-butter-latte': 'pb reese', 'maple-macchiato': 'oatmilk autumn', 'lavender-latte': 'flower floral', 'rose-cardamom-latte': 'flower floral elaichi', 'saffron-latte': 'kesar', 'eggnog-latte': 'christmas egg nog', 'popcorn-latte': 'korean',
-  'karupatti-kaapi': 'palm jaggery filter coffee tamil', 'black-jaggery-coffee': 'bella kattan kaapi ginger sukku', 'chukku-kaapi': 'sukku coffee dry ginger kerala cold', 'vietnamese-latte': 'bac xiu bac siu', 'yogurt-coffee': 'ca phe sua chua yoghurt curd', 'avocado-coffee': 'ca phe bo es alpukat',
+  'karupatti-kaapi': 'palm jaggery filter coffee tamil', 'black-jaggery-coffee': 'bella kattan kaapi ginger sukku', 'chukku-kaapi': 'sukku coffee dry ginger kerala', 'vietnamese-latte': 'bac xiu bac siu', 'yogurt-coffee': 'ca phe sua chua yoghurt curd', 'avocado-coffee': 'ca phe bo es alpukat',
   'ipoh-white-coffee': 'malaysian kopi', 'kopi-tubruk': 'javanese bali indonesian mud', oliang: 'oleang olieng thai black coffee', 'black-tie': 'thai tea', 'coffee-jelly': 'japanese jello dessert', mirra: 'mirra murra bitter arabic turkish urfa', 'nous-nous': 'noss noss moroccan half', 'moroccan-spiced-coffee': 'ras el hanout', 'cafe-touba': 'senegal djar selim',
   'caffe-leccese': 'salento iced almond latte di mandorla', 'caffe-padovano': 'pedrocchi mint', 'coffee-granita': 'sicilian ice dessert', 'flat-red': 'ukrainian juice', 'scandinavian-egg-coffee': 'swedish norwegian church', 'cafe-lagrima': 'argentinian tear', 'coffee-milk': 'autocrat rhode island syrup', 'cowboy-coffee': 'camping campfire boiled', 'butter-coffee': 'bulletproof keto mct',
   asiatico: 'cartagena', 'cafe-brulot': 'new orleans diabolique', 'calypso-coffee': 'tia maria jamaican', pharisaer: 'pharisee pharisaeer german rum', 'rudesheimer-kaffee': 'ruedesheimer german brandy asbach', 'amaretto-coffee': 'italian coffee almond', 'mexican-coffee': 'kahlua', 'ponce-livornese': 'punch tuscan', 'espresso-margarita': 'cocktail tequila',
 };
+/** What it's like, as words to search for. They come from the drink itself, so "sweet" doesn't find a ristretto because its line says "sweeter". */
+const LIKE = /\b(sweet(er|est|ened)?|strong(er|est)?|mild(er|est)?|hot|cold|iced|milky)\b/gi;
+const feel = (d: Drink) => [d.hot ? 'hot warm' : 'iced cold', ['mild', 'mild', 'medium', 'strong'][menu.find((m) => m.drink === d)?.strength ?? 0], traits[d.id]?.[0] === 2 ? 'sweet' : '', hasMilk(d) ? 'milk milky' : 'black'];
 /** Everything a search can find a drink by. */
-export const findable = (d: Drink) => plain([d.name, d.tagline, ...d.layers.map((l) => l.name), ...(d.topping ?? []).map((t) => t.name), d.layers.some((l) => /chocolate/i.test(l.name)) ? 'cocoa' : '', /mocha/i.test(d.name) ? 'moca' : '', ALSO[d.id] ?? ''].join(' '));
+export const findable = (d: Drink) => plain([d.name, [d.tagline, ...d.layers.map((l) => l.name)].join(' ').replace(LIKE, ''), ...feel(d), ...(d.topping ?? []).map((t) => t.name), d.layers.some((l) => /chocolate/i.test(l.name)) ? 'cocoa' : '', /mocha/i.test(d.name) ? 'moca' : '', ALSO[d.id] ?? ''].join(' '));
 export const size = (d: Drink) => Math.round(d.layers.reduce((sum, l) => sum + (l.rises ? 0 : l.ml), 0));

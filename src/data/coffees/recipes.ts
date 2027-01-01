@@ -6,6 +6,7 @@
 //   [36|e]     the espresso, for each cup, however many there are
 //   {15|0g}    ground coffee for layer 0, which also changes with the strength
 //   {120|ice}  the ice, and [25 to 30|time] is how long the shot runs
+//   {Two tablespoons|0}  the same rules in words, which become "Four tablespoons" for two cups
 import { alcohol } from './recipes/alcohol';
 import { brewed } from './recipes/brewed';
 import { cafe } from './recipes/cafe';

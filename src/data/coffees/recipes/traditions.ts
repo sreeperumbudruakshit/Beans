@@ -15,8 +15,8 @@ export const traditions: Recipe[] = [
     id: 'karupatti-kaapi',
     time: 'About 15 minutes',
     needs: [
-      { amount: '{120|0} ml', what: 'water', why: 'You’ll get about [100|0] ml once it has boiled down.' }, { amount: '{1|0} tbsp', what: 'karupatti, crushed', why: 'Dark palm jaggery from Tamil Nadu. Strain it, because it often has grit in it.' },
-      { amount: '{0.5|0} tsp', what: 'ground coffee', why: 'It’s very little. Use up to a tablespoon if you want it to taste more of coffee.' }, { amount: 'A pinch', what: 'dry ginger and coriander powder' }, milk(110, '1', 'It grows a little as you froth it.'),
+      { amount: '{120|0} ml', what: 'water', why: 'You’ll get about {100|0} ml once it has boiled down.' }, { amount: '{1|0} tbsp', what: 'karupatti, crushed', why: 'Dark palm jaggery from Tamil Nadu. Strain it, because it often has grit in it.' },
+      { amount: '{0.5|0} tsp', what: 'ground coffee', why: 'It’s very little. Use up to a tablespoon for each cup if you want it to taste more of coffee.' }, { amount: 'A pinch', what: 'dry ginger and coriander powder' }, milk(110, '1', 'It grows a little as you froth it.'),
     ],
     steps: [
       { do: 'Boil the water with the karupatti, coffee and spices for 5 minutes.' },
@@ -81,7 +81,7 @@ export const traditions: Recipe[] = [
     time: 'About 8 minutes',
     needs: [
       { amount: '{25|2} g', what: 'ground coffee, for a phin', why: 'A phin is a small metal filter that sits on the glass. Two smaller ones work too. No phin? Brew it very strong in a moka pot.' },
-      { amount: '{100|2} ml', what: 'water, just off the boil', why: 'You’ll get about [40|2] ml of very strong coffee.' }, { amount: '{30|0} ml', what: 'sweetened condensed milk', why: 'Two tablespoons.' }, { amount: '{50|1} ml', what: 'cold milk' }, ice(120),
+      { amount: '{100|2} ml', what: 'water, just off the boil', why: 'You’ll get about {40|2} ml of very strong coffee.' }, { amount: '{30|0} ml', what: 'sweetened condensed milk', why: '{Two tablespoons|0}.' }, { amount: '{50|1} ml', what: 'cold milk' }, ice(120),
     ],
     steps: [
       { do: 'Put the coffee in the phin and pour in a splash of the water. Wait 30 seconds, then add the rest and put the lid on.', why: 'The splash lets the coffee swell, so the rest drips slowly.' },
@@ -102,7 +102,7 @@ export const traditions: Recipe[] = [
     time: 'About 8 minutes',
     needs: [
       { amount: '{120|0} ml', what: 'plain yogurt', why: 'Vietnamese yogurt is sweet and quite thin. Any plain one works.' }, { amount: '{20|1} ml', what: 'sweetened condensed milk' }, { amount: '{50|2} g', what: 'crushed ice' },
-      { amount: '{10|3} g', what: 'ground coffee, for a phin', why: 'Or use very strong moka pot coffee.' }, { amount: '{40|3} ml', what: 'water, just off the boil', why: 'You’ll get about [20|3] ml of coffee.' },
+      { amount: '{10|3} g', what: 'ground coffee, for a phin', why: 'Or use very strong moka pot coffee.' }, { amount: '{40|3} ml', what: 'water, just off the boil', why: 'You’ll get about {20|3} ml of coffee.' },
     ],
     steps: [
       { do: 'Drip the coffee through the phin, and let it cool a little.' },
@@ -122,7 +122,7 @@ export const traditions: Recipe[] = [
     time: 'About 10 minutes',
     needs: [
       { amount: '{100|0} g', what: 'ripe avocado', why: 'About two thirds of a medium one, without the skin and stone.' }, { amount: '{20|1} ml', what: 'sweetened condensed milk' }, { amount: '{90|2} ml', what: 'cold milk' }, { amount: '{80|3} g', what: 'crushed ice' },
-      { amount: '{40|4} ml', what: 'strong coffee, cooled', why: 'From a phin or a moka pot. Use about [20|4] g of coffee and [90|4] ml of water.' }, { amount: 'If you like', what: 'chocolate syrup, down the inside of the glass' },
+      { amount: '{40|4} ml', what: 'strong coffee, cooled', why: 'From a phin or a moka pot. Use about {20|4} g of coffee and {90|4} ml of water.' }, { amount: 'If you like', what: 'chocolate syrup, down the inside of the glass' },
     ],
     steps: [
       { do: 'Brew the coffee, and let it cool.' },
@@ -141,7 +141,7 @@ export const traditions: Recipe[] = [
   {
     id: 'ipoh-white-coffee',
     time: 'About 20 minutes',
-    needs: [{ amount: '{45|1} g', what: 'Ipoh white coffee powder, coarse', why: 'Real white coffee is sold ground. The packets with sugar and creamer in them are something else.' }, { amount: '{230|1} ml', what: 'boiling water', why: 'You’ll get about [185|1] ml.' }, { amount: '{25|0} ml', what: 'sweetened condensed milk' }],
+    needs: [{ amount: '{45|1} g', what: 'Ipoh white coffee powder, coarse', why: 'Real white coffee is sold ground. The packets with sugar and creamer in them are something else.' }, { amount: '{230|1} ml', what: 'boiling water', why: 'You’ll get about {185|1} ml.' }, { amount: '{25|0} ml', what: 'sweetened condensed milk' }],
     steps: [
       { do: 'Put the coffee in a cloth filter over a jug, and pour the boiling water through it.' },
       { do: 'Cover it, leave the cloth in the coffee for 15 minutes, then lift it out.', why: 'It’s a light roast, so it needs time. This keeps it strong without making it bitter.' },
@@ -159,7 +159,7 @@ export const traditions: Recipe[] = [
   {
     id: 'kopi-tubruk',
     time: 'About 6 minutes',
-    needs: [{ amount: '{12|0g} g', what: 'finely ground coffee', why: 'About 2 level tablespoons. Anything from 10 to 15 g is normal.' }, { amount: '{150|0} ml', what: 'water, just off the boil', why: 'The wet grounds keep about 10 ml of it.' }, { amount: 'To taste', what: 'sugar', why: 'It goes in with the coffee, not afterwards.' }],
+    needs: [{ amount: '{12|0g} g', what: 'finely ground coffee', why: 'About {2|0g} level tablespoons. Anything from 10 to 15 g for each cup is normal.' }, { amount: '{150|0} ml', what: 'water, just off the boil', why: 'The wet grounds keep about {10|0} ml of it.' }, { amount: 'To taste', what: 'sugar', why: 'It goes in with the coffee, not afterwards.' }],
     steps: [
       { do: 'Put {12|0g} g of coffee and the sugar in the cup.', two: 'Put half of the coffee and some sugar in each cup.' },
       { do: 'Pour in the hot water, about [150|0] ml, and stir it once.', two: 'Pour about [150|0] ml of hot water into each, and stir once.', why: 'Stirring again would lift the grounds back up.', fill: 1 },
@@ -178,7 +178,7 @@ export const traditions: Recipe[] = [
     time: 'About 10 minutes',
     needs: [
       { amount: '{3|1} tbsp', what: 'oliang powder', why: 'Thai coffee, sold ready mixed with roasted corn, soybeans, rice or sesame. Not safe for you if you’re allergic to soya or sesame.' },
-      { amount: '{180|1} ml', what: 'water, just off the boil', why: 'You’ll get about [165|1] ml.' }, { amount: '{10|0} ml', what: 'sugar', why: 'Two teaspoons, or to taste.' }, { amount: 'A pinch', what: 'salt' }, ice(130),
+      { amount: '{180|1} ml', what: 'water, just off the boil', why: 'You’ll get about {165|1} ml.' }, { amount: '{10|0} ml', what: 'sugar', why: '{Two teaspoons|0}, or to taste.' }, { amount: 'A pinch', what: 'salt' }, ice(130),
     ],
     steps: [
       { do: 'Put the powder in a cloth filter, and pour the hot water through it. Let it soak for 5 minutes.', why: 'Paper works too, but slowly: the grains clog it.' },
@@ -197,8 +197,8 @@ export const traditions: Recipe[] = [
     id: 'black-tie',
     time: 'About 25 minutes, with time for the tea to cool',
     needs: [
-      { amount: '{7|e} g', what: 'ground coffee', why: 'This is a single shot. For two, use a double basket and split the shot.' }, { amount: '{170|2} ml', what: 'water' }, { amount: '{2|2} tsp', what: 'Thai tea mix', why: 'Black tea with spices and colour, from an Asian shop.' }, { amount: '{0.5|2} tsp', what: 'sugar' },
-      { amount: '{15|0} ml', what: 'sweetened condensed milk', why: 'One tablespoon.' }, { amount: '{30|3} ml', what: 'single cream', why: 'Half and half in the original.' }, ice(110),
+      { amount: '{7|e} g', what: 'ground coffee', why: 'A single shot for each cup. For two, use a double basket and split the shot.' }, { amount: '{170|2} ml', what: 'water' }, { amount: '{2|2} tsp', what: 'Thai tea mix', why: 'Black tea with spices and colour, from an Asian shop.' }, { amount: '{0.5|2} tsp', what: 'sugar' },
+      { amount: '{15|0} ml', what: 'sweetened condensed milk', why: '{One tablespoon|0}.' }, { amount: '{30|3} ml', what: 'single cream', why: 'Half and half in the original.' }, ice(110),
     ],
     steps: [
       { do: 'Boil the water, take it off the heat, and stir in the tea and sugar. Leave it for 15 minutes.' },
@@ -220,7 +220,7 @@ export const traditions: Recipe[] = [
     id: 'coffee-jelly',
     time: '15 minutes, plus at least 2 hours to set',
     needs: [
-      { amount: '{120|0} ml', what: 'strong black coffee, hot' }, { amount: '{1.5|0} tsp', what: 'sugar' }, { amount: '{0.75|0} tsp', what: 'powdered gelatine', why: 'It’s made from animals. For a vegetarian one use agar, and follow its packet.' }, { amount: '{15|0} ml', what: 'hot water', why: 'With the coffee, that makes about [130|0] ml of jelly.' },
+      { amount: '{120|0} ml', what: 'strong black coffee, hot' }, { amount: '{1.5|0} tsp', what: 'sugar' }, { amount: '{0.75|0} tsp', what: 'powdered gelatine', why: 'It’s made from animals. For a vegetarian one use agar, and follow its packet.' }, { amount: '{15|0} ml', what: 'hot water', why: 'With the coffee, that makes about {130|0} ml of jelly.' },
       { amount: '{45|1} ml', what: 'cream, with a little sugar in it' },
     ],
     steps: [
@@ -278,7 +278,7 @@ export const traditions: Recipe[] = [
     id: 'moroccan-spiced-coffee',
     time: 'About 8 minutes',
     needs: [
-      { amount: '{14|0g} g', what: 'spiced coffee, from the mix below' }, { amount: '{230|0} ml', what: 'water at about 95 °C', why: 'You’ll get about [200|0] ml.' }, { amount: '40 g', what: 'dark roast coffee, for the mix', why: 'About half a cup of ground coffee. The mix makes about 3 mugs.' },
+      { amount: '{14|0g} g', what: 'spiced coffee, from the mix below' }, { amount: '{230|0} ml', what: 'water at about 95 °C', why: 'You’ll get about {200|0} ml.' }, { amount: '40 g', what: 'dark roast coffee, for the mix', why: 'About half a cup of ground coffee. The mix makes about 3 mugs.' },
       { amount: '1 tsp', what: 'each of ground cinnamon and ginger' }, { amount: '½ tsp', what: 'each of ground nutmeg, cardamom, clove, black pepper and star anise' }, { amount: 'If you like', what: 'warm milk and sugar' },
     ],
     steps: [
@@ -298,7 +298,7 @@ export const traditions: Recipe[] = [
   {
     id: 'cafe-touba',
     time: 'About 10 minutes',
-    needs: [{ amount: '{15|0g} g', what: 'dark roast coffee beans' }, { amount: '{1}', what: 'pod of selim pepper', why: 'Called djar in Senegal, and also grains of Selim or Guinea pepper. African shops sell it. Nothing else tastes the same.' }, { amount: '{240|0} ml', what: 'water at about 95 °C', why: 'You’ll get about [200|0] ml.' }, { amount: 'To taste', what: 'sugar', why: 'Quite a lot is normal.' }],
+    needs: [{ amount: '{15|0g} g', what: 'dark roast coffee beans' }, { amount: '{1}', what: 'pod of selim pepper', why: 'Called djar in Senegal, and also grains of Selim or Guinea pepper. African shops sell it. Nothing else tastes the same.' }, { amount: '{240|0} ml', what: 'water at about 95 °C', why: 'You’ll get about {200|0} ml.' }, { amount: 'To taste', what: 'sugar', why: 'Quite a lot is normal.' }],
     steps: [
       { do: 'Toast the pepper pod in a dry pan for 60 to 90 seconds, until it smells of wood smoke. Take it out at once.', why: 'A few seconds too many and it turns bitter.' },
       { do: 'Let it cool, then grind it as fine as the coffee, and mix the two.' },
@@ -316,7 +316,7 @@ export const traditions: Recipe[] = [
   {
     id: 'caffe-leccese',
     time: 'About 4 minutes',
-    needs: [coffee, { amount: '{10|0} ml', what: 'almond syrup', why: 'In Salento it’s called latte di mandorla: almonds and sugar. Ordinary almond milk is far too thin. It’s made from nuts.' }, { ...ice(60), why: '2 or 3 cubes. Hard, very cold ones melt more slowly.' }],
+    needs: [coffee, { amount: '{10|0} ml', what: 'almond syrup', why: 'In Salento it’s called latte di mandorla: almonds and sugar. Ordinary almond milk is far too thin. It’s made from nuts.' }, { ...ice(60), why: '{2|ice} or {3|ice} cubes. Hard, very cold ones melt more slowly.' }],
     steps: [
       { do: 'Put [10|0] ml of almond syrup in a short glass.', two: 'Put [10|0] ml of almond syrup in each short glass.', fill: 1 },
       { do: 'Add the ice.' },
@@ -333,7 +333,7 @@ export const traditions: Recipe[] = [
   {
     id: 'caffe-padovano',
     time: 'About 8 minutes',
-    needs: [coffee, { amount: '{22|1} ml', what: 'whipping cream, very cold' }, { amount: '{5|1} ml', what: 'milk, very cold' }, { amount: '{12|1} g', what: 'mint syrup', why: 'All together, that’s about [38|1] ml once it’s whipped. White syrup is usual, and green gives it a colour.' }, { amount: 'A pinch', what: 'cocoa' }],
+    needs: [coffee, { amount: '{22|1} ml', what: 'whipping cream, very cold' }, { amount: '{5|1} ml', what: 'milk, very cold' }, { amount: '{12|1} g', what: 'mint syrup', why: 'All together, that’s about {38|1} ml once it’s whipped. White syrup is usual, and green gives it a colour.' }, { amount: 'A pinch', what: 'cocoa' }],
     steps: [
       { do: 'Whip the cream and milk until they start to foam. Pour in the mint syrup slowly, and keep going until it’s airy but still soft.', why: 'Whipped too stiff, it makes a plug that never melts into the coffee.' },
       { ...pull(1) },
@@ -351,7 +351,7 @@ export const traditions: Recipe[] = [
   {
     id: 'coffee-granita',
     time: '10 minutes, plus about 4 hours in the freezer',
-    needs: [{ amount: '{135|0} ml', what: 'strong coffee, hot', why: 'From a moka pot or an espresso machine.' }, { amount: '{30|0} g', what: 'sugar', why: 'It isn’t only for taste. Sugar keeps the ice soft enough to scrape. This makes about [140|0] ml of granita.' }, { amount: '{45|1} ml', what: 'whipped cream' }],
+    needs: [{ amount: '{135|0} ml', what: 'strong coffee, hot', why: 'From a moka pot or an espresso machine.' }, { amount: '{30|0} g', what: 'sugar', why: 'It isn’t only for taste. Sugar keeps the ice soft enough to scrape. This makes about {140|0} ml of granita.' }, { amount: '{45|1} ml', what: 'whipped cream' }],
     steps: [
       { do: 'Stir the sugar into the hot coffee until it’s gone, and let it cool.' },
       { do: 'Pour it into a wide, shallow metal dish, and freeze it for about an hour.' },
@@ -370,7 +370,7 @@ export const traditions: Recipe[] = [
   {
     id: 'melya',
     time: 'About 4 minutes',
-    needs: [coffee, { amount: '{1|0} tsp', what: 'cocoa powder, unsweetened' }, { amount: '{1|0} tsp', what: 'honey', why: 'Together they make about [8|0] ml of thick, dark sauce.' }, { amount: 'If you like', what: 'a little cream' }],
+    needs: [coffee, { amount: '{1|0} tsp', what: 'cocoa powder, unsweetened' }, { amount: '{1|0} tsp', what: 'honey', why: 'Together they make about {8|0} ml of thick, dark sauce.' }, { amount: 'If you like', what: 'a little cream' }],
     steps: [
       { do: 'Stir the cocoa and honey together in the cup.', two: 'Stir half of the cocoa and honey together in each cup.', why: 'At first it looks like dusty glue. Keep going: it suddenly turns into a smooth sauce.', fill: 1 },
       { ...pullOnto(3), why: 'Pour and stir at the same time, and it all melts together.' },
@@ -441,7 +441,7 @@ export const traditions: Recipe[] = [
   {
     id: 'coffee-milk',
     time: '1 minute, once the syrup is ready',
-    needs: [{ amount: '{30|0} ml', what: 'coffee syrup', why: 'Two tablespoons. Autocrat is the famous one. For your own, simmer equal amounts of very strong coffee and sugar until it’s syrupy, about 5 minutes, and cool it.' }, { amount: '{240|1} ml', what: 'cold milk' }],
+    needs: [{ amount: '{30|0} ml', what: 'coffee syrup', why: '{Two tablespoons|0}. Autocrat is the famous one. For your own, simmer equal amounts of very strong coffee and sugar until it’s syrupy, about 5 minutes, and cool it.' }, { amount: '{240|1} ml', what: 'cold milk' }],
     steps: [
       { do: 'Put [30|0] ml of coffee syrup in a tall glass.', two: 'Put [30|0] ml of coffee syrup in each tall glass.', fill: 1 },
       { ...coldMilk(240, 1), why: 'The picture shows it before stirring.' },
@@ -457,7 +457,7 @@ export const traditions: Recipe[] = [
   {
     id: 'cowboy-coffee',
     time: 'About 8 minutes',
-    needs: [{ amount: '{20|0g} g', what: 'medium-coarse ground coffee', why: 'About 4 tablespoons.' }, { amount: '{235|0} ml', what: 'water', why: 'You’ll get about [200|0] ml, because the grounds hold on to some.' }, { amount: 'A pinch', what: 'salt', why: 'If you like. It hides some bitterness.' }, { amount: 'A splash', what: 'cold water' }],
+    needs: [{ amount: '{20|0g} g', what: 'medium-coarse ground coffee', why: 'About {4|0g} tablespoons.' }, { amount: '{235|0} ml', what: 'water', why: 'You’ll get about {200|0} ml, because the grounds hold on to some.' }, { amount: 'A pinch', what: 'salt', why: 'If you like. It hides some bitterness.' }, { amount: 'A splash', what: 'cold water' }],
     steps: [
       { do: 'Bring the water to a boil, take it off the heat, and wait 30 seconds.', why: 'Boiling coffee is what gave it a bad name.' },
       { do: 'Stir in {20|0g} g of coffee and the salt, and leave it for 4 minutes. Stir it once in the middle.' },
@@ -474,7 +474,7 @@ export const traditions: Recipe[] = [
   {
     id: 'butter-coffee',
     time: 'About 6 minutes',
-    needs: [{ amount: '{200|0} ml', what: 'hot black coffee', why: 'Use about [15|0] g of coffee and [230|0] ml of water.' }, { amount: '{15|1} ml', what: 'unsalted butter', why: 'One tablespoon. Some people use two.' }, { amount: '{5|2} ml', what: 'coconut oil or MCT oil', why: 'One teaspoon. MCT oil can upset your stomach, so start small.' }],
+    needs: [{ amount: '{200|0} ml', what: 'hot black coffee', why: 'Use about {15|0} g of coffee and {230|0} ml of water.' }, { amount: '{15|1} ml', what: 'unsalted butter', why: '{One tablespoon|1}. Some people use two for each cup.' }, { amount: '{5|2} ml', what: 'coconut oil or MCT oil', why: '{One teaspoon|2}. MCT oil can upset your stomach, so start small.' }],
     steps: [
       { do: 'Put the hot coffee, butter and oil in a blender.' },
       { do: 'Hold the lid down with a cloth, and blend for 20 to 30 seconds, until it’s pale and frothy.', why: 'Steam pushes the lid up, so leave its little cap open. Stirring isn’t enough: the fat floats as a slick.' },

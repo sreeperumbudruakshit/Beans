@@ -47,7 +47,8 @@ const milky = (m: Item) => hasMilk(m.drink);
 export const plantMilk = (m: Item) => (milky(m) ? undefined : m.drink.layers.map((l) => /^(oat|almond|coconut) milk/i.exec(l.name)?.[0]).find(Boolean));
 /** When two fit equally well, the better known one comes first. */
 const FAMOUS = ['latte', 'cappuccino', 'iced-latte', 'flat-white', 'americano', 'mocha', 'espresso', 'cold-brew', 'iced-americano', 'pour-over', 'french-press', 'iced-caramel', 'cortado', 'iced-mocha', 'vanilla-latte', 'drip', 'macchiato', 'caramel-latte', 'cold-coffee', 'iced-coffee', 'south-indian', 'hazelnut-latte', 'iced-vanilla-latte', 'spanish-latte', 'caramel-macchiato', 'iced-caramel-macchiato', 'white-mocha', 'pumpkin-spice-latte', 'affogato', 'espresso-tonic', 'vietnamese', 'turkish', 'dalgona', 'iced-spanish-latte', 'mocha-frappe', 'caramel-frappe', 'irish-coffee', 'espresso-martini', 'pistachio-latte', 'dirty-chai', 'iced-strawberry-latte', 'cold-brew-latte', 'iced-hazelnut-latte', 'cafe-de-olla'];
-const fame = (id: string) => { const at = FAMOUS.indexOf(id); return at < 0 ? 1 : at / (FAMOUS.length + 1); };
+/** 0 for the best known, and 1 for the rest. */
+export const fame = (id: string) => { const at = FAMOUS.indexOf(id); return at < 0 ? 1 : at / (FAMOUS.length + 1); };
 
 // ---------- understanding what was typed ----------
 type Say = [field: 'heat' | 'moment' | 'child' | 'milk' | 'sweet' | 'strength' | 'like' | 'alcohol' | 'decaf' | 'has' | 'from' | 'diet', value: string];

@@ -1,4 +1,5 @@
 // What all of Brewmate's modes use: its speech bubble, the picture beside it, and small cups.
+import { joined } from '../../data/units';
 import type { Drink } from '../../data/types';
 import { vessels } from '../../data/coffees/vessels';
 import { flatCup, ICON, type Picture } from '../../engine/cup/flat';
@@ -10,7 +11,7 @@ export interface Mode { id: string; open: (rest: string, same: boolean) => void;
 
 export const $ = <T extends HTMLElement>(selector: string, from: ParentNode = document) => from.querySelector<T>(selector)!;
 export const talk = $('#talk'), narrow = matchMedia('(max-width: 899px)');
-export const html = <T extends HTMLElement = HTMLElement>(markup: string) => { const t = document.createElement('template'); t.innerHTML = markup.trim(); return t.content.firstElementChild as T; };
+export const html = <T extends HTMLElement = HTMLElement>(markup: string) => { const t = document.createElement('template'); t.innerHTML = joined(markup.trim()); return t.content.firstElementChild as T; };
 export const lower = (text: string) => text[0].toLowerCase() + text.slice(1);
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 

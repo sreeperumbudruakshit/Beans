@@ -19,9 +19,10 @@ export function alike(a: string, b: string) {
   return (2 * same) / all;
 }
 
-export interface Result<T> { found: T[]; /** The words it searched for, if it had to correct some. */ read?: string }
-/** `name` is what it's called. `also` is other ways to say it, and `text` is the answer, which counts the least. */
-export function finder<T>(items: T[], describe: (item: T) => { name: string; also: string; group: string; text: string }) {
+export interface Result<T> { found: T[]; /** The words it searched for, if it had to correct some. */ read?: string; /** How well the first one fits, from 0 to about 1. Two lists can be compared by it. */ fit: number }
+/** `name` is what it's called. `also` is other ways to say it, and `text` is the answer, which counts the least.
+    With `general`, a name about something they didn't mention counts for less: "my coffee is sour" isn't about cold brew. */
+export function finder<T>(items: T[], describe: (item: T) => { name: string; also: string; group: string; text: string }, general = false) {
   const index = items.map((item) => {
     const d = describe(item), name = tidy(d.name), list = (t: string) => tidy(t).map(root);
     return { item, whole: new Set(name.map(root)), fields: [[3, name.map(root)], [2, list(d.also)], [1.5, list(d.group)], [0.5, list(d.text)]] as [number, string[]][], spoken: [...name, ...tidy(d.also)] };
@@ -64,7 +65,7 @@ export function finder<T>(items: T[], describe: (item: T) => { name: string; als
 
   return (typed: string, keep: (item: T) => boolean = () => true, most = 8): Result<T> => {
     const said = mend(tidy(typed)), within = index.filter(({ item }) => keep(item));
-    if (!said.length) return { found: within.map(({ item }) => item) };
+    if (!said.length) return { found: within.map(({ item }) => item), fit: 0 };
     let corrected = false;
     const read: string[] = [];
     const tests = said.flatMap((raw) => {
@@ -89,9 +90,11 @@ export function finder<T>(items: T[], describe: (item: T) => { name: string; als
       }, 0);
       // Asking it in nearly the same words is the best sign of all, small words included.
       const shared = [...all].filter((w) => whole.has(w)).length / new Set([...all, ...whole]).size;
-      return { item, score: real.length ? (hits ? score * (0.4 + (0.6 * hits) / real.length) + shared * 4 : 0) : shared >= 0.5 ? shared : 0 };
+      const about = !general ? [] : [...whole].filter((w) => !(w in LIGHT) && !EMPTY.has(w) && w !== 'coffe'), asked = about.length ? about.filter((w) => tests.some(({ test }) => test(w))).length / about.length : 1;
+      return { item, score: real.length ? (hits ? score * (0.4 + (0.6 * hits) / real.length) * (0.7 + 0.3 * asked) + shared * 4 * asked : 0) : shared >= 0.5 ? shared : 0 };
     }).sort((a, b) => b.score - a.score);
     const top = scored[0]?.score ?? 0;
-    return { found: top ? scored.filter((s) => s.score >= top * 0.5).slice(0, most).map((s) => s.item) : [], read: corrected && top ? read.join(' ') : undefined };
+    const perfect = tests.reduce((sum, t) => sum + t.by * 3, 0);
+    return { fit: perfect ? top / perfect : 0, found: top ? scored.filter((s) => s.score >= top * 0.5).slice(0, most).map((s) => s.item) : [], read: corrected && top ? read.join(' ') : undefined };
   };
 }

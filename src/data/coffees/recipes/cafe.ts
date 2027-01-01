@@ -116,10 +116,10 @@ export const cafe: Recipe[] = [
     time: 'About 8 minutes',
     needs: [
       coffee,
-      { amount: '{10|0} ml', what: 'black sesame paste', why: 'Two teaspoons. This drink isn’t safe for anyone allergic to sesame.' },
+      { amount: '{10|0} ml', what: 'black sesame paste', why: '{Two teaspoons|0}. This drink isn’t safe for anyone allergic to sesame.' },
       cold(120, 2),
       { amount: '{30|3} ml', what: 'whipping cream, cold' },
-      { amount: '{4|3} tsp', what: 'ground black sesame, for the cream', why: 'With the cream, that’s about [40|3] ml.' },
+      { amount: '{4|3} tsp', what: 'ground black sesame, for the cream', why: 'With the cream, that’s about {40|3} ml.' },
       { amount: 'To taste', what: 'sugar syrup, and a teaspoon of icing sugar for the cream' },
       ice(110),
     ],
@@ -143,7 +143,7 @@ export const cafe: Recipe[] = [
     time: 'About 8 minutes',
     needs: [
       coffee, { amount: '{20|0} ml', what: 'vanilla syrup', why: 'Toasted vanilla if you can find it.' }, cold(130, 1),
-      { amount: '{25|3} ml', what: 'whipping cream, cold' }, { amount: '{10|3} ml', what: 'caramel syrup' }, { amount: '{10|3} ml', what: 'cold milk, for the cream', why: 'With the cream and caramel, that’s [45|3] ml.' },
+      { amount: '{25|3} ml', what: 'whipping cream, cold' }, { amount: '{10|3} ml', what: 'caramel syrup' }, { amount: '{10|3} ml', what: 'cold milk, for the cream', why: 'With the cream and caramel, that’s {45|3} ml.' },
       { amount: '{1} tsp', what: 'white sugar, for the top' }, ice(100),
     ],
     steps: [
@@ -166,8 +166,8 @@ export const cafe: Recipe[] = [
     id: 'pistachio-mocha',
     time: 'About 7 minutes',
     needs: [
-      coffee, { amount: '{100|1} ml', what: 'cold milk' }, { amount: '{30|1} ml', what: 'chocolate sauce', why: 'With the milk, that’s [130|1] ml.' },
-      { amount: '{27|2} ml', what: 'whipping cream, cold' }, { amount: '{18|2} ml', what: 'pistachio sauce', why: 'A sweet pistachio spread. With the cream, that’s [45|2] ml. This drink isn’t safe for anyone allergic to nuts.' },
+      coffee, { amount: '{100|1} ml', what: 'cold milk' }, { amount: '{30|1} ml', what: 'chocolate sauce', why: 'With the milk, that’s {130|1} ml.' },
+      { amount: '{27|2} ml', what: 'whipping cream, cold' }, { amount: '{18|2} ml', what: 'pistachio sauce', why: 'A sweet pistachio spread. With the cream, that’s {45|2} ml. This drink isn’t safe for anyone allergic to nuts.' },
       { amount: 'A little', what: 'toasted kataifi', why: 'Fine shreds of filo pastry, also called kunafa pastry. Toast them in butter until golden.' }, ice(110),
     ],
     steps: [
@@ -208,7 +208,7 @@ export const cafe: Recipe[] = [
     id: 'coffee-boba',
     time: 'About 30 minutes, once the cold brew is ready',
     needs: [
-      { amount: '{30|0} g', what: 'dry black tapioca pearls', why: 'About [55|0] ml once cooked. Eat them the same day: they turn hard in the fridge.' },
+      { amount: '{30|0} g', what: 'dry black tapioca pearls', why: 'About {55|0} ml once cooked. Eat them the same day: they turn hard in the fridge.' },
       { amount: '{25|1} ml', what: 'brown sugar syrup' }, { amount: '{110|2} ml', what: 'cold brew' }, cold(70, 3), ice(80), { amount: '1', what: 'wide straw', why: 'For each glass. The pearls are nearly 1 cm wide.' },
     ],
     steps: [
@@ -230,8 +230,8 @@ export const cafe: Recipe[] = [
     id: 'coffee-smoothie',
     time: '5 minutes, once the banana is frozen',
     needs: [
-      { amount: '{30|0} ml', what: 'strong coffee, cooled', why: 'Espresso, moka pot or cold brew.' }, cold(30, 1), { amount: '{100|2} g', what: 'ripe banana, sliced and frozen', why: 'One medium banana. Freeze it for at least an hour and a half.' },
-      { amount: '{2|2} tbsp', what: 'rolled oats' }, { amount: '{0.5|2} tbsp', what: 'almond butter', why: 'It’s made from nuts. Leave it out if anyone is allergic.' }, { amount: '{7|3} ml', what: 'honey', why: 'Half a tablespoon.' }, { amount: '{70|4} g', what: 'ice' },
+      { amount: '{30|0} ml', what: 'strong coffee, cooled', why: 'Espresso, moka pot or cold brew.' }, cold(30, 1), { amount: '{100|2} g', what: 'ripe banana, sliced and frozen', why: '{One medium banana|2}. Freeze it for at least an hour and a half.' },
+      { amount: '{2|2} tbsp', what: 'rolled oats' }, { amount: '{0.5|2} tbsp', what: 'almond butter', why: 'It’s made from nuts. Leave it out if anyone is allergic.' }, { amount: '{7|3} ml', what: 'honey', why: '{Half a tablespoon|3}.' }, { amount: '{70|4} g', what: 'ice' },
     ],
     steps: [
       { do: 'Put the coffee, milk and honey in a blender.', why: 'Liquids first, so the blades can turn.' },

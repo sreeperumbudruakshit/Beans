@@ -27,7 +27,7 @@ export const brewed: Recipe[] = [
   {
     id: 'french-press',
     time: 'About 7 minutes',
-    needs: [{ amount: '{15|0g} g', what: 'coarse ground coffee', why: 'A level tablespoon holds about 6 g.' }, { amount: '{250|0} ml', what: 'water at 93 to 96 °C', why: 'Boil it, then wait about a minute. You’ll get about [215|0] ml.' }],
+    needs: [{ amount: '{15|0g} g', what: 'coarse ground coffee', why: 'A level tablespoon holds about 6 g.' }, { amount: '{250|0} ml', what: 'water at 93 to 96 °C', why: 'Boil it, then wait about a minute. You’ll get about {215|0} ml.' }],
     steps: [
       { do: 'Warm the French press with hot water, then empty it.' },
       { do: 'Add {15|0g} g of coffee, then pour in {250|0} ml of hot water. Stir once.', why: 'Stirring makes sure all of the coffee is wet.' },
@@ -82,7 +82,7 @@ export const brewed: Recipe[] = [
   {
     id: 'drip',
     time: 'About 8 minutes',
-    needs: [{ amount: '{15|0g} g', what: 'ground coffee', why: 'For a full pot, use 60 g for each litre of water.' }, { amount: '{250|0} ml', what: 'fresh cold water', why: 'You’ll get about [215|0] ml. Never pour yesterday’s coffee into the tank.' }, { amount: '1', what: 'paper filter' }],
+    needs: [{ amount: '{15|0g} g', what: 'ground coffee', why: 'For a full pot, use 60 g for each litre of water.' }, { amount: '{250|0} ml', what: 'fresh cold water', why: 'You’ll get about {215|0} ml. Never pour yesterday’s coffee into the tank.' }, { amount: '1', what: 'paper filter' }],
     steps: [
       { do: 'Fill the tank with {250|0} ml of cold water.' },
       { do: 'Put the paper in the basket and rinse it.', why: 'Rinsing washes away the taste of paper.' },
@@ -100,7 +100,7 @@ export const brewed: Recipe[] = [
   {
     id: 'siphon',
     time: 'About 10 minutes',
-    needs: [{ amount: '{17|0g} g', what: 'ground coffee', why: 'About 7 g for every 100 ml of water.' }, { amount: '{240|0} ml', what: 'hot water', why: 'You’ll get about [210|0] ml.' }, { amount: '1', what: 'siphon with its filter and burner' }],
+    needs: [{ amount: '{17|0g} g', what: 'ground coffee', why: 'About 7 g for every 100 ml of water.' }, { amount: '{240|0} ml', what: 'hot water', why: 'You’ll get about {210|0} ml.' }, { amount: '1', what: 'siphon with its filter and burner' }],
     steps: [
       { do: 'Fit the filter in the top bulb. Pour the hot water into the bottom one, and wipe the outside dry.', why: 'Drops of water on hot glass can crack it.' },
       { do: 'Light the burner, and fit the top bulb when the water starts to bubble.', why: 'Vapour pushes the water up the tube. It looks like magic, but it’s only pressure.' },

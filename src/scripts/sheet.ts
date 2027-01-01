@@ -30,21 +30,21 @@ export function inSheet(space: HTMLElement, drink: Drink): Spot {
   return { x: r.left + r.width * (cup.saucer ? 0.45 : +(space.dataset.x ?? 0.5)), ...fitCup(cup, r.top + 26, r.bottom, widest(r, cup)) };
 }
 
-// Android's own back button closes the sheet instead of leaving the page. Other browsers don't have this yet.
-const Watcher = (window as { CloseWatcher?: new () => { onclose: (() => void) | null; destroy(): void } }).CloseWatcher;
-
-/** The sheet on phones. `changed` runs each time it opens or closes. */
+/** The sheet on phones. `changed` runs each time it opens or closes.
+    Going back closes it, with a button or a swipe. For that, an open sheet is a step of its own in the history. */
 export function makeSheet(changed: (open: boolean) => void) {
-  let before: HTMLElement | null = null, watcher: InstanceType<NonNullable<typeof Watcher>> | undefined;
+  const isStep = () => !!(history.state as { sheet?: boolean } | null)?.sheet;
+  let before: HTMLElement | null = null;
+  /** True from asking the browser to go back until it has. */
+  let leaving = false;
+  const step = () => history.pushState({ ...history.state, sheet: true }, '');
   const sheet = {
     get open() { return root.classList.contains('peek'); },
     set(on: boolean) {
       if (on === sheet.open) return;
       if (on) before = document.activeElement as HTMLElement;
       root.classList.toggle('peek', on);
-      watcher?.destroy();
-      watcher = on && Watcher ? new Watcher() : undefined;
-      if (watcher) watcher.onclose = () => sheet.set(false);
+      if (on) { if (!leaving) step(); } else if (isStep() && !leaving) { leaving = true; history.back(); }
       if (on) $('#close').focus({ preventScroll: true }); else before?.focus({ preventScroll: true });
       changed(on);
     },
@@ -52,6 +52,23 @@ export function makeSheet(changed: (open: boolean) => void) {
   $('#close').addEventListener('click', () => sheet.set(false));
   $('#scrim').addEventListener('click', () => sheet.set(false));
   addEventListener('keydown', (e) => { if (e.key === 'Escape') sheet.set(false); });
+  addEventListener('popstate', () => {
+    const asked = leaving;
+    leaving = false;
+    // Opened again before the browser had finished going back.
+    if (asked && sheet.open) return step();
+    if (!isStep()) sheet.set(false);
+  });
+  // The recipe takes the sheet's place, so going back from it is one step to the list, not two.
+  $('#drink-page').addEventListener('click', (e) => {
+    if (!isStep() || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    location.replace((e.currentTarget as HTMLAnchorElement).href);
+  });
+  // Safari can keep the whole page as it was, with the sheet still up.
+  addEventListener('pageshow', (e) => { if (e.persisted && !isStep()) sheet.set(false); });
+  // Reloading the page with the sheet open closes it, so its step goes too.
+  if (isStep()) { leaving = true; history.back(); }
   return sheet;
 }
 

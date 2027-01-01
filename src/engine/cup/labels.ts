@@ -171,8 +171,10 @@ export class Labels {
     const bottom = Math.min(lowest, this.order.find((i) => i.on)?.y ?? lowest), tight = !beside && ((!!this.drink.custom && !touch && count > 3) || count > 1 && (bottom - highest) / (count - 1) < ROW - 6);
     if (tight !== this.tight) { this.tight = tight; this.broad = undefined; this.host.classList.toggle('tight', tight); }
     const broad = beside ? 0 : (this.broad ??= this.measure()) + 8;
-    this.missing = beside ? 0 : widest + 18 - (width - broad);
-    const gap = beside ? BESIDE : tight ? (touch ? 31 : TIGHT) : ROW, x = Math.min(widest + (tight ? 22 : REACH), width - (beside ? this.room + TOOLS + 14 : Math.max(broad, tight ? 142 : WIDTH)));
+    // A wide glass with a long name beside it needs the cup to move, or the words end up on the glass.
+    const needs = this.room + TOOLS + 14;
+    this.missing = beside ? widest + REACH - (width - needs) : widest + 18 - (width - broad);
+    const gap = beside ? BESIDE : tight ? (touch ? 31 : TIGHT) : ROW, x = Math.min(widest + (tight ? 22 : REACH), width - (beside ? needs : Math.max(broad, tight ? 142 : WIDTH)));
     let below = lowest + gap;
     for (const item of this.order) if (item.on) below = item.aim = Math.min(item.y, below - gap);
     let above = highest - gap;

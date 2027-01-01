@@ -63,6 +63,11 @@ describe('drinks', () => {
     it(`${drink.name} never overflows, and leaves some room at the top`, () => {
       for (let t = 0; t < 30; t += 0.1) expect(cup.heightFor(total(t), pile)).toBeLessThan(cup.height * 0.95);
     });
+    it(`${drink.name} fills up before anyone gets bored`, () => {
+      const { end } = pourAt(drink, 0, emptyState(drink));
+      expect(end).toBeGreaterThan(1); // Mırra is only a sip
+      expect(end).toBeLessThan(9);
+    });
     it(`${drink.name} ends with exactly the amounts in the recipe`, () => {
       const state = pourAt(drink, 15, emptyState(drink));
       drink.layers.forEach((layer, i) => { if (!layer.rises) expect(state.layers[i].ml).toBeCloseTo(layer.ml, 6); });

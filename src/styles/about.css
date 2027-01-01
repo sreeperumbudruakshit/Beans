@@ -42,17 +42,15 @@
 .welcome { margin-top: 64px; padding: 0 var(--edge); }
 .welcome .lead { max-width: 48ch; margin-top: 14px; font-size: 21px; }
 
-/* The same espresso in two glasses */
-.detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 40px 72px; padding: 92px var(--edge) 84px; }
-.detail h2, .trust h2, .suggest h2 { font-size: clamp(32px, 3.8vw, 52px); }
+/* The same espresso in two glasses. A small aside, not a chapter. */
+.detail { display: flex; align-items: center; gap: 32px; padding: 52px var(--edge) 64px; }
+/* The drawings have a little room around them, so they move left to line up with the words. */
+.pair { flex: none; display: flex; gap: 2px; margin-left: -10px; }
+.pair svg { width: 84px; height: auto; }
+.detail h2 { font-size: 28px; }
+.trust h2, .suggest h2 { font-size: clamp(32px, 3.8vw, 52px); }
 .detail p, .trust p, .trust li { font-size: 18.5px; line-height: 1.55; }
-.detail p { margin-top: 16px; max-width: 52ch; }
-.detail figure { padding: 34px 30px 24px; border-radius: 26px; text-align: center; background: color-mix(in srgb, var(--ink) 9%, transparent); }
-.pair { display: flex; justify-content: center; gap: clamp(8px, 4vw, 48px); }
-.pair div { flex: 0 1 190px; }
-.pair svg { width: 100%; height: auto; }
-.pair span { display: block; margin-top: 10px; font-weight: 650; }
-.detail figcaption { margin-top: 16px; font: 400 23px/1.1 'Bagel Fat One', sans-serif; }
+.detail p { margin-top: 8px; max-width: 54ch; }
 
 .trust { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); align-items: center; gap: 36px 72px; padding: 72px var(--edge); background: var(--ink); color: var(--stage); }
 .count b { display: block; font: 400 clamp(96px, 14vw, 200px)/0.9 'Bagel Fat One', sans-serif; }
@@ -129,8 +127,8 @@
   .rules { grid-template-columns: 100%; gap: 44px; }
   .welcome { margin-top: 48px; }
   .welcome .lead { font-size: 19px; }
-  .detail, .trust, .suggest { grid-template-columns: 100%; gap: 30px; }
-  .detail { padding-block: 64px 56px; }
+  .trust, .suggest { grid-template-columns: 100%; gap: 30px; }
+  .detail { padding-block: 44px 52px; }
   .trust { padding-block: 56px; }
   .suggest { padding-block: 60px 56px; }
   .count span { max-width: none; }
@@ -144,4 +142,4 @@
   .talk { grid-template-columns: 100%; }
   .plain { padding-block: 34px 72px; }
 }
-@media (max-width: 560px) { .mug { grid-template-columns: 112px minmax(0, 1fr); gap: 20px; align-items: center; } .mug h2 { font-size: 24px; } .mug b { font-size: 16.5px; } .mug li { font-size: 15.5px; } }
+@media (max-width: 560px) { .detail { flex-direction: column; align-items: start; gap: 16px; } .pair svg { width: 70px; } .mug { grid-template-columns: 112px minmax(0, 1fr); gap: 20px; align-items: center; } .mug h2 { font-size: 24px; } .mug b { font-size: 16.5px; } .mug li { font-size: 15.5px; } }

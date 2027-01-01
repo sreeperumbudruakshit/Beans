@@ -27,7 +27,7 @@ const drink = { vessel: 'glass-mug', layers: [...recipe].reverse().map(({ ingred
 const size = { width: 300, height: 330, scale: 26, steps: 16 }, cup = flatCup(drink, 3, size);
 /** The same 36 ml of espresso in two glasses, drawn at the same scale. */
 const glass = { width: 170, height: 214, scale: 16, steps: 14 };
-const pair = [['espresso-glass', 'Espresso glass'], ['latte-glass', 'Latte glass']].map(([vessel, name]) => ({ name, cup: flatCup({ vessel, layers: [{ ingredient: 'espresso', ml: 36 }] } as unknown as Drink, 1, glass) }));
+const pair = ['espresso-glass', 'latte-glass'].map((vessel) => flatCup({ vessel, layers: [{ ingredient: 'espresso', ml: 36 }] } as unknown as Drink, 1, glass));
 /** Counted, never typed, so they stay true when coffees are added. */
 const sources = new Set([...drinks.flatMap((d) => d.sources), ...recipes.flatMap((r) => r.storySources)]).size;
 /** What people run into, and what Pour Beans does about it. */
@@ -91,26 +91,18 @@ const numbers = [[menu.length, 'coffees'], [problems.length, 'coffee problems, e
       </section>
 
       <section class="detail" aria-labelledby="detail-title">
-        <div>
-          <h2 id="detail-title">Why the small stuff matters</h2>
-          <p>Both of these glasses hold the same espresso: 36 ml. In the little one it looks like a treat. In the big one it looks like somebody forgot the rest.</p>
-          <p>Coffee is like that. A few grams, a few seconds or one step on the grinder can turn a sour cup into a lovely one. You can’t learn that from a drawing that’s only roughly right.</p>
-          <p>So every cup in Pour Beans is drawn to a real size, and every drink is filled to its real line. When you see it here, you’ll know it when you make it.</p>
+        <div class="pair" aria-hidden="true">
+          {pair.map((cup) => (
+            <svg viewBox={`20 16 ${glass.width - 40} ${glass.height - 16}`} fill="none">
+              {cup.bands.map((b) => <path d={b.d} fill={b.color} />)}
+              <path d={cup.wall} stroke="currentColor" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" />
+            </svg>
+          ))}
         </div>
-        <figure>
-          <div class="pair">
-            {pair.map((p) => (
-              <div>
-                <svg viewBox={`0 0 ${glass.width} ${glass.height}`} aria-hidden="true" fill="none">
-                  {p.cup.bands.map((b) => <path d={b.d} fill={b.color} />)}
-                  <path d={p.cup.wall} stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
-                </svg>
-                <span>{p.name}</span>
-              </div>
-            ))}
-          </div>
-          <figcaption>The same 36 ml, twice</figcaption>
-        </figure>
+        <div>
+          <h2 id="detail-title">It’s the little things</h2>
+          <p>Same espresso, two glasses. In the little one it’s a treat. In the big one, it looks like somebody forgot the rest. So every cup here is drawn to its real size, and what you see is what you’ll pour at home.</p>
+        </div>
       </section>
 
       <section class="trust" aria-labelledby="trust-title">

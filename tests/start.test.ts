@@ -32,7 +32,7 @@ describe('Brewmate’s first box', () => {
     ['suggest me a coffee', 'go #suggest'], ['what should i drink', 'go #suggest'], ['something sweet', 'go #suggest'], ['i want something cold', 'go #suggest'], ['strong coffee', 'go #suggest'], ['coffee without milk', 'go #suggest'], ['no milk', 'go #suggest'],
     ['something without milk', 'go #suggest'], ['best coffee for beginners', 'go #suggest'], ['chocolate', 'go #suggest'], ['not too sweet', 'go #suggest'], ['tea', 'go #suggest'], ['what can i make', 'go #make'], ['what can i make with milk', 'go #make'],
     // An amount.
-    ['how much coffee for 2 cups', 'go #measure/french-press/2'], ['how much coffee for four cups of pour over', 'go #measure/pour-over/4'], ['coffee for 4 people', 'go #measure/french-press/4'], ['how much water', 'go #measure/french-press/2'], ['french press ratio', 'go #measure/french-press/2'],
+    ['how much coffee for 2 cups', 'go #measure/french-press/2'], ['how much coffee for four cups of pour over', 'go #measure/pour-over/4'], ['coffee for 4 people', 'go #measure/french-press/4'], ['how much water', 'go #measure/french-press/2'], ['french press ratio', 'go #measure/french-press/2'], ['how much instant coffee for 2 cups', 'go #measure/instant/2'], ['how many teaspoons of instant coffee for one cup', 'go #measure/instant/1'],
     // Small talk, and things it can't know.
     ['hi', 'say'], ['hello', 'say'], ['thank you', 'say'], ['thanks!', 'say'], ['help', 'say'], ['pizza', 'nothing'], ['asdfgh', 'nothing'], ['football', 'nothing'],
   ])('“%s”', (typed, wanted) => expect(first(typed)).toBe(wanted));

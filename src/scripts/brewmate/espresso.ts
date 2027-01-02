@@ -187,4 +187,13 @@ export const espresso: Mode = {
     draw(false);
   },
   close: () => stopTimer(),
+  /** Back to the question before this one. What they already answered stays. */
+  back() {
+    const answered = order().filter((key) => key in answers);
+    if (!editing && !answered.length) return false;
+    stopTimer();
+    if (editing) editing = undefined; else delete answers[answered[answered.length - 1]];
+    draw(true);
+    return true;
+  },
 };

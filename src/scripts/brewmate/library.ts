@@ -72,6 +72,7 @@ export function library<T extends { id: string }>(lib: Library<T>): Mode {
 
   return {
     id: lib.id,
+    lists: true,
     open(rest, same) {
       const item = rest ? lib.get(rest) : undefined;
       if (!item) {
@@ -81,10 +82,9 @@ export function library<T extends { id: string }>(lib: Library<T>): Mode {
         if (same) { scrollTo({ top: y, behavior: 'instant' }); from?.focus({ preventScroll: true }); } else y = 0;
         return;
       }
-      const typed = list && $<HTMLInputElement>('input', list).value.trim(), back = html(`<a class="link back" href="#${lib.id}"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M8 2 4 6l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></a>`), card = lib.card(item), like = lib.like.list([item]);
-      $('span', back).textContent = typed ? 'Back to the results' : `All ${lib.many}`;
+      const card = lib.card(item), like = lib.like.list([item]);
       card.classList.add('new');
-      fill(back, card, ...(like.length ? [heading(lib.like.name), rows(lib, like)] : []));
+      fill(card, ...(like.length ? [heading(lib.like.name), rows(lib, like)] : []));
       lib.picture(item);
     },
   };

@@ -41,7 +41,10 @@ const modes = [
         <div class="side">
           <h1>Brewmate</h1>
           <p class="lead">Help with anything about coffee. Pick one, or just type.</p>
-          <nav id="modes" aria-label="What Brewmate can do" hidden>{modes.map((m) => <a href={`#${m.id}`} data-lead={m.lead}>{m.name}</a>)}</nav>
+          <div class="ways" hidden>
+            <button type="button" id="up"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M8 2 4 6l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>Back</button>
+            <nav id="modes" aria-label="What Brewmate can do">{modes.map((m) => <a href={`#${m.id}`} data-lead={m.lead}>{m.name}</a>)}</nav>
+          </div>
           <div id="picture-home"><div id="picture" aria-hidden="true"></div></div>
         </div>
         <div class="right">

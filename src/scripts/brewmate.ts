@@ -11,7 +11,7 @@ import { cupRow, suggest } from './brewmate/suggest';
 import { drinks } from '../data/coffees/drinks';
 
 const modes: Mode[] = [espresso, problemsMode, questionsMode, suggest, kitchen, measure];
-const nav = $('#modes'), lead = $('.lead'), START = { title: document.title, lead: lead.textContent! };
+const nav = $('#modes'), ways = $('.ways'), lead = $('.lead'), START = { title: document.title, lead: lead.textContent! };
 let open: Mode | undefined;
 
 // ---------- the start ----------
@@ -57,7 +57,7 @@ function route(moved: boolean) {
   const link = nav.querySelector<HTMLAnchorElement>(`[href="#${id}"]`);
   for (const a of nav.querySelectorAll('a')) a.toggleAttribute('aria-current', a === link);
   link?.setAttribute('aria-current', 'page');
-  nav.hidden = !mode;
+  ways.hidden = !mode;
   document.body.classList.toggle('in-mode', !!mode);
   lead.textContent = link?.dataset.lead ?? START.lead;
   for (const p of document.querySelectorAll<HTMLElement>('.sources [data-for]')) p.hidden = p.dataset.for !== (mode ? id : 'start');
@@ -65,23 +65,54 @@ function route(moved: boolean) {
   if (mode) mode.open(rest, same); else home();
   const heading = document.querySelector<HTMLElement>('#card');
   document.title = mode ? `${rest && id !== 'espresso' && heading ? heading.textContent : link!.textContent} · Brewmate · Pour Beans` : START.title;
-  if (link && narrow.matches) nav.scrollTo({ left: link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2, behavior: 'instant' });
+  // The open mode sits right after Back, so the one before it isn't cut in half there.
+  if (link && narrow.matches) nav.scrollTo({ left: link.offsetLeft - nav.offsetLeft - 20, behavior: 'instant' });
   // A suggestion and an amount come after everything you can choose, so a link to one goes down to the answer.
   const reply = rest && (id === 'suggest' || id === 'measure') ? document.querySelector<HTMLElement>('#talk .advice') : null;
   const toReply = () => { if (reply && reply.getBoundingClientRect().bottom > innerHeight) scrollTo({ top: reply.getBoundingClientRect().top + scrollY - $('header').offsetHeight - 14, behavior: 'instant' }); };
   if (!moved) return toReply();
   // On a phone the card would start halfway down the screen, under the title.
-  if (rest && narrow.matches) scrollTo({ top: nav.getBoundingClientRect().top + scrollY - $('header').offsetHeight - 6, behavior: 'instant' });
+  if (rest && narrow.matches) scrollTo({ top: ways.getBoundingClientRect().top + scrollY - $('header').offsetHeight - 6, behavior: 'instant' });
   toReply();
   (rest && heading ? heading : $('#talk').querySelector<HTMLElement>('.said p'))?.focus({ preventScroll: true });
 }
+
+// ---------- going back ----------
+// Each step remembers the ones before it, so Back can return to them instead of adding more steps to the browser's own back.
+interface Step { trail?: string[] }
+let here = '';
+function arrived() {
+  const state = history.state as Step | null, before = state?.trail ?? [...trail, here];
+  if (!state?.trail) history.replaceState({ ...state, trail: before }, '');
+  trail = before;
+  here = location.hash;
+}
+let trail: string[] = [];
+/** Turns this step into another one. */
+function swap(hash: string) { history.replaceState(history.state, '', hash || location.pathname); here = hash; route(true); }
+$('#up').addEventListener('click', () => {
+  if (!open || open.back?.()) return;
+  // From one answer to its list, unless it came straight from the first page. From anywhere else to the first page.
+  const inList = open.lists && location.hash.includes('/') && trail.at(-1) !== '', to = inList ? `#${open.id}` : '', at = trail.lastIndexOf(to);
+  if (at < 0) swap(to); else history.go(at - trail.length);
+});
+// Going from one mode to another is like changing tabs, so Back doesn't walk through all of them.
+nav.addEventListener('click', (e) => {
+  const a = (e.target as Element).closest('a');
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
+  if (a.hash !== location.hash) swap(a.hash);
+});
 
 // The homepage and older links say it with ?taste=sour.
 const taste = new URLSearchParams(location.search).get('taste');
 if (taste && !location.hash) history.replaceState(null, '', `/brewmate/#espresso/${encodeURIComponent(taste)}`);
 // The lists put the page back where it was themselves, because the browser would try before they're drawn.
 history.scrollRestoration = 'manual';
+here = location.hash;
+trail = (history.state as Step | null)?.trail ?? [];
+history.replaceState({ ...history.state, trail }, '');
 route(false);
-addEventListener('hashchange', () => route(true));
+addEventListener('hashchange', () => { arrived(); route(true); });
 narrow.addEventListener('change', place);
 new IntersectionObserver(([e]) => document.body.classList.toggle('ending', e.isIntersecting), { rootMargin: '0px 0px -92% 0px' }).observe($('.end'));

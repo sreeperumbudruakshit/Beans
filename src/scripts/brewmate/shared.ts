@@ -6,8 +6,9 @@ import { flatCup, ICON, type Picture } from '../../engine/cup/flat';
 import { CupShape } from '../../engine/cup/volume';
 
 /** One thing Brewmate can do. `open` draws it. `rest` is what follows its name in the address, like "sour" in #espresso/sour. */
-/** `same` means this mode was already open. */
-export interface Mode { id: string; open: (rest: string, same: boolean) => void; close?: () => void }
+/** `same` means this mode was already open. `lists` means it has a list, and a page for each thing in it. */
+/** `back` takes one step back inside the mode, and says if there was one to take. */
+export interface Mode { id: string; lists?: boolean; open: (rest: string, same: boolean) => void; close?: () => void; back?: () => boolean }
 
 export const $ = <T extends HTMLElement>(selector: string, from: ParentNode = document) => from.querySelector<T>(selector)!;
 export const talk = $('#talk'), narrow = matchMedia('(max-width: 899px)');

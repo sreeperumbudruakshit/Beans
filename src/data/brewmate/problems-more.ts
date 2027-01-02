@@ -244,7 +244,7 @@ export const more: Problem[] = [
   {
     id: 'instant-bitter', area: 'more', name: 'Instant coffee tastes bad', also: 'nescafe powder bitter harsh burnt improve better cheap',
     why: 'Boiling water makes it harsh, and most people use a little too much.',
-    first: 'Let the kettle stand for a minute, and use one level teaspoon for a mug.',
+    first: 'Let the kettle stand for a minute, and use one teaspoon for a mug.',
     then: ['Mix it with a splash of cold water first, then add the hot water.', 'Look for “freeze-dried” on the jar. It usually tastes better.', 'Close the jar tightly. It goes stale too.'],
     near: ['bitter', 'instant-lumps', 'pods-weak'], show: { drink: 'dalgona' }, from: ['instant'],
   },

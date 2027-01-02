@@ -55,10 +55,10 @@ export function called(typed: string): { list: Item[]; whole: boolean } {
 
 // ---------- an amount ----------
 const NUMBERS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
-const WAYS: [RegExp, string][] = [[/french press|cafetiere|plunger/, 'french-press'], [/pour ?over|v60|chemex/, 'pour-over'], [/south indian|kaapi|decoction/, 'south-indian'], [/filter|drip/, 'drip'], [/aero ?press/, 'aeropress'], [/cold brew/, 'cold-brew'], [/turkish|ibrik|cezve/, 'turkish'], [/vietnamese|phin/, 'vietnamese'], [/siphon|syphon/, 'siphon'], [/\bpan\b|cowboy/, 'cowboy-coffee'], [/moka/, 'moka-pot']];
+const WAYS: [RegExp, string][] = [[/\binstant\b|nescafe/, 'instant'], [/french press|cafetiere|plunger/, 'french-press'], [/pour ?over|v60|chemex/, 'pour-over'], [/south indian|kaapi|decoction/, 'south-indian'], [/filter|drip/, 'drip'], [/aero ?press/, 'aeropress'], [/cold brew/, 'cold-brew'], [/turkish|ibrik|cezve/, 'turkish'], [/vietnamese|phin/, 'vietnamese'], [/siphon|syphon/, 'siphon'], [/\bpan\b|cowboy/, 'cowboy-coffee'], [/moka/, 'moka-pot']];
 /** "How much coffee for 2 cups", but not "how much coffee is safe" or "how much caffeine". */
 export function amount(text: string): { method: string; cups: number } | undefined {
-  const asks = /\bhow (much|many) (ground |grams of |g of |spoons? of |tablespoons? of |scoops? of )*(coffee|grounds|beans|powder|water|grams|spoons?|tablespoons?|scoops?)\b/.test(text) || /\b(ratio|measure)\b/.test(text) || /^(coffee|water|amount).* for \w+ (cups?|people|persons?)$/.test(text);
+  const asks = /\bhow (much|many) (ground |instant |nescafe |grams of |g of |spoons? of |teaspoons? of |tablespoons? of |scoops? of )*(coffee|grounds|beans|powder|water|grams|spoons?|tablespoons?|scoops?)\b/.test(text) || /\b(ratio|measure)\b/.test(text) || /^(coffee|water|amount).* for \w+ (cups?|people|persons?)$/.test(text);
   if (!asks || /caffeine|safe|day|daily|healthy|cost|price|too (much|many)|calorie|drink|temperature|hot|kind|type|should i buy|espresso/.test(text)) return;
   const said = /\b(\d+|one|two|three|four|five|six|seven|eight) (big |small |large )?(cups?|people|persons?|mugs?|glasses)\b/.exec(text)?.[1], cups = said ? NUMBERS.indexOf(said) + 1 || +said : 2;
   return { method: WAYS.find(([words]) => words.test(text))?.[1] ?? 'french-press', cups: Math.min(MOST_CUPS, Math.max(1, cups)) };

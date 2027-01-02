@@ -17,7 +17,9 @@ const whole = (path: string) => (Astro.site ? new URL(path, Astro.site).href : p
 <meta name="theme-color" content={color} />
 {/* Fetched with the page, so words never show in another font first. */}
 {[bagel, onest].map((font) => <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />)}
-<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+{/* No SVG here: Google doesn't list it among the icons it can show beside a result. */}
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
 {/* On an iPhone's home screen the page reaches up behind the clock, so there's never a strip in another colour. */}
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />

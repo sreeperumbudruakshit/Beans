@@ -122,7 +122,7 @@ beans/
 ## Pictures and icons
 
 - **Link pictures** are in `public/share/`, one for each coffee. After adding a coffee, or changing one's name, colour, cup or amounts, run `npm run dev` and open `/make-cards/`. It takes about a minute, and saves them itself. `/make-cards/?only=latte,mocha` makes just those. This page isn't in the published site.
-- **Home screen icons** come from `public/favicon.svg`. If the logo changes, run `node tools/icons.mjs`.
+- **Icons** for home screens, browser tabs and Google come from `public/favicon.svg`. If the logo changes, run `node tools/icons.mjs`.
 
 ## Rules
 

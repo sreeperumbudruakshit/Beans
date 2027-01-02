@@ -275,6 +275,7 @@ function frame(snap = false) {
   const box = host.getBoundingClientRect(), bar = $('header').offsetHeight;
   const left = narrow.matches ? 0 : panel.getBoundingClientRect().right + 10, width = box.width - left, top = bar + (narrow.matches ? 14 : 0), height = box.height - top - (narrow.matches ? 26 : 20);
   stage.place(left + width / 2, top + height / 2, Math.min(width * 0.98, height * 1.06), snap);
+  brewer?.spread(!narrow.matches && box.height > 500);
 }
 
 for (const input of $$<HTMLInputElement>('[data-set=dose]')) {
@@ -306,8 +307,8 @@ try {
   refresh();
   stage.show(espresso());
   brewer.go(step);
-  if (drink || mate) brewer.settle();
   frame(true);
+  brewer.settle();
   if (import.meta.env.DEV) Object.assign(window, { stage, brewer });
   requestAnimationFrame(() => host.classList.remove('waiting'));
 } catch (error) {

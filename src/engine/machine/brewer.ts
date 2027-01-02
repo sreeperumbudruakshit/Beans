@@ -32,6 +32,10 @@ const VIEWS: Record<Station, View> = {
   result: { x: 0, y: 5.6, z: 0, span: 26, pitch: 0.4, yaw: 0 },
   all: WHOLE,
 };
+/** Laptops have room for all of the grinder or the machine, so nothing reaches up behind the menu. It stays put from Set to Taste. */
+const COMPLETE: View = { x: 0, y: 15.4, z: 0, span: 47.5, pitch: 0.24, yaw: 0.04 };
+const ROOM: View = { ...WHOLE, y: 14, span: 51 };
+const ROOMY: typeof VIEWS = { ...VIEWS, beans: ROOM, all: ROOM, grind: { ...VIEWS.grind, y: 12, span: 41 }, dose: { ...VIEWS.grind, y: 12, span: 41, pitch: 0.32 }, settings: COMPLETE, pull: COMPLETE, result: COMPLETE };
 /** How far the grinder and the stand are moved to the left, in cm. */
 const TOGETHER = { grinder: 0, stand: 0 }, GRINDER_ALONE = { grinder: -32, stand: 0 }, STAND_ALONE = { grinder: -48, stand: -32 };
 /** Far enough that nothing peeks in at the edge, even in the short, wide picture on a small phone. */
@@ -73,7 +77,7 @@ export class Brewer implements Rig {
   /** Called every frame, after everything has moved. */
   onTick?: () => void;
 
-  private station: Station = 'beans'; private goal = VIEWS.beans;
+  private station: Station = 'beans'; private goal = VIEWS.beans; private roomy = false;
   private recipe?: Recipe; private shot?: Shot;
   private legs: Leg[] = []; private legTime = 0; private turn = AT_GRINDER.turn; private where: 'grinder' | 'stand' | 'group' = 'grinder';
   private grinding = false; private doseTo = 18;
@@ -118,8 +122,7 @@ export class Brewer implements Rig {
   /** Moves the camera and the portafilter to where the next step happens. */
   go(station: Station) {
     this.station = station;
-    const base = VIEWS[station], away = APART[station];
-    this.goal = { ...base, x: base.x + (station === 'grind' || station === 'dose' ? away.grinder : station === 'tamp' ? away.stand : 0) };
+    this.aim();
     const to = station === 'beans' || station === 'grind' || station === 'dose' ? 'grinder' : station === 'tamp' ? 'stand' : 'group';
     if (to === 'grinder' && this.coffee !== 'empty') { this.coffee = 'empty'; this.dosed = 0; this.leanTo = 0; }
     if (to === 'stand' && this.coffee !== 'loose') { this.coffee = 'loose'; this.dosed = this.recipe?.dose ?? 18; this.leanTo = 0; }
@@ -127,6 +130,12 @@ export class Brewer implements Rig {
     if (this.pressing >= 0 && to !== 'stand') this.pressing = -1;
     this.grinding = false;
     this.carry(to);
+  }
+  /** Whether there's room to show the grinder and the machine whole. */
+  spread(roomy: boolean) { if (roomy !== this.roomy) { this.roomy = roomy; this.aim(); } }
+  private aim() {
+    const { station } = this, base = (this.roomy ? ROOMY : VIEWS)[station], away = APART[station];
+    this.goal = { ...base, x: base.x + (station === 'grind' || station === 'dose' ? away.grinder : station === 'tamp' ? away.stand : 0) };
   }
   /** Puts everything where it is going at once, for a page that opens part way through. */
   settle() { while (this.legs.length) this.update(0, this.time, true); this.update(0, this.time, true); }

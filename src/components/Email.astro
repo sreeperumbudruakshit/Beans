@@ -5,5 +5,11 @@ const [name, host] = me.email;
 ---
 <a class="email" data-name={name} data-host={host}>{name} at {host}</a>
 <script>
-  for (const a of document.querySelectorAll<HTMLAnchorElement>('.email')) { const at = `${a.dataset.name}@${a.dataset.host}`; a.href = `mailto:${at}`; a.textContent = at; }
+  import { laptop, places } from '../scripts/email';
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('.email')) {
+    const to = `${a.dataset.name}@${a.dataset.host}`;
+    a.href = places[laptop ? 'gmail' : 'app'].link({ to });
+    if (laptop) { a.target = '_blank'; a.rel = 'noopener'; }
+    a.textContent = to;
+  }
 </script>

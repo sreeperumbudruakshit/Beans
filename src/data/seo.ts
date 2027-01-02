@@ -29,4 +29,4 @@ export const trail = (steps: [name: string, path: string][], site?: URL) => site
   '@context': 'https://schema.org', '@type': 'BreadcrumbList',
   itemListElement: [['Home', '/'] as [string, string], ...steps].map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: new URL(path, site).href })),
 });
-export const siteFacts = (site?: URL) => site && ({ '@context': 'https://schema.org', '@type': 'WebSite', name: NAME, alternateName: ['Pour Beans coffee', 'PourBeans'], url: site.href });
+export const siteFacts = (site?: URL) => site && ({ '@context': 'https://schema.org', '@type': 'WebSite', name: NAME, alternateName: ['Pour Beans coffee', 'PourBeans', site.hostname], url: site.href });

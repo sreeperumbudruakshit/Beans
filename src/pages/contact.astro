@@ -50,8 +50,9 @@ const known = menu.map(({ drink }) => ({ id: drink.id, name: drink.name, text: f
             <div data-for="hello" hidden>
               <label class="field"><b>Your message</b><textarea name="message" maxlength="1200" placeholder="Hi! I just made…"></textarea></label>
             </div>
-            <p class="actions"><button type="submit" class="button">Open in my email</button><button type="button" class="link" id="copy">Copy the message</button></p>
-            <p id="said" role="status">This writes the email for you, in your own email app. Nothing is sent until you send it there.</p>
+            <p class="actions"><button type="submit" class="button"><span class="on-phone">Open in my email</span><span class="on-laptop">Open in Gmail</span></button><button type="button" class="link" id="copy">Copy the message</button></p>
+            <p class="on-laptop others">Not on Gmail? Open it in <button type="button" data-in="outlook">Outlook</button>, <button type="button" data-in="yahoo">Yahoo</button> or <button type="button" data-in="app">your email app</button>.</p>
+            <p id="said" role="status">This writes the email for you. Nothing is sent until you press Send in your own email.</p>
           </form>
           <div class="direct">
             <h2>Or go direct</h2>
